@@ -12,7 +12,8 @@ required = [
     "README.md", "AGENTS.md", ".env.example", "backend/app/main.py",
     "backend/tests/test_health.py", "frontend/src/App.vue", "frontend/package.json",
     "database/init.sql", "database/check.sql", PLAN, "docs/acceptance.md",
-    "docs/evidence/README.md",
+    "docs/evidence/README.md", "docs/tasks/INDEX.md", "docs/tasks/templates/plan.md",
+    "scripts/task.py", "scripts/test_task.py", "docs/harness.md", "docs/qoder.md",
 ]
 errors = []
 

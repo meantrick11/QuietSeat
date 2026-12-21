@@ -4,9 +4,9 @@
 
 唯一授权远端为 origin，拉取和推送地址均为 https://github.com/meantrick11/QuietSeat.git。先核对 git status -sb、git branch --show-current、git remote get-url --all origin 和 git remote get-url --push --all origin。地址、权限或基线异常立即停止。
 
-每个新任务写计划前，先运行 git fetch origin 核对基线，从最近已验收且已推送的前置提交创建独立分支。示例为 git switch -c chore/m0.4-local-setup origin/chore/g01-project-harness。记录基线 SHA。分支名采用 type/小写任务编号-英文短描述，例如 feat/m4.1-reservation。禁止在上一任务分支直接改下一项。原任务返工保留原分支，分支重名先排查，禁止强制重置。
+新任务先 git fetch origin，确认位于已经验收、已归档且远端 SHA 一致的前置分支。用 [执行手册](harness.md) 中的 task.py create 创建独立分支，不要手动重复创建。分支名 type/小写任务编号-英文短描述，示例为 feat/m4.1-reservation。原任务返工保留原分支，重名先排查，禁止重置。
 
-首次例外仅针对无提交的空仓库。G01 使用 chore/g01-project-harness，首次验收时请用户明确基线范围。若仅验收治理文件，不带入未验收的应用源码。若用户同时确认初始化骨架可作为版本基线，可在逐文件审查后纳入首个提交，这不代表业务功能已通过验收。未跟踪文件不随分支隔离，禁止依赖未提交文件宣称远端可复现。首推后核对远端默认分支，不自行创建、改写或切换主分支。
+G01 已发布到 chore/g01-project-harness，首个提交 4615cbb。G02 起每个任务的独立分支上仅生成一个交付提交。用户明确验收后先运行 accept 整理材料，再暂存。不要将本地回执加入提交。
 
 ## 提交格式
 
@@ -61,4 +61,4 @@ $remote = git ls-remote --exit-code origin "refs/heads/$branch"
 if ($LASTEXITCODE -ne 0 -or ($remote -split '\s+')[0] -ne $sha) { throw '远端提交未核实' }
 ```
 
-报告任务编号、分支、提交 SHA、远端核对结果及提交链接，随后停止。网络错误先查询远端是否已收到原提交，恢复时只重试未成功的步骤。禁止额外空提交、强推、推送其他分支或标签、自动合并及推送 main/master。验收后若代码有变化，先复测并重新验收。
+远端 SHA 一致后执行 python scripts/task.py archive M0.4（替换为实际任务编号），确认 ARCHIVED。报告任务编号、分支、提交 SHA、远端核对结果及提交链接，随后停止。网络错误先查询远端是否已收到原提交，恢复时只重试未成功的步骤。禁止额外空提交、强推、推送其他分支或标签、自动合并及推送 main/master。验收后若代码有变化，先复测并重新验收。

@@ -1,0 +1,17 @@
+{
+  "static": {
+    "result": "PASS",
+    "actual": "工程和 Git 差异检查通过",
+    "evidence": "checks.txt"
+  },
+  "unit": {
+    "result": "PASS",
+    "actual": "8 组测试通过",
+    "evidence": "tests.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "隔离 Git 推送、干净克隆重新归档和归档修改拒绝通过",
+    "evidence": "tests.txt"
+  }
+}

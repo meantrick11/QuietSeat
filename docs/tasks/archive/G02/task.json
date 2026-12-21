@@ -1,0 +1,63 @@
+{
+  "id": "G02",
+  "status": "ACCEPTED",
+  "branch": "feat/g02-task-lifecycle",
+  "base": "4615cbbac208e5b57086780409207a00abfce26e",
+  "dependencies": [
+    "G01"
+  ],
+  "required": [
+    "regression",
+    "static",
+    "unit"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-21T11:20:40+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "用户确认前轮 G02 方案"
+    },
+    {
+      "time": "2026-12-21T11:20:40+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T11:20:40+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "G02 方案已明确批准。用户原话：可以，就按照这个方案完善项目级 Harness，把任务生命周期、状态机、验收及归档机制都落实进去，然后给我更新后的 Qoder 第一个提示词。"
+    },
+    {
+      "time": "2026-12-21T11:25:43+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T11:32:47+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T11:32:48+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T12:16:07+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "我验收 G02”，然后开始M0吧",
+      "number": 1,
+      "sealed": "3a2383e020c2631d7ada0bf595f99b3846cfb9da98e01fcce675a48f7c39a484"
+    }
+  ],
+  "plan_hash": "72d1640fcfd27a0894745c5aecb6959cdee71e31992d64481a66d09636fbb24f",
+  "snapshot": "2efe07848afb134c285cbb47106bc24bf4898d7c5444bb56c4c4ac2044b5b752"
+}

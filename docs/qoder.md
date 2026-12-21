@@ -1,35 +1,32 @@
-# Qoder 接手指令
+# Qoder 接手 QuietSeat
 
-在 Qoder 中直接打开 finalwork/quietseat，确保根目录可见 AGENTS.md。检查是否存在冲突的更高优先级 IDE 规则，禁止自动批准安装、写库及 Git 操作。参见 [Qoder 项目规则说明](https://docs.qoder.com/user-guide/rules)。
+打开本地 finalwork/quietseat 根目录。G01 已推送。G02 验收前仅存在于本地 feat/g02-task-lifecycle。不要重新克隆、清理未跟踪文件或切换分支。以下提示词按当前状态逐条使用，禁止一次执行多段。
 
-## 首次接手
-
-以下第一段仅在你认可 G01 并同意把现有工程骨架作为首次版本基线时发送。若需先审查，可先要求只读复核 G01 及待提交文件清单。
+## 第一条 · 只读复核 G02
 
 ```text
-我验收 G01 项目治理规范，同意将当前 QuietSeat 初始化工程骨架、文档与治理工具作为首个版本基线，不代表业务任务通过验收。读取 AGENTS.md、docs/harness.md、docs/git.md、README.md 和验收证据，运行只读检查。核对 origin、chore/g01-project-harness、G01 证据与全部未跟踪文件。排除密钥、本机路径、缓存、真实个人数据及无关文件。若发现异常立即停止。记录本次验收，逐路径暂存并审查，按中文 Conventional Commits 提交，带 Task: G01。只推送 origin 同名开发分支，核对远端 SHA 和本地 HEAD，报告提交链接、分支及核验结果后停止。禁止推送主分支、合并、安装、写库、勾选业务任务或启动 M0.4。
+接手 QuietSeat，仅复核 G02，禁止修改任务状态或开始其他任务。
+先读根目录 AGENTS.md、README.md、docs/harness.md、docs/git.md、docs/tasks/INDEX.md 及 docs/tasks/active/G02/ 的计划、执行记录、审查、task.json 和各轮证据。
+核对 git status -sb、git remote -v、git diff --check 及未跟踪文件。当前分支必须是 feat/g02-task-lifecycle，基线为 4615cbb，origin 为 meantrick11/QuietSeat。异常立即停止。
+执行 python scripts/check_project.py、python scripts/task.py status、python scripts/task.py audit 和 python -m unittest discover -s scripts -p test_task.py -v。测试仅允许在项目 .cache 下使用隔离本地仓库，不得向真实远端推送。
+独立审查审批、单任务、步骤、必测项、返工留证、变更失效、归档恢复与 Git 边界。逐项报告实测结果、风险和用户复验步骤。若与交接记录不符，说明差异。禁止代我验收、改代码、写库、安装、提交、推送或开始 M0.4。报告后停止。
 ```
 
-## 首个开发任务
-
-确认 G01 远端提交已核实后单独发送。
+## 第二条 · 用户确认 G02 后再发送
 
 ```text
-只规划 M0.4。按 AGENTS.md 与 docs/git.md 核对状态和前置远端 SHA，从 origin/chore/g01-project-harness 新建 chore/m0.4-local-setup。读取全局 writing-plans、ego-browser 指南和本地依赖规范，创建 docs/tasks/M0.4.md，写明隔离安装、构建、pytest、浏览器连接失败与恢复、证据路径、授权和停止条件。运行 python scripts/task_gate.py plan M0.4 并展示计划后停止。禁止安装、改代码、启动服务、写库、提交、推送或推进其他任务。
+我验收 G02。先确认 G02 处于 ACCEPTANCE 且审查版本未变。执行 python scripts/task.py accept G02 --reason "我验收 G02"。按照 docs/git.md 审核并逐路径暂存本项文件，运行 audit 和暂存差异检查，使用中文 Conventional Commit 和 Task: G02 尾注提交。仅推送 origin 同名 feat/g02-task-lifecycle 分支。核对远端 SHA 后运行 python scripts/task.py archive G02，确认归档回执、干净工作区和无活动任务。报告链接后停止。若检查失败保留现场，禁止强推、合并和开下一项。
 ```
 
-## 批准单项实施
-
-仅在审阅计划并同意其安装范围后使用。
+## 第三条 · 归档后只准备 M0.4 计划
 
 ```text
-批准 M0.4 当前计划，允许按现有清单在项目目录安装依赖和写项目内缓存，允许启动仅监听回环地址的测试服务。逐步执行并留证，使用全局 ego-browser 做真实 UI 联调。禁止写库、提交和推进 M1。检查通过后仅提交待验收材料并停止，遇到阻塞说明原因。
+只规划 M0.4。阅读 AGENTS.md、docs/harness.md、docs/dependencies.md 和路线图，检查 Git、远端、前置归档与活动任务。运行 git fetch origin。读取全局 writing-plans 和 ego-browser 指南。仅在已核验的 G02 分支上运行 python scripts/task.py create M0.4 --branch chore/m0.4-local-setup --require unit integration e2e。
+填写 docs/tasks/active/M0.4/plan.md，按 1. 2. 连续列出项目内隔离安装、构建、pytest、真实浏览器连接成功、断开和恢复、回归与证据步骤。写明单独授权项，运行 python scripts/task.py plan M0.4，展示计划并停在 PLAN_REVIEW。禁止安装、写库、启动服务、改业务、提交或推送。
 ```
 
-## 复核、返工与验收
+## 后续短指令
 
-- 复核时发送“只读核验 M0.4 的命令、证据与代码差异，列出缺口，不改状态。”
-- 返工时发送“M0.4 未通过，按我指出的问题在原任务内修复并重新测试，保持待验收。”
-- 确认后发送“我验收 M0.4。按规范记录本项确认，更新路线图，提交并推送同名开发分支，核对远端 SHA 后停止，不启动下一项。”
-
-M0.1～M0.3 与 M1.1 是早期已有产物，仍须逐项核验。后续任务沿用先计划、等批准、执行、等验收的流程。
+- 批准实施：“批准 M0.4 计划，允许在项目内按既有清单安装并启动回环测试服务。按手册逐步执行，真实联调后提交验收材料并停止。禁止写库。”
+- 返工：“M0.4 验收不通过，请按本次反馈在原分支 reject、retry，保留原轮次再复测，等待重新验收。”
+- 验收：“我验收 M0.4。按手册 accept，提交并推送同名分支，核实 archive 后停止。”

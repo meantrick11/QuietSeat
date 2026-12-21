@@ -10,11 +10,11 @@
 
 ## 执行规则
 
-所有路径相对项目根目录。按 M0 至 M9 顺序推进，每次只处理一个编号。按 [执行手册](../../harness.md) 先写独立计划并等待批准，逐步执行与实测，提交证据后停止。仅凭用户明确验收才可勾选。阶段退出条件不得自动授权下一项。
+所有路径相对项目根目录。按 M0 至 M9 顺序推进，每次只处理一个编号。按 [执行手册](../../harness.md) 用 create 新建任务分支，写独立计划并等待批准，逐步执行与实测，提交证据后停止。仅凭用户明确验收才可通过 accept 勾选，交付后须运行 archive。阶段退出条件不得自动授权下一项。
 
 初始化时 M0.1、M0.2、M0.3、M1.1 已有产物，原勾选仅反映已创建，现统一保留为待用户核验。首个新增任务 M0.4 可基于现有产物规划联调，无需重新生成骨架。进入 M1 的实际建库工作前需核对 M0 全部验收。
 
-后端测试在 backend/ 执行 ..\.venv\Scripts\python.exe -m pytest -q tests/对应文件。前端在项目根执行 npm.cmd --cache .cache/npm --prefix frontend run build。所有数据库行为用例仅在已确认的独立测试库执行。每项证据存放在 docs/evidence/任务编号/，记录版本、命令、实际值、预期值和差异。
+后端测试在 backend/ 执行 ..\.venv\Scripts\python.exe -m pytest -q tests/对应文件。前端在项目根执行 npm.cmd --cache .cache/npm --prefix frontend run build。所有数据库行为用例仅在已确认的独立测试库执行。每项证据存放在 docs/tasks/active/任务编号/evidence/round-NN/，验收后移至对应 archive/ 目录，记录版本、命令、实际值、预期值和差异。
 
 ## M0　工程初始化与联调
 

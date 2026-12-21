@@ -1,0 +1,394 @@
+"""QuietSeat 单任务流程。仅使用标准库和 Git，不代替用户批准或推送。"""
+
+import argparse
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+ROADMAP = "docs/superpowers/plans/2026-12-21-quietseat.md"
+ORIGIN = "https://github.com/meantrick11/QuietSeat.git"
+BASE = "chore/g01-project-harness"
+FLOW = {
+    "plan": ("PLANNING", "PLAN_REVIEW"),
+    "revise": ("PLAN_REVIEW IN_PROGRESS FAILED REWORK", "PLANNING"),
+    "start": ("PLAN_REVIEW", "IN_PROGRESS"),
+    "testing": ("IN_PROGRESS", "TESTING"),
+    "verify": ("TESTING", "PASS"),
+    "fail": ("TESTING PASS", "FAILED"),
+    "retry": ("FAILED REWORK", "IN_PROGRESS"),
+    "review": ("PASS", "ACCEPTANCE"),
+    "reject": ("ACCEPTANCE", "REWORK"),
+    "accept": ("ACCEPTANCE", "ACCEPTED"),
+    "block": ("PLANNING PLAN_REVIEW IN_PROGRESS TESTING FAILED REWORK", "BLOCKED"),
+    "resume": ("BLOCKED", ""),
+    "cancel": ("PLANNING PLAN_REVIEW IN_PROGRESS TESTING FAILED PASS ACCEPTANCE REWORK BLOCKED", "CANCELLED"),
+}
+REASON = {"start", "revise", "fail", "reject", "block", "resume", "cancel", "accept"}
+KINDS = {"static", "unit", "integration", "api", "db", "build", "ui", "e2e", "regression"}
+
+
+class Gate(ValueError):
+    """违反任务约束。"""
+
+
+def check(ok, message):
+    if not ok:
+        raise Gate(message)
+
+
+def read(path):
+    return path.read_text(encoding="utf8")
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(data.rstrip() + "\n", encoding="utf8", newline="\n")
+    tmp.replace(path)
+
+
+def save(path, data):
+    write(path, json.dumps(data, ensure_ascii=False, indent=2))
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def digest(path):
+    raw = path.read_bytes()
+    if b"\0" not in raw:
+        check(b"\r\n" not in raw, f"请先将文本保存为 LF {path.name}")
+    return sha256(raw).hexdigest()
+
+
+def event(action, state, reason):
+    return dict(time=now(), action=action, status=state, reason=reason)
+
+
+def replay(data):
+    state = "BACKLOG"
+    previous = None
+    rounds = 0
+    for entry in data["history"]:
+        action = entry["action"]
+        if action == "create":
+            check(state == "BACKLOG", "重复创建")
+            state = "PLANNING"
+        else:
+            allowed, target = FLOW[action]
+            check(state in allowed.split(), f"非法历史 {state} → {action}")
+            if action in REASON:
+                check(entry["reason"].strip(), "缺少审批或原因")
+            if action == "block":
+                previous = state
+            state = previous if action == "resume" else target
+            rounds += action == "testing"
+        check(entry["status"] == state, "历史跳转异常")
+    check(state == data["status"] and rounds == data["round"], "状态与历史不一致")
+
+
+class Flow:
+    def __init__(self, root):
+        self.root = root
+        self.tasks = root / "docs/tasks"
+        self.templates = self.tasks / "templates"
+        self.roadmap = root / ROADMAP
+
+    def git(self, *args):
+        p = subprocess.run(["git", *args], cwd=self.root, capture_output=True, timeout=45)
+        check(p.returncode == 0, f"Git 检查失败 {args[0]} {p.stderr.decode('utf8', 'replace').strip()}")
+        return p.stdout.decode("utf8").strip()
+
+    def remote(self, branch):
+        for flags in [[], ["--push"]]:
+            check(self.git("remote", "get-url", *flags, "--all", "origin") == ORIGIN,
+                  "origin 地址不符")
+        ref = "refs/heads/" + branch
+        line = self.git("ls-remote", "--exit-code", "origin", ref)
+        check(line.endswith("\t" + ref), "远端分支不存在")
+        return line.split()[0]
+
+    def receipt(self, name):
+        return self.root / self.git("rev-parse", "--git-path", "quietseat") / (name + ".json")
+
+    def items(self):
+        return {key: mark for mark, key in re.findall(
+            r"^- \[([ x])\] (M\d+\.\d+) ", read(self.roadmap), re.M)}
+
+    def required(self, name):
+        if name.startswith("G"):
+            return {"static", "unit", "regression"}
+        stage = name.split(".")[0]
+        kinds = {"static", "regression"}
+        if name == "M0.4" or stage in {"M5", "M6", "M7", "M9"}:
+            kinds.update(["ui", "build"])
+        if stage in {"M1", "M2", "M3", "M4", "M6", "M7", "M8"} and name not in {"M1.1", "M1.4"}:
+            kinds.add("db")
+        if stage in {"M3", "M4", "M5", "M6", "M7", "M8"} or name == "M0.4":
+            kinds.add("api")
+        return kinds
+
+    def validate_text(self, path):
+        text = read(path)
+        check(text.strip() and "待填写" not in text and "- [ ]" not in text, f"未填写 {path.name}")
+        for heading in re.findall("^## .+$", read(self.templates / path.name), re.M):
+            parts = text.split(heading + "\n")
+            check(len(parts) == 2 and parts[1].split("\n## ")[0].strip(), f"未填写 {heading}")
+
+    def steps(self, folder):
+        section = read(folder / "plan.md").split("## 顺序步骤\n")[-1].split("\n## ")[0]
+        numbers = re.findall(r"^(\d+)\.\s+\S", section, re.M)
+        check(numbers and numbers == [str(i + 1) for i in range(len(numbers))],
+              "顺序步骤须从 1. 开始连续编号")
+        return [f"S{int(i):02}" for i in numbers]
+
+    def evidence(self, folder, data):
+        path = folder / "evidence" / f"round-{data['round']:02}"
+        results = json.loads(read(path / "results.json"))
+        self.validate_text(path / "report.md")
+        check(set(results) == set(data["required"]), "测试项与计划不一致")
+        ignored = self.git("ls-files", "-z", "--others", "--ignored", "--exclude-standard",
+                           "--", path.relative_to(self.root).as_posix())
+        check(not ignored, "测试轮次中存在被 Git 忽略的证据，请使用 .txt 等可追踪格式")
+        for kind, result in results.items():
+            check(result["result"] == "PASS" and result["actual"].strip(), f"{kind} 未通过")
+            file = (path / result["evidence"]).resolve()
+            check(file.is_relative_to(path.resolve()) and file.is_file() and file.stat().st_size
+                  and file.name not in {"results.json", "report.md"}, f"{kind} 缺少本轮原始证据")
+            if kind == "ui":
+                check(file.read_bytes().startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")),
+                      "UI 需要真实 PNG/JPEG 截图")
+
+    def round_hash(self, folder, number):
+        path = folder / "evidence" / f"round-{number:02}"
+        files = {p.relative_to(path).as_posix(): digest(p) for p in path.rglob("*") if p.is_file()}
+        return sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+    def snapshot(self, folder):
+        # 相对任务目录取摘要，允许验收后将目录从 active 移到 archive。
+        files = self.git("ls-files", "-z", "--cached", "--others", "--exclude-standard")
+        hashes = {}
+        for name in files.split("\0"):
+            path = self.root / name
+            if not name or not path.is_file():
+                continue
+            check(not path.is_symlink(), "拒绝符号链接")
+            if path.is_relative_to(folder):
+                rel = path.relative_to(folder).as_posix()
+                if rel not in {"task.json", "acceptance.md"}:
+                    hashes["task/" + rel] = digest(path)
+            elif name == ROADMAP:
+                normalized = read(path).replace("- [x] M", "- [ ] M")
+                hashes[name] = sha256(normalized.encode()).hexdigest()
+            else:
+                hashes[name] = digest(path)
+        return sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+
+    def inventory(self):
+        records = {}
+        active = []
+        items = self.items()
+        for group in ["active", "archive", "cancelled"]:
+            for folder in (self.tasks / group).glob("*"):
+                if not folder.is_dir():
+                    continue
+                name = folder.name
+                check(name not in records and (name in items or re.fullmatch(r"G\d+", name)),
+                      f"非法或重复编号 {name}")
+                data = json.loads(read(folder / "task.json"))
+                check(data["id"] == name, "目录编号不一致")
+                replay(data)
+                check(self.required(name) <= set(data["required"]) <= KINDS, "测试矩阵不符合要求")
+                for entry in data["history"]:
+                    if "sealed" in entry:
+                        check(self.round_hash(folder, entry["number"]) == entry["sealed"],
+                              "历史轮次已被改写")
+                state = data["status"]
+                expected = {"ACCEPTED": "archive", "CANCELLED": "cancelled"}.get(state, "active")
+                check(expected == group, f"{name} 状态与目录不符")
+                if group == "active":
+                    active.append(name)
+                if group == "archive":
+                    self.evidence(folder, data)
+                    receipt = self.receipt(name)
+                    if receipt.exists():
+                        sha = json.loads(read(receipt))["sha"]
+                        rel = folder.relative_to(self.root).as_posix()
+                        self.git("merge-base", "--is-ancestor", sha, "HEAD")
+                        check(not self.git("diff", "--name-only", sha, "--", rel)
+                              and not self.git("status", "--porcelain", "--", rel), "归档发生变化")
+                        state = "ARCHIVED"
+                    else:
+                        active.append(name)
+                        head = self.git("rev-parse", "HEAD")
+                        if head != data["base"] and self.git("ls-tree", "HEAD", "--", folder.relative_to(self.root).as_posix()):
+                            state = "COMMITTED"
+                            refs = self.git("for-each-ref", "--format=%(objectname)",
+                                            "refs/remotes/origin/" + data["branch"])
+                            if head == refs:
+                                state = "PUSHED"
+                records[name] = (folder, data, state)
+        check(len([n for n in active if records[n][0].parent.name == "active"]) <= 1,
+              "存在多个活动任务")
+        for name, mark in items.items():
+            accepted = name in records and records[name][1]["status"] == "ACCEPTED"
+            check((mark == "x") == accepted, f"路线图不一致 {name}")
+        for key, (_, item, _) in records.items():
+            for dep in item["dependencies"]:
+                check(dep == "G01" or (dep in records and records[dep][1]["status"] == "ACCEPTED"),
+                      f"{key} 缺少前置验收 {dep}")
+        return records, active
+
+    def create(self, name, branch, kinds, records, reason):
+        items = list(self.items())
+        check(name not in records and (name in items or re.fullmatch(r"G(?!01$)\d+", name)),
+              "编号不在路线图或已存在")
+        check(re.fullmatch(r"(feat|fix|build|docs|chore|test|refactor|perf|style|ci|revert)/"
+                           + re.escape(name.lower()) + r"-[a-z0-9][a-z0-9-]*", branch), "分支名不符")
+        check(set(kinds) <= KINDS, "未知测试类型")
+        deps = []
+        if name in items:
+            check("G02" in records and records["G02"][2] == "ARCHIVED", "G02 尚未归档")
+            deps = items[:items.index(name)]
+            if name == "M0.4":  # 初始化骨架已有产物，允许先做联调。
+                deps = []
+            deps.insert(0, "G02")
+            check(all(i in records and records[i][2] == "ARCHIVED" for i in deps), "前置任务未归档")
+            if name.endswith(".1") and name != "M0.1":
+                previous_stage = "M" + str(int(name[1:].split(".")[0]) - 1)
+                check(previous_stage in reason and "验收" in reason, "跨阶段须记录上一阶段用户验收原话")
+        check(not self.git("status", "--porcelain"), "工作区不干净")
+        head = self.git("rev-parse", "HEAD")
+        previous = self.git("branch", "--show-current")
+        check(previous and self.remote(previous) == head, "前置分支未同步")
+        check(not self.git("ls-remote", "--heads", "origin", "refs/heads/" + branch), "远端分支重名")
+        self.git("switch", "--no-track", "-c", branch, head)
+        self.initialize(name, branch, head, deps, kinds, reason)
+        return "PLANNING"
+
+    def initialize(self, name, branch, head, deps, kinds, reason):
+        folder = self.tasks / "active" / name
+        for file in ["plan.md", "execution.md", "review.md", "acceptance.md", "archive.md"]:
+            if not (folder / file).exists():
+                write(folder / file, read(self.templates / file))
+        save(folder / "task.json", dict(id=name, status="PLANNING", branch=branch, base=head,
+             dependencies=deps, required=sorted(self.required(name) | set(kinds)), round=0,
+             history=[event("create", "PLANNING", reason)]))
+
+    def archive(self, folder, data):
+        check(data["status"] == "ACCEPTED", "尚未验收")
+        check(not self.git("status", "--porcelain"), "归档要求干净工作区")
+        name = data["id"]
+        sha = self.remote(data["branch"])
+        self.git("merge-base", "--is-ancestor", sha, "HEAD")
+        rel = folder.relative_to(self.root).as_posix()
+        check(not self.git("diff", "--name-only", sha, "--", rel), "远端归档与本地不符")
+        check(self.git("rev-parse", sha + "^") == data["base"], "提交基线不符")
+        check(f"Task: {name}" in self.git("log", "-1", "--format=%B", sha).splitlines(), "提交缺 Task 尾注")
+        if self.git("branch", "--show-current") == data["branch"]:
+            check(self.git("rev-parse", "HEAD") == sha, "推送未同步")
+            check(self.snapshot(folder) == data["snapshot"], "提交内容与验收版本不同")
+        save(self.receipt(name), dict(sha=sha, branch=data["branch"], verified_at=now()))
+        return f"ARCHIVED {name} {sha}"
+
+    def run(self, action, name="", branch="", reason="", kinds=()):
+        records, active = self.inventory()
+        if action in {"status", "list", "audit"}:
+            for key, (folder, data, state) in records.items():
+                if state in {"PASS", "ACCEPTANCE", "ACCEPTED", "COMMITTED", "PUSHED"} and (
+                    folder.parent.name == "active" or self.git("branch", "--show-current") == data["branch"]
+                ):
+                    self.evidence(folder, data)
+                    check(data["snapshot"] == self.snapshot(folder), "验证后工作区发生变化")
+                if folder.parent.name == "active":
+                    check(self.git("branch", "--show-current") == data["branch"], "任务分支不符")
+            rows = [f"{key} {v[2]} {v[1]['branch']}" for key, v in records.items()
+                    if action == "list" or key in active]
+            if action == "list":
+                rows += [f"{k} BACKLOG" for k in self.items() if k not in records]
+            return "\n".join(rows) or "无活动任务"
+        if action == "create":
+            check(not active, "先处理活动任务或核实待归档提交")
+            return self.create(name, branch, kinds, records, reason)
+        check(name in records, "任务不存在")
+        folder, data, state = records[name]
+        if action == "archive":
+            return self.archive(folder, data)
+        check(active == [name] and folder.parent.name == "active", "任务不可修改")
+        check(self.git("branch", "--show-current") == data["branch"], "任务分支不符")
+        check(self.git("rev-parse", "HEAD") == data["base"], "验收前 HEAD 发生变化")
+        allowed, target = FLOW[action]
+        check(state in allowed.split(), f"禁止从 {state} 执行 {action}")
+        if action in REASON:
+            check(reason.strip(), "需要真实审批原话或原因")
+        if action in {"start", "accept", "cancel"}:
+            check(re.search(r"(?<![A-Za-z0-9.])" + re.escape(name) + r"(?![A-Za-z0-9.])", reason),
+                  "用户原话须包含本项编号")
+            if action == "accept":
+                check("验收" in reason and not re.search("未通过|不通过|暂不|拒绝|驳回|不验收|未验收", reason),
+                      "缺少明确验收")
+        if action == "revise":
+            write(folder / f"plan-v{len(data['history']):02}.md", read(folder / "plan.md"))
+        if action == "plan":
+            self.validate_text(folder / "plan.md")
+            data["steps"] = self.steps(folder)
+            data["plan_hash"] = digest(folder / "plan.md")
+        if action in {"start", "testing", "verify", "review", "accept"}:
+            check(data["plan_hash"] == digest(folder / "plan.md"), "计划已变更，须重新审批")
+        if action in {"testing", "verify", "review", "accept"}:
+            self.validate_text(folder / "execution.md")
+            done = re.findall(r"^- \[x\] (S\d+) \S", read(folder / "execution.md"), re.M)
+            check(done == self.steps(folder), "步骤未逐项确认或顺序有误")
+        if action == "testing":
+            data["round"] += 1
+            path = folder / "evidence" / f"round-{data['round']:02}"
+            check(not path.exists(), "不得覆盖历史轮次")
+            write(path / "report.md", read(self.templates / "report.md"))
+            save(path / "results.json", {k: dict(result="NOT_RUN", actual="", evidence="")
+                                         for k in data["required"]})
+        if action in {"verify", "review", "accept"}:
+            self.validate_text(folder / "review.md")
+            self.evidence(folder, data)
+            if action == "verify":
+                data["snapshot"] = self.snapshot(folder)
+            else:
+                check(data["snapshot"] == self.snapshot(folder), "验证后有变更，必须重新测试")
+        if action == "resume":
+            target = data["history"][-2]["status"]
+        entry = event(action, target, reason)
+        if action in {"fail", "reject", "accept"}:
+            entry.update(number=data["round"], sealed=self.round_hash(folder, data["round"]))
+        data["history"].append(entry)
+        data["status"] = target
+        replay(data)
+        if reason:
+            log = folder / "acceptance.md"
+            write(log, read(log) + f"\n- {entry['time']} {action} · {reason}")
+        save(folder / "task.json", data)
+        if action in {"accept", "cancel"}:
+            dest = self.tasks / ("archive" if action == "accept" else "cancelled") / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            folder.rename(dest)
+            if action == "accept" and name.startswith("M"):
+                write(self.roadmap, read(self.roadmap).replace(f"- [ ] {name} ", f"- [x] {name} "))
+        return target
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["status", "audit", "list", "create", *FLOW, "archive"])
+    parser.add_argument("task", nargs="?", default="")
+    parser.add_argument("--branch", default="")
+    parser.add_argument("--reason", default="")
+    parser.add_argument("--require", nargs="+", choices=sorted(KINDS), default=[])
+    args = parser.parse_args()
+    try:
+        print(Flow(ROOT).run(args.action, args.task, args.branch, args.reason, args.require))
+    except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        sys.exit(f"拒绝操作：{exc}")

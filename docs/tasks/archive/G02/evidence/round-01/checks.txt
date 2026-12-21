@@ -1,0 +1,14 @@
+python scripts/check_project.py
+exit=0
+OK: 58 files, 10 stages, 20 cases, local links and SQL includes
+python scripts/task.py audit
+exit=0
+G02 TESTING feat/g02-task-lifecycle
+git diff --check
+exit=0
+git branch --show-current
+exit=0
+feat/g02-task-lifecycle
+git rev-parse HEAD
+exit=0
+4615cbbac208e5b57086780409207a00abfce26e

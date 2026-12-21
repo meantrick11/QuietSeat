@@ -1,0 +1,14 @@
+python -m unittest discover -s scripts -p test_task.py -v
+test_approved_plan_locked (test_task.Workflow.test_approved_plan_locked) ... ok
+test_cancel_and_dependencies (test_task.Workflow.test_cancel_and_dependencies) ... ok
+test_changes_invalidate_review (test_task.Workflow.test_changes_invalidate_review) ... ok
+test_order_branch_and_approval (test_task.Workflow.test_order_branch_and_approval) ... ok
+test_real_git_delivery (test_task.Workflow.test_real_git_delivery) ... ok
+test_rework_and_block (test_task.Workflow.test_rework_and_block) ... ok
+test_step_and_round_guards (test_task.Workflow.test_step_and_round_guards) ... ok
+test_ui_gate (test_task.Workflow.test_ui_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 36.228s
+
+OK

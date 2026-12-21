@@ -10,7 +10,16 @@
 
 **Agent 必读**　[AGENTS.md](AGENTS.md) · [执行手册](docs/harness.md) · [Qoder 启动提示词](docs/qoder.md) · [Git 规范](docs/git.md) · [依赖隔离](docs/dependencies.md)
 
-每次只计划一个任务，批准后逐步执行，提交证据后等待用户验收。当前路线图不是整项目执行授权。
+每次只计划一个任务，批准后逐步执行，技术验证 PASS 后等待用户验收。验收后提交、推送并核实归档，停止等待新指令。查看 [任务索引](docs/tasks/INDEX.md)。
+
+```powershell
+python scripts/task.py status
+python scripts/task.py audit
+python scripts/task.py list
+python -m unittest discover -s scripts -p test_task.py -v
+```
+
+流程测试仅使用标准库与项目 .cache/ 下的一次性本地 Git 仓库，不会推送项目分支。
 
 | 目的 | 文档 |
 |---|---|

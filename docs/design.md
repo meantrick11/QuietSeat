@@ -1,0 +1,52 @@
+# 系统设计与接口约定
+
+已实现的 API 仅有 GET /api/health。其余为后续开发契约。
+
+## 数据流
+
+Vue 页面 → 相对路径 /api → FastAPI 路由 → 业务服务 → Psycopg 参数化 SQL → PostgreSQL。M0 仅验证 HTTP 层。后续按功能创建 app/api、services、repositories、schemas，不提前创建空模块。
+
+```mermaid
+erDiagram
+    USERS ||--o{ SESSIONS : owns
+    USERS ||--o{ RESERVATIONS : books
+    USERS o|--o{ AUDIT_LOGS : operates
+    STUDY_ROOMS ||--o{ SEATS : contains
+    STUDY_ROOMS ||--o{ ROOM_SCHEDULES : opens
+    STUDY_ROOMS ||--o{ ROOM_CLOSURES : closes
+    SEATS ||--o{ RESERVATIONS : receives
+    RESERVATIONS ||--o| VIOLATIONS : generates
+```
+
+## 接口契约
+
+以下路径统一加 /api，时间使用带偏移量的 ISO 8601。列表支持 page、page_size，响应含 items、total。写操作从会话取得身份，验证权限与请求来源。Cookie 采用 HttpOnly 和 SameSite，HTTPS 部署启用 Secure。会话失效后需重新登录。
+
+| 方法与路径 | 输入与结果 |
+|---|---|
+| POST /auth/login、POST /auth/logout、GET /auth/me | 账号密码换会话、注销、获取 id 和 role |
+| GET /rooms、GET /rooms/{id}、GET /rooms/{id}/schedule | 起止时间、设施筛选，返回空间资料、开放信息和可用数量 |
+| GET /rooms/{id}/seats、GET /rooms/{id}/availability | start_time、end_time，返回座位布局和可用状态或数量，隐藏其他学生身份 |
+| POST /reservations | seat_id、start_time、end_time，成功 201，返回 id 和 BOOKED |
+| GET /reservations、GET /reservations/{id} | 当前学生列表与详情 |
+| POST /reservations/{id}/cancel、check-in、check-out | 对指定记录执行动作并返回新状态 |
+| GET /me/statistics、GET /me/violations | 个人学习日历、累计分钟与违约历史 |
+| POST /admin/rooms、PATCH /admin/rooms/{id}、PATCH /admin/seats/{id} | 新建房间、更改开放计划和设施维护状态 |
+| GET /admin/users、PATCH /admin/users/{id} | 用户查询、限制与解除，操作写明原因 |
+| GET /admin/reservations、POST /admin/reservations/{id}/cancel | 按日期、空间、状态查询和管理取消 |
+| GET /admin/dashboard、/admin/heatmap、/admin/audit-logs、/admin/violations | 管理统计和记录 |
+
+错误体包含 code、message。401 未登录，403 权限不足，404 资源不可见，409 预约冲突或非法状态，422 参数不符合规则。不得返回原始 SQL 异常。
+
+## 预约事务
+
+1. 先处理目标范围过期记录。创建事务按用户、房间、座位的固定次序锁定，用户行排他锁串行计算日额度，房间和座位共享锁与维护更新互斥。
+2. 重新检查 R01 至 R06 后写入。排斥约束异常回滚后按约束名映射 SEAT_TIME_CONFLICT 或 USER_TIME_CONFLICT，返回 409。只在提交成功后返回 201。
+3. 签到、取消、超时使用带状态和时间条件的 UPDATE … RETURNING。超时更新、违约写入和限制更新必须同事务。定时扫描与按需处理共用逻辑。
+4. 审计只允许业务字段，用事务内操作人上下文区分学生、管理员与后台任务。不得写登录密钥或会话令牌。
+
+## 界面验收基线
+
+以 #176B52 松绿、#F6F8F6 暖白、#172B25 正文为基础。学生端按登录、首页、空间探索、选座、我的预约、个人统计组织，管理端使用侧栏加工作区。Vue Router、Tailwind CSS、Lucide 和 ECharts 在对应阶段确认后引入。
+
+选座页桌面采用 SVG 平面图加右侧确认栏，手机采用可缩放平面图加底部确认区。区分可用、已选、他人预约、维修和本人预约，使用文字或形状辅助颜色。切换时段清除失效选择，忽略过期请求结果。提交中防重复，409 后刷新并保留时段。每页涵盖加载、空数据、错误和重试。

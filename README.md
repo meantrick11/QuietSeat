@@ -1,0 +1,70 @@
+# 静隅 QuietSeat
+
+数据库原理实验五 · 第五题 · 校园自习室预约与管理系统
+
+学生按时段选座，管理员维护空间和查询使用情况。课程重点是 PostgreSQL 时间范围排斥约束、事务并发、审计及查询优化。
+
+**当前进度为 M0 初始化中。** 已有 FastAPI 健康检查、Vue 开发联调页、9 张表的初版 DDL 与两条排斥约束。预约、登录和统计功能尚未实现。实际验证状态见 [验收记录](docs/evidence/README.md)。
+
+## 从这里开始
+
+**Agent 必读**　[AGENTS.md](AGENTS.md) · [执行手册](docs/harness.md) · [Qoder 启动提示词](docs/qoder.md) · [Git 规范](docs/git.md) · [依赖隔离](docs/dependencies.md)
+
+每次只计划一个任务，批准后逐步执行，提交证据后等待用户验收。当前路线图不是整项目执行授权。
+
+| 目的 | 文档 |
+|---|---|
+| 选择下一项任务、核对阶段门槛 | [实施计划与任务清单](docs/superpowers/plans/2026-12-21-quietseat.md) |
+| 查看文档索引与验收流程 | [docs](docs/README.md) |
+| 确定业务边界 | [需求与业务规则](docs/requirements.md) |
+| 核对接口、事务和页面设计 | [技术设计](docs/design.md) |
+| 初始化独立测试库 | [数据库说明](database/README.md) |
+| 核对异常场景和答辩材料 | [验收用例](docs/acceptance.md) · [交付说明](docs/delivery.md) |
+| 接手开发 | [AGENTS.md](AGENTS.md) |
+
+## 本地启动
+
+从 quietseat 根目录打开 PowerShell。当前机器检测到 Python 3.13、Node.js 24、psql 18 客户端。健康检查无需数据库。以下环境准备命令仅供确认安装后执行。
+
+```powershell
+# 仅预览，不安装
+python scripts/bootstrap.py
+# 以下命令须获得明确安装授权
+python scripts/bootstrap.py --install
+```
+
+首次安装后保留 frontend/package-lock.json，后续脚本自动选择 npm ci。不要提交 .venv、node_modules、.cache 或 .env。
+
+终端一启动 API。
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+终端二启动前端。
+
+```powershell
+npm.cmd --cache .cache/npm --prefix frontend run dev
+```
+
+访问 [联调页](http://127.0.0.1:5173)、[API 文档](http://127.0.0.1:8000/docs) 或 [健康检查](http://127.0.0.1:8000/api/health)。联调页由 Vite 代理 /api 到 8000，停止后端后点击重新检测应显示连接失败。按 Ctrl+C 停止对应服务。
+
+## 验证
+
+```powershell
+python scripts/check_project.py
+Push-Location backend
+..\.venv\Scripts\python.exe -m pytest -q
+Pop-Location
+npm.cmd --cache .cache/npm --prefix frontend run build
+```
+
+第一条只使用 Python 标准库。第二组验证后端。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表。根目录 .env.example 仅预留未来连接配置，当前程序不读取它。
+
+## 目录
+
+- frontend/ 存放 Vue 3、TypeScript 和 Vite 工程。
+- backend/ 存放 FastAPI 应用及 pytest 测试。
+- database/ 存放 PostgreSQL 脚本和初始化说明。
+- scripts/ 存放工程检查及后续演示、并发工具。
+- docs/ 存放设计、任务、验收证据和交付要求。

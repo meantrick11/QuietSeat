@@ -1,0 +1,34 @@
+scripts/task_gate.py review G01
+exit=1
+缺少原始验收材料
+
+scripts/task_gate.py status
+exit=0
+{'G01': '待用户验收'}
+
+scripts/task_gate.py work G01
+exit=1
+当前状态不符 待用户验收
+
+scripts/bootstrap.py
+exit=0
+python -I -m venv .\.venv
+.\.venv\Scripts\python.exe -I -c "import sys,pathlib; p=pathlib.Path(sys.prefix).resolve(); sys.exit(0 if p==pathlib.Path('.venv').resolve() and sys.prefix!=sys.base_prefix and not any('site-packages' in i and not pathlib.Path(i).resolve().is_relative_to(p) for i in sys.path) else 'Invalid venv')"
+.\.venv\Scripts\python.exe -m pip --require-virtualenv --cache-dir .\.cache\pip install -r backend/requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip check
+npm.cmd --prefix .\frontend --cache .\.cache\npm install --no-audit --no-fund
+
+git check-ignore .cache/tmp/test .cache/npm/test .venv/test frontend/node_modules/test
+exit=0
+.cache/tmp/test
+.cache/npm/test
+.venv/test
+frontend/node_modules/test
+
+scripts/check_project.py
+exit=0
+OK: 40 files, 10 stages, 20 cases, local links and SQL includes
+
+scripts/task_gate.py review G01
+exit=0
+结构检查通过，仍须核对用户原话和实际证据。

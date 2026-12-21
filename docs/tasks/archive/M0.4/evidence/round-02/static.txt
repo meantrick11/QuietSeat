@@ -1,0 +1,9 @@
+$ python scripts/check_project.py
+OK: 69 files, 10 stages, 20 cases, local links and SQL includes
+exit=0
+$ git diff --check
+exit=0
+$ git status --short --branch
+## chore/m0.4-local-setup
+?? docs/tasks/active/
+?? frontend/package-lock.json

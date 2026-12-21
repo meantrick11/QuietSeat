@@ -1,0 +1,110 @@
+{
+  "id": "M0.4",
+  "status": "ACCEPTED",
+  "branch": "chore/m0.4-local-setup",
+  "base": "b712d8fac308fef9ee6f9e650916ebf8d3ce0496",
+  "dependencies": [
+    "G02"
+  ],
+  "required": [
+    "api",
+    "build",
+    "e2e",
+    "integration",
+    "regression",
+    "static",
+    "ui",
+    "unit"
+  ],
+  "round": 2,
+  "history": [
+    {
+      "time": "2026-12-21T12:18:46+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "用户原话：我验收 G02”，然后开始M0吧"
+    },
+    {
+      "time": "2026-12-21T12:19:07+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T12:24:53+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M0.4 计划，允许在项目内按既有清单安装并启动回环测试服务。按手册逐步执行，真实联调后提交验收材料并停止。禁止写库。"
+    },
+    {
+      "time": "2026-12-21T12:27:26+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T12:29:30+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T12:29:30+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T13:00:51+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "我对 M0.4 进行了独立技术复核。业务技术目标基本达到，但发现了以下交付问题，当前暂不进行最终验收。",
+      "number": 1,
+      "sealed": "a34295aec3c919b3f6f11bcd5ac135b28cd051d8be34ac1356556a7b95b10e24"
+    },
+    {
+      "time": "2026-12-21T13:00:52+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T13:01:09+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T13:02:53+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T13:02:53+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T15:47:14+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "我验收 M0.4",
+      "number": 2,
+      "sealed": "6f14430d78f450062acc9ff42d5e25f3478a6c7c3e666bcfc8b193e8cdfb9f94"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+  ],
+  "plan_hash": "e5e3d5dafa3f2a2434b447427ad4e409ffe089f5b1607f37c79a33f7727f0ad8",
+  "snapshot": "43194e3155b11cff4e4316bc3471535edad14f881a327dd53013e65ef67476ed"
+}

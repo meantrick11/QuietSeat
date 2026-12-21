@@ -1,0 +1,18 @@
+
+> quietseat-web@0.1.0 build
+> npm run typecheck && vite build
+
+
+> quietseat-web@0.1.0 typecheck
+> vue-tsc --noEmit
+
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 11 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.41 kB │ gzip:  0.31 kB
+dist/assets/index-B7eoswK-.css   0.40 kB │ gzip:  0.27 kB
+dist/assets/index-D9OAls27.js   63.76 kB │ gzip: 25.54 kB
+✓ built in 340ms
+build-exit=0

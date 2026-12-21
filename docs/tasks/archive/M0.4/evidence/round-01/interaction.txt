@@ -1,0 +1,31 @@
+M0.4 A01 真实浏览器交互记录（ego-browser v2.2.1，任务空间 quietseat m04 round01 / 4，页面 p1）
+
+环境：Windows，分支 chore/m0.4-local-setup，API 与 Vite 仅监听 127.0.0.1。
+启动：API .venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000（pid 27960，重启后 28832）；Vite npm.cmd --cache .cache/npm --prefix frontend run dev（pid 37120，端口 5173）。
+
+1) 打开 http://127.0.0.1:5173
+   页面标题：静隅 QuietSeat · 开发环境
+   状态文本：API 已连接，尚未检查数据库。
+   浏览器内 GET /api/health：status 200，body {"service":"quietseat","status":"ok"}
+   截图：connected.png（同时见 browser-connected.txt）
+
+2) 仅停止本次启动的 API 进程（pid 27960），保留 Vite（pid 37120）
+   netstat 确认 127.0.0.1:5173 仍监听、127.0.0.1:8000 无监听（server.txt）
+   点击按钮“重新检测”
+   状态文本：连接失败，请检查本机 8000 端口的预约服务。
+   浏览器内 GET /api/health：status 500，body 为空
+   Vite 日志：http proxy error: /api/health / connect ECONNREFUSED 127.0.0.1:8000
+   截图：disconnected.png（同时见 browser-disconnected.txt）
+
+3) 重新启动 API（pid 28832）
+   点击按钮“重新检测”
+   状态文本：API 已连接，尚未检查数据库。
+   浏览器内 GET /api/health：status 200，body {"service":"quietseat","status":"ok"}
+   Uvicorn 访问日志：GET /api/health HTTP/1.1 200 OK
+   截图：recovered.png（同时见 browser-recovered.txt）
+
+4) 清理
+   调用 task.finish 结束任务空间 4（不保留页面）
+   停止本次启动的 API 与 Vite 进程
+   netstat 确认 127.0.0.1:8000 与 127.0.0.1:5173 均无监听
+   未保存 Cookie、令牌、密码或无关浏览内容，未清空全局浏览器数据

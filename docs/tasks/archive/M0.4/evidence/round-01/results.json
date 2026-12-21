@@ -1,0 +1,42 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "经 Vite 代理 GET /api/health 正常返回 200 及约定 JSON，断连返回 500，恢复后再次 200",
+    "evidence": "server.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "vue-tsc --noEmit 与 vite build 通过，生成 frontend/dist",
+    "evidence": "build.txt"
+  },
+  "e2e": {
+    "result": "PASS",
+    "actual": "真实浏览器完成已连接、断开、恢复三态点击流程并清理进程",
+    "evidence": "interaction.txt"
+  },
+  "integration": {
+    "result": "PASS",
+    "actual": "项目内 .venv、node_modules、package-lock.json 就绪，pip check 与 npm ls 一致",
+    "evidence": "env.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "复跑 check_project、pytest、构建、diff 检查均退出码 0，无残留监听",
+    "evidence": "regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "check_project.py 输出 OK: 67 files，git diff --check 退出码 0",
+    "evidence": "static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "ego-browser 成功态截图，另存断开态与恢复态截图",
+    "evidence": "connected.png"
+  },
+  "unit": {
+    "result": "PASS",
+    "actual": "隔离 .venv 运行 pytest 1 passed in 0.29s",
+    "evidence": "pytest.txt"
+  }
+}

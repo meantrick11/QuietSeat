@@ -1,0 +1,24 @@
+[ego-browser:notice] Ego Lite update is available (current 0.6.4.33). Finish the current browser task, then ask the user before running `ego-browser upgrade`; re-read the ego-browser Skill afterward.
+{
+  "state": {
+    "text": "连接失败，请检查本机 8000 端口的预约服务。"
+  },
+  "probe": {
+    "ok": false,
+    "status": 500,
+    "body": ""
+  },
+  "shot": "<repo>/docs/tasks/active/M0.4/evidence/round-01/disconnected.png"
+}
+[p1 "静隅 QuietSeat · 开发环境" | space "quietseat m04 round01"(4): 1 managed, 0 untracked — p1* "静隅 QuietSeat · 开发环境"]
+root
+  container
+    text "静隅 / QuietSeat"
+    heading
+      text "校园自习空间预约系统"
+    status
+      text "连接失败，请检查本机 8000 端口的预约服务。"
+    button [ref=1, loc=role:button[name="重新检测"]]
+      text "重新检测"
+  button [ref=2]
+    svg_root

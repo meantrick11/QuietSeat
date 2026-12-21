@@ -1,0 +1,28 @@
+[ego-browser:notice] Ego Lite update is available (current 0.6.4.33). Finish the current browser task, then ask the user before running `ego-browser upgrade`; re-read the ego-browser Skill afterward.
+{
+  "spaceId": 4,
+  "page": "p1",
+  "state": {
+    "url": "http://127.0.0.1:5173/",
+    "title": "静隅 QuietSeat · 开发环境",
+    "text": "API 已连接，尚未检查数据库。"
+  },
+  "probe": {
+    "ok": true,
+    "status": 200,
+    "body": "{\"service\":\"quietseat\",\"status\":\"ok\"}"
+  },
+  "shot": "<repo>/docs/tasks/active/M0.4/evidence/round-01/connected.png"
+}
+[p1 "静隅 QuietSeat · 开发环境" | space "quietseat m04 round01"(4): 1 managed, 0 untracked — p1* "静隅 QuietSeat · 开发环境"]
+root
+  container
+    text "静隅 / QuietSeat"
+    heading
+      text "校园自习空间预约系统"
+    status
+      text "API 已连接，尚未检查数据库。"
+    button [ref=1, loc=role:button[name="重新检测"]]
+      text "重新检测"
+  button [ref=2]
+    svg_root

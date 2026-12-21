@@ -1,6 +1,7 @@
 """QuietSeat 单任务流程。仅使用标准库和 Git，不代替用户批准或推送。"""
 
 import argparse
+import delivery
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -297,9 +298,31 @@ class Flow:
         save(self.receipt(name), dict(sha=sha, branch=data["branch"], verified_at=now()))
         return f"ARCHIVED {name} {sha}"
 
-    def run(self, action, name="", branch="", reason="", kinds=()):
+    def summary(self, records, active, name):
+        completed = sum(1 for key in self.items() if key in records and records[key][2] == "ARCHIVED")
+        overview = f"业务任务已归档 {completed}/{len(self.items())}"
+        if not name and not active:
+            return overview + " · 无活动任务"
+        name = name or active[0]
+        check(name in records, "任务不存在")
+        folder, data, state = records[name]
+        title = read(folder / "plan.md").splitlines()[0].lstrip("# ")
+        rows = [overview, f"{name} · {state} · {title.removeprefix(name + ' · ')}"]
+        if data["round"]:
+            current = folder / "evidence" / f"round-{data['round']:02}"
+            results = delivery.load(current / "results.json")
+            pending = [k for k in data["required"] if results[k]["result"] != "PASS"]
+            total = len(data["required"])
+            rows.append(f"本轮记录 {total - len(pending)}/{total} 通过" +
+                        (" · 未通过或待测 " + ", ".join(pending) if pending else ""))
+        rows.append({"PLAN_REVIEW": "请用户审阅计划", "ACCEPTANCE": "请用户验收，尚未提交",
+                     "PASS": "待提交验收材料", "ARCHIVED": "已归档，停止",
+                     "COMMITTED": "待核实推送", "PUSHED": "待核验远端归档"}.get(state, data["branch"]))
+        return "\n".join(rows)
+
+    def run(self, action, name="", branch="", reason="", kinds=(), kind=""):
         records, active = self.inventory()
-        if action in {"status", "list", "audit"}:
+        if action in {"status", "list", "audit", "summary"}:
             for key, (folder, data, state) in records.items():
                 if state in {"PASS", "ACCEPTANCE", "ACCEPTED", "COMMITTED", "PUSHED"} and (
                     folder.parent.name == "active" or self.git("branch", "--show-current") == data["branch"]
@@ -308,6 +331,8 @@ class Flow:
                     check(data["snapshot"] == self.snapshot(folder), "验证后工作区发生变化")
                 if folder.parent.name == "active":
                     check(self.git("branch", "--show-current") == data["branch"], "任务分支不符")
+            if action == "summary":
+                return self.summary(records, active, name)
             rows = [f"{key} {v[2]} {v[1]['branch']}" for key, v in records.items()
                     if action == "list" or key in active]
             if action == "list":
@@ -323,6 +348,19 @@ class Flow:
         check(active == [name] and folder.parent.name == "active", "任务不可修改")
         check(self.git("branch", "--show-current") == data["branch"], "任务分支不符")
         check(self.git("rev-parse", "HEAD") == data["base"], "验收前 HEAD 发生变化")
+        if action in {"run", "collect", "preflight"}:
+            check(state == "TESTING", "仅在 TESTING 运行采集或预检")
+            check(data["plan_hash"] == digest(folder / "plan.md"), "批准后计划已变化")
+            current = folder / "evidence" / f"round-{data['round']:02}"
+            if action == "collect":
+                return delivery.collect(self.root, current, kind)
+            if action == "run":
+                check(kind in data["required"], "项目未要求此测试")
+                return delivery.capture(self.root, current, kind)
+            self.evidence(folder, data)
+            delivery.validate(self.root, current, data["required"])
+            self.validate_text(folder / "review.md")
+            return f"预检通过 · {delivery.preflight(self.root, name)} 个变更文件"
         allowed, target = FLOW[action]
         check(state in allowed.split(), f"禁止从 {state} 执行 {action}")
         if action in REASON:
@@ -353,8 +391,14 @@ class Flow:
             save(path / "results.json", {k: dict(result="NOT_RUN", actual="", evidence="")
                                          for k in data["required"]})
         if action in {"verify", "review", "accept"}:
+            if action == "accept":
+                check(reason.strip() == reason and "\n" not in reason and "\r" not in reason
+                      and not delivery.SECRET.search(reason), "验收原话包含多行、首尾空白或敏感信息")
             self.validate_text(folder / "review.md")
             self.evidence(folder, data)
+            current = folder / "evidence" / f"round-{data['round']:02}"
+            delivery.validate(self.root, current, data["required"])
+            delivery.preflight(self.root, name)
             if action == "verify":
                 data["snapshot"] = self.snapshot(folder)
             else:
@@ -362,6 +406,8 @@ class Flow:
         if action == "resume":
             target = data["history"][-2]["status"]
         entry = event(action, target, reason)
+        if action in {"fail", "reject"}:
+            delivery.preflight(self.root, name)
         if action in {"fail", "reject", "accept"}:
             entry.update(number=data["round"], sealed=self.round_hash(folder, data["round"]))
         data["history"].append(entry)
@@ -382,13 +428,14 @@ class Flow:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["status", "audit", "list", "create", *FLOW, "archive"])
+    parser.add_argument("action", choices=["status", "audit", "list", "create", *FLOW, "archive", "run", "collect", "preflight", "summary"])
     parser.add_argument("task", nargs="?", default="")
+    parser.add_argument("kind", nargs="?", default="")
     parser.add_argument("--branch", default="")
     parser.add_argument("--reason", default="")
     parser.add_argument("--require", nargs="+", choices=sorted(KINDS), default=[])
     args = parser.parse_args()
     try:
-        print(Flow(ROOT).run(args.action, args.task, args.branch, args.reason, args.require))
+        print(Flow(ROOT).run(args.action, args.task, args.branch, args.reason, args.require, args.kind))
     except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         sys.exit(f"拒绝操作：{exc}")

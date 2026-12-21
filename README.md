@@ -6,6 +6,10 @@
 
 **当前进度为 M0 初始化中。** 已有 FastAPI 健康检查、Vue 开发联调页、9 张表的初版 DDL 与两条排斥约束。预约、登录和统计功能尚未实现。实际验证状态见 [验收记录](docs/evidence/README.md)。
 
+## 简短审核
+
+用 `python scripts/task.py summary` 查看当前工作树的审核摘要。参见 [证据采集和预检](docs/delivery-checks.md) 与 [沟通规范](docs/communication.md)。
+
 ## 从这里开始
 
 **Agent 必读**　[AGENTS.md](AGENTS.md) · [执行手册](docs/harness.md) · [Qoder 启动提示词](docs/qoder.md) · [Git 规范](docs/git.md) · [依赖隔离](docs/dependencies.md)
@@ -16,7 +20,7 @@
 python scripts/task.py status
 python scripts/task.py audit
 python scripts/task.py list
-python -m unittest discover -s scripts -p test_task.py -v
+python -m unittest discover -s scripts -p "test_*.py" -v
 ```
 
 流程测试仅使用标准库与项目 .cache/ 下的一次性本地 Git 仓库，不会推送项目分支。

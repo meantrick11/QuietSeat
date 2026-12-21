@@ -1,0 +1,69 @@
+{
+  "id": "G03",
+  "status": "ACCEPTED",
+  "branch": "feat/g03-evidence-preflight",
+  "base": "b712d8fac308fef9ee6f9e650916ebf8d3ce0496",
+  "dependencies": [
+    "G02"
+  ],
+  "required": [
+    "regression",
+    "static",
+    "unit"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-21T12:38:45+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "用户要求重建验收机制，独立工作树保留 M0.4"
+    },
+    {
+      "time": "2026-12-21T12:38:53+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T12:38:54+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "G03 用户原话：不搓，这套机制很好，开始尝试建设。补充：我会在那边验收完0.4，你重新建设，建设完之后，我进行新一轮的qoder任务测试"
+    },
+    {
+      "time": "2026-12-21T15:37:29+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T15:39:07+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T15:39:08+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-21T15:45:00+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "我验收 G03",
+      "number": 1,
+      "sealed": "7085bcc6300e0e2603a449e8c154c059b36fc8404a5d2cb69487c050c7434362"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04"
+  ],
+  "plan_hash": "53747bf67392420ac6129aea44fafe84f4356fbdfbd005997f4d93df5efb5bcc",
+  "snapshot": "4b0f872f1756ee8e890ad28554c3d71a17286e93461549d65c148fd01d626939"
+}

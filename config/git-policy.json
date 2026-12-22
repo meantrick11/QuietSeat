@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "types": ["feat", "fix", "build", "docs", "chore", "test", "refactor", "perf", "style", "ci", "revert"],
+  "scopes": ["web", "api", "db", "auth", "reservation", "admin", "stats", "docs", "tooling", "repo"],
+  "chinese": true,
+  "trailer": true,
+  "header": 72,
+  "max_bytes": 10485760,
+  "blocked": [".git", ".venv", "node_modules", ".cache", "__pycache__", ".pytest_cache", "dist"],
+  "suffixes": [".pem", ".key", ".p12", ".pfx", ".dump", ".backup", ".log"],
+  "binary": [".png", ".jpg", ".jpeg", ".webp", ".pdf", ".docx"]
+}

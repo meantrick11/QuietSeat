@@ -10,6 +10,8 @@ import unittest
 from unittest.mock import patch
 
 import task
+import hooks
+from test_git_hooks import assets, sandbox
 
 
 class Workflow(unittest.TestCase):
@@ -19,6 +21,7 @@ class Workflow(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory(dir=cache)
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
+        sandbox(self, root / "global")
         self.repo = root / "work"
         self.remote = root / "origin.git"
         self.repo.mkdir()
@@ -43,7 +46,8 @@ class Workflow(unittest.TestCase):
         roadmap.write_text("- [ ] M0.1 示例\n- [ ] M0.2 次项\n- [ ] M1.1 新阶段\n", encoding="utf8", newline="\n")
         shutil.copyfile(task.ROOT / ".gitattributes", self.repo / ".gitattributes")
         shutil.copyfile(task.ROOT / ".gitignore", self.repo / ".gitignore")
-        self.git("add", "docs", ".gitattributes", ".gitignore")
+        assets(self.repo)
+        self.git("add", ".githooks", "scripts", "config", "docs", ".gitattributes", ".gitignore")
         self.git("commit", "-m", "chore(repo): 基线", "-m", "Task: G01")
         self.git("push", "origin", "HEAD")
         self.call("create", branch=self.branch, kinds=["ui"] if self._testMethodName == "test_ui_gate" else [])
@@ -159,6 +163,7 @@ class Workflow(unittest.TestCase):
         self.denied("testing")
 
     def test_real_git_delivery(self):
+        hooks.install(self.repo)
         self.start()
         self.begin_tests()
         self.verify()
@@ -185,7 +190,8 @@ class Workflow(unittest.TestCase):
             task.Flow(clone).run("archive", "G02")
         self.denied("create", "M0.1", branch="test/m0.1-next")
         self.git("branch", "drift")
-        self.git("push", "origin", "drift:develop")
+        self.git("--git-dir", str(self.remote), "update-ref", "refs/heads/develop",
+                 self.flow.git("rev-parse", "drift"))
         self.denied("integrate", mode="check")
         # 仅隔离 bare 远端模拟管理员还原测试起点。
         self.git("--git-dir", str(self.remote), "update-ref", "refs/heads/develop",

@@ -2,6 +2,8 @@
 
 import argparse
 import delivery
+import git_adapter
+import git_policy
 import archive_store as store
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -256,8 +258,7 @@ class Flow:
         items = list(self.items())
         check(name not in records and (name in items or re.fullmatch(r"G(?!01$)\d+", name)),
               "编号不在路线图或已存在")
-        check(re.fullmatch(r"(feat|fix|build|docs|chore|test|refactor|perf|style|ci|revert)/"
-                           + re.escape(name.lower()) + r"-[a-z0-9][a-z0-9-]*", branch), "分支名不符")
+        git_policy.branch(git_adapter.baseline(self.root, "HEAD"), branch, name)
         check(set(kinds) <= KINDS, "未知测试类型")
         deps = []
         if name in items:

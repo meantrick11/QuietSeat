@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 
 from delivery import require
+import git_adapter
+import git_policy
 
 BASELINE = "d4cef9f2d73bd7d18515af825e3d1125632fb358"
 HISTORY = {
@@ -72,22 +74,22 @@ def ready(flow):
 
 
 def message(text, name):
-    lines = text.splitlines()
-    m = re.fullmatch(r"(feat|fix|docs|test|refactor|perf|style|build|ci|chore|revert)"
-                     r"\((web|api|db|auth|reservation|admin|stats|docs|tooling|repo)\)(!)?: (\S.{0,71})",
-                     lines[0] if lines else "")
-    require(m and re.search("[一-鿿]", m[4]) and not m[4].endswith(("。", ".")), "提交标题不符合 Git 规范")
-    require([s for s in lines if s.startswith("Task:")] == ["Task: " + name]
-            and lines[-1] == "Task: " + name, "任务尾注不符")
-    if m[3]:
-        require(re.search(r"(?m)^BREAKING CHANGE: .*?[一-鿿]", text), "缺少破坏性变更说明")
+    git_policy.message(git_adapter.default_policy(), text, name)
+
+
+def historical_message(flow, data, sha, text):
+    name = data["id"]
+    legacy = sha == HISTORY.get(name) or (name == "G04" and sha == "3c6e17ceba2b53eebbf0eaaed1fc9787cabb70fe")
+    base = git_adapter.BOOTSTRAP if legacy else data["base"]
+    git_policy.message(git_adapter.baseline(flow.root, base), text, name)
 
 
 def validate_task(flow, data, sha):
     name = data["id"]
     require(re.fullmatch("[0-9a-f]{40}", sha), "提交标识非法")
     require(flow.git("show", "-s", "--format=%P", sha) == data["base"], "任务父提交不符")
-    message(flow.git("show", "-s", "--format=%B", sha), name)
+    text = flow.git("show", "-s", "--format=%B", sha)
+    historical_message(flow, data, sha, text)
     require(data["history"][-1]["action"] == "accept", "缺少验收事件")
     rel = "docs/tasks/archive/" + name
     require(not flow.git("diff", "--name-only", sha, "--", rel)
@@ -107,7 +109,7 @@ def proof(flow, data, sha, merge):
     tree = flow.git("rev-parse", sha + "^{tree}")
     require(flow.git("rev-parse", merge + "^{tree}") == tree, "集成树不符")
     body = flow.git("show", "-s", "--format=%B", merge)
-    message(body, data["id"])
+    historical_message(flow, data, sha, body)
     require(re.search(r"(?m)^Regression: " + tree + r" [a-f0-9]{64}$", body), "缺少候选树回归摘要")
 
 

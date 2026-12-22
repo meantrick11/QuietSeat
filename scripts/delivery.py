@@ -68,7 +68,8 @@ def preflight(root, name):
             require(rel.startswith(f"docs/tasks/active/{name}/") or rel == "frontend/package-lock.json",
                     f"超出环境联调范围 {rel}")
         if name.startswith("G"):
-            require(rel.startswith(("docs/", "scripts/")) or rel in {"AGENTS.md", "README.md", ".gitignore"},
+            from git_adapter import ASSETS
+            require((name == "G05" and rel in ASSETS) or rel.startswith(("docs/", "scripts/")) or rel in {"AGENTS.md", "README.md", ".gitignore"},
                     f"超出治理范围 {rel}")
         if path.is_file() and path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".pdf", ".docx"}:
             raw = path.read_bytes()
@@ -106,8 +107,11 @@ def commands(name, kind):
     if name.startswith("G"):
         for test, pattern in [("unit", "test_delivery.py"), ("regression", "test_*.py")]:
             table[test] = [(".", py + ["-m", "unittest", "discover", "-s", "scripts", "-p", pattern, "-v"])]
-    if name == "G04" and kind == "regression":
+    if name in {"G04", "G05"} and kind == "regression":
         table[kind] += [("backend", ["../" + unit[0], *unit[1:]])] + table["build"]
+    if name == "G05" and kind == "unit":
+        table[kind].append((".", py + ["-m", "unittest", "discover", "-s", "scripts",
+                                      "-p", "test_git_policy.py", "-v"]))
     require(kind in table, "该测试需要专项授权或人工联调，不能自动运行")
     return table[kind]
 
@@ -259,7 +263,10 @@ def validate(root, folder, required):
 def checked_count(name, kind, log):
     if name.startswith("G") and kind in {"unit", "regression"}:
         require(re.search(rb"(?m)^Ran [1-9]\d* tests? in ", log), "未运行有效的 unittest 用例")
-        if name == "G04" and kind == "regression":
+        if name == "G05" and kind == "unit":
+            counts = re.findall(rb"(?m)^Ran (\d+) tests? in ", log)
+            require(len(counts) == 2 and all(int(n) > 0 for n in counts), "专项测试组缺失或零用例")
+        if name in {"G04", "G05"} and kind == "regression":
             require(re.search(rb"\b[1-9]\d* passed\b", log), "缺少 pytest 成功摘要")
     elif kind in {"unit", "regression"}:
         require(re.search(rb"\b[1-9]\d* passed\b", log), "未运行有效的 pytest 用例")

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "@PYTHON@" -I -B "$(dirname "$0")/git_hooks.py" pre-push "$@"

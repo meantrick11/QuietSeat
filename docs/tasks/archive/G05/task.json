@@ -1,0 +1,71 @@
+{
+  "id": "G05",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/g05-git-governance",
+  "base": "631f08c14fa0dfaa40a88a3e5913a2845ecc23fe",
+  "dependencies": [],
+  "required": [
+    "regression",
+    "static",
+    "unit"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-22T01:48:49+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T01:49:11+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T01:50:50+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 G05 实施计划，开始逐项建设，注意做好各个 engine 的解耦，方便后续回流模板项目，完成后进行完整测试和验证，同步更新相关文档，避免新旧规范冲突。"
+    },
+    {
+      "time": "2026-12-22T02:03:31+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T02:06:55+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T02:07:04+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T02:08:41+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 G05，允许提交并推送任务分支。批准 G05 合入 develop，批准 G05 推送 develop。完成之后先给我看一下项目级 Hooks 的安装预览和 GitHub 分支保护方案，注意不要影响现有的全局 Git Hooks。",
+      "number": 1,
+      "sealed": "c80a0810de9fbd61b9bac2f6be807f208ca1a963958e706beec04873567e3596"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07"
+  ],
+  "plan_hash": "f398fde521ba433850574bb655369e5cf6c37648d9e21bf3f4a3e3fab2914609",
+  "snapshot": "0414121f73415c028f8910e61c17a945e30197deef00e75e51071beb10f929c2"
+}

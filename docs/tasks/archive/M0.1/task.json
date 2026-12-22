@@ -1,0 +1,111 @@
+{
+  "id": "M0.1",
+  "status": "ACCEPTED",
+  "branch": "chore/m0.1-project-baseline",
+  "base": "d4cef9f2d73bd7d18515af825e3d1125632fb358",
+  "dependencies": [
+    "G02"
+  ],
+  "required": [
+    "regression",
+    "static"
+  ],
+  "round": 2,
+  "history": [
+    {
+      "time": "2026-12-22T00:47:33+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "用户原话：确认本次 develop 分支整合结果，开始 M0.1 任务规划"
+    },
+    {
+      "time": "2026-12-22T00:47:58+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T00:57:25+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "用户已批准执行；因 Harness testing 要求顺序步骤先全部完成，将证据阶段流程移入验收矩阵与停止条件，范围不变"
+    },
+    {
+      "time": "2026-12-22T00:57:33+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T00:57:33+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准M0.1并执行"
+    },
+    {
+      "time": "2026-12-22T00:58:53+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T00:59:11+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T00:59:12+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T01:00:15+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "驳回 M0.1 并返工：修正报告中的证据链接后重新生成证据并复测。",
+      "number": 1,
+      "sealed": "114afd060686ab8882e07bfa2de40c5670e05c212494a9ab60f318fe9e9640ed"
+    },
+    {
+      "time": "2026-12-22T01:00:16+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T01:00:27+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T01:00:47+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T01:00:48+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-22T01:05:23+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "我验收 M0.1",
+      "number": 2,
+      "sealed": "dc431cbdb98dbccaf5c4babd1f6ae815412347d8f2be9d574792f75cb7a71381"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03"
+  ],
+  "plan_hash": "f87110429c90611b5ff952b8592beff196a6230f584c88ca49e1dabc65744293",
+  "snapshot": "3fc881e4c5c5ae25b9eab7f992a46b13f645ef34bc8c73dc4a7e2a88918ca4be"
+}

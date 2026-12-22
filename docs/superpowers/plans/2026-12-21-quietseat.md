@@ -18,7 +18,7 @@
 
 ## M0　工程初始化与联调
 
-- [ ] M0.1 建立独立 Git 分支、README、AGENTS、环境样例、忽略与编辑器规则。运行 git status -sb，确认没有带入其他实验。
+- [x] M0.1 建立独立 Git 分支、README、AGENTS、环境样例、忽略与编辑器规则。运行 git status -sb，确认没有带入其他实验。
 - [ ] M0.2 创建 backend/app/main.py 和 tests/test_health.py。执行 python -m pytest -q tests/test_health.py，断言 HTTP 200 与完整响应体。
 - [ ] M0.3 建立 frontend/src/App.vue、Vite 代理与类型配置，创建 scripts/check_project.py 静态检查。
 - [x] M0.4 确认安装权限后按 README 准备隔离环境，记录实际版本与 package-lock.json，执行构建并验证 A01。

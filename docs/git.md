@@ -4,9 +4,9 @@
 
 唯一授权远端为 origin，拉取和推送地址均为 https://github.com/meantrick11/QuietSeat.git。先核对 git status -sb、git branch --show-current、git remote get-url --all origin 和 git remote get-url --push --all origin。地址、权限或基线异常立即停止。
 
-新任务先 git fetch origin，确认位于已经验收、已归档且远端 SHA 一致的前置分支。用 [执行手册](harness.md) 中的 task.py create 创建独立分支，不要手动重复创建。分支名 type/小写任务编号-英文短描述，示例为 feat/m4.1-reservation。原任务返工保留原分支，重名先排查，禁止重置。
+后续任务统一从集成基线 develop 创建。开始前运行 git fetch origin，确认位于 develop、工作区与暂存区干净、本地与 origin/develop 的 SHA 一致，再用 [执行手册](harness.md) 中的 task.py create 创建独立任务分支，不要手动重复创建。任务分支名 type/小写任务编号-英文短描述，示例为 feat/m4.1-reservation。原任务返工保留原分支，重名先排查，禁止重置。
 
-G01 已发布到 chore/g01-project-harness，首个提交 4615cbb。G02 起每个任务的独立分支上仅生成一个交付提交。用户明确验收后先运行 accept 整理材料，再暂存。不要将本地回执加入提交。
+G01 已发布到 chore/g01-project-harness，首个提交 4615cbb。G02、G03、M0.4 已归档并整合到 develop，集成线保留完整合并历史；任务分支从 develop 创建，仅生成一个交付提交，是否合回 develop 需用户另行授权。用户明确验收后先运行 accept 整理材料，再暂存。不要将本地回执加入提交。
 
 ## 提交格式
 
@@ -46,10 +46,10 @@ Task: M4.1
 
 ## 验收后的必做推送
 
-以下 PowerShell 示例仅用于已验收的 M0.4，其他任务替换为计划记录的精确分支。逐步检查退出码。推送前再次核对 origin 仅有上述一个推送地址。
+以下 PowerShell 示例用于已验收任务；将 <任务分支>、<任务编号> 替换为计划记录的精确值。逐步检查退出码。推送前再次核对 origin 仅有上述一个推送地址。
 
 ```powershell
-$branch = 'chore/m0.4-local-setup'
+$branch = '<任务分支>'
 if ((git branch --show-current) -ne $branch) { throw '分支不符' }
 $urls = @(git remote get-url --push --all origin)
 if ($urls.Count -ne 1 -or $urls[0] -ne 'https://github.com/meantrick11/QuietSeat.git') { throw '推送地址不符' }
@@ -61,4 +61,4 @@ $remote = git ls-remote --exit-code origin "refs/heads/$branch"
 if ($LASTEXITCODE -ne 0 -or ($remote -split '\s+')[0] -ne $sha) { throw '远端提交未核实' }
 ```
 
-远端 SHA 一致后执行 python scripts/task.py archive M0.4（替换为实际任务编号），确认 ARCHIVED。报告任务编号、分支、提交 SHA、远端核对结果及提交链接，随后停止。网络错误先查询远端是否已收到原提交，恢复时只重试未成功的步骤。禁止额外空提交、强推、推送其他分支或标签、自动合并及推送 main/master。验收后若代码有变化，先复测并重新验收。
+远端 SHA 一致后执行 python scripts/task.py archive <任务编号>，确认 ARCHIVED。报告任务编号、分支、提交 SHA、远端核对结果及提交链接，随后停止。网络错误先查询远端是否已收到原提交，恢复时只重试未成功的步骤。禁止额外空提交、强推、推送其他分支或标签、自动合并及推送 main/master。验收后若代码有变化，先复测并重新验收。

@@ -1,6 +1,16 @@
 # 验收记录
 
-## 2026-12-21 · M0 初始化
+## 当前状态
+当前集成基线为 develop，整合提交 d4cef9f。G02、G03、M0.4 已验收并归档；隔离环境、后端 pytest、前端类型检查与构建及真实浏览器 A01 联调见 [M0.4 round-02 报告](../tasks/archive/M0.4/evidence/round-02/report.md)。M0.1～M0.3 待逐项核验；M1 仅有初版 DDL，未连接数据库，其他阶段未执行。
+
+| 任务 | 状态 | 验收材料 |
+|---|---|---|
+| G02 | ARCHIVED | [任务元数据](../tasks/archive/G02/task.json) |
+| G03 | ARCHIVED | [任务元数据](../tasks/archive/G03/task.json) |
+| M0.4 | ARCHIVED | [任务元数据](../tasks/archive/M0.4/task.json) |
+
+## 2026-12-21 · 历史初始化记录
+以下为项目初始化时的记录，仅作历史参考；后续以任务归档及本机 Git 回执为准。
 
 工作分支 chore/bootstrap，尚无提交。当前使用本机 Python 3.13 环境。M0 待联调，M1 仅有初版 DDL，其他阶段未执行。
 

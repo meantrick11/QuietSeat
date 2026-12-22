@@ -34,21 +34,21 @@ python scripts/task.py list
 python scripts/task.py audit
 ```
 
-新任务准备时先核对前置归档和干净基线。create 会创建分支和本项材料。--require 只能增加必测项。已存在的任务禁止重复创建。计划只写本项 plan.md，plan 后等待用户明确批准，再通过 start 记录原话。
+后续任务统一从 develop 创建：先 git fetch origin，确认 develop 与 origin/develop 同步、工作区干净、前置项已归档且无活动任务。create 会创建分支和本项材料。--require 只能增加必测项。已存在的任务禁止重复创建。计划只写本项 plan.md，plan 后等待用户明确批准，再通过 start 记录原话。
 
 ## 测试与返工
 
-每个子命令前加 python scripts/task.py。实施期间仅允许勾选有验证依据的步骤。计划的顺序步骤按 1.、2. 连续编号。execution.md 按顺序逐行记录 `- [x] S01 动作和结果`、`- [x] S02 动作和结果`，保留原始失败、修复、复测。在 review.md 记录差异、风险及解决结果。testing M0.4 创建 evidence/round-01/，每次重测递增。固定类别用 run 采集。人工类别在 results.json 中记录 result、actual 和 evidence。详细说明写 report.md。
+每个子命令前加 python scripts/task.py。实施期间仅允许勾选有验证依据的步骤。计划的顺序步骤按 1.、2. 连续编号。execution.md 按顺序逐行记录 `- [x] S01 动作和结果`、`- [x] S02 动作和结果`，保留原始失败、修复、复测。在 review.md 记录差异、风险及解决结果。testing 编号 创建 evidence/round-01/，每次重测递增。固定类别用 run 采集。人工类别在 results.json 中记录 result、actual 和 evidence。详细说明写 report.md。
 
 结果可记录 PASS、FAIL、BLOCKED、NOT_RUN。全部必测项都为 PASS 且本轮有真实非空原始文件才可 verify。不可将必测项删掉或改为 N/A。其余不适用项在计划与报告说明理由。ui 的 evidence 须为 PNG 或 JPEG，报告另附交互过程和脱敏请求。所有文本保存为 UTF-8 无 BOM、LF，日志使用 .txt，禁止引用其他轮次、临时缓存或被 Git 忽略的文件。
 
-- 测试失败先留原始输出，再 fail M0.4 --reason "真实失败原因"。retry 后修复并重新 testing。用户驳回用 reject 记录原话，再 retry。旧轮次保留摘要，不得回写。
+- 测试失败先留原始输出，再 fail 编号 --reason "真实失败原因"。retry 后修复并重新 testing。用户驳回用 reject 记录原话，再 retry。旧轮次保留摘要，不得回写。
 - 缺资源时 block 和 resume 均带 --reason。审批后改计划必须先 revise 并重新 plan。实测后变更会使验收校验失败，不能跳过复测。
 - 先 preflight，verify 通过再 review，发用户实际差异与复验步骤并停止。此时不再更改文件。验收后 accept 会记录用户原话、更新路线图并移动任务目录。禁止在未验收时运行。
 
 ## 交付和归档恢复
 
-使用 [Git 规范](git.md) 将验收后的归档目录、路线图和业务改动放入同一个直接基于任务起点的提交。提交前后分别运行 audit。推送同名开发分支，运行 python scripts/task.py archive M0.4。失败时保留原提交并定位网络、分支、SHA、工作区或证据问题，不得补造空提交。成功后提供提交链接并停止。
+使用 [Git 规范](git.md) 将验收后的归档目录、路线图和业务改动放入同一个直接基于任务起点的提交。提交前后分别运行 audit。推送同名任务分支，运行 python scripts/task.py archive 编号。失败时保留原提交并定位网络、分支、SHA、工作区或证据问题，不得补造空提交。成功后提供提交链接并停止。
 
 版本库内 task.json 截止在 ACCEPTED。COMMITTED 从 Git 提交推导，PUSHED 使用本地远端跟踪引用作为提示，archive 必须联网核对真实远端 SHA 才会写入 .git/quietseat/编号.json。归档后该目录的后续改动会被 audit 拒绝。干净克隆不会携带回执，需在干净工作区对已有归档逐项重跑 archive，保留任务分支以供核验。禁止凭目录名或历史口头确认跳过核对。
 
@@ -78,6 +78,6 @@ python scripts/task.py audit
 
 1. 读取全局 ego-browser/SKILL.md，先运行 ego-browser skill，完整读到末尾标识，再按本机实际指南操作。工具不可用时不伪造结果、不自动安装。
 2. 只使用项目测试账号和独立标签页。前后端仅监听回环地址，记录本次启动的进程与端口。不得清空全局浏览器数据或停止其他人的服务。
-3. M0.4 仅验证 Vite → /api/health → FastAPI。真实打开 http://127.0.0.1:5173，核对 200 和页面已连接。只暂停本次启动的 API，点击重新检测，核对失败提示。恢复 API 后再次点击并核对成功。无需数据库。
+3. 环境联调类任务（如 M0.4）仅验证 Vite → /api/health → FastAPI。真实打开 http://127.0.0.1:5173，核对 200 和页面已连接。只暂停本次启动的 API，点击重新检测，核对失败提示。恢复 API 后再次点击并核对成功。无需数据库。
 4. 业务阶段按 A13 测桌面 1440×900、移动 390×844，记录加载、正常、空态、错误、重试、刷新、权限、键盘操作、控制台与网络异常。涉及预约时用两个隔离身份验证冲突、刷新及专用库结果。
 5. 保存实际截图、请求方法和状态码、必要的脱敏响应、失败复测与清理结果。不得保存 Cookie、令牌、密码或无关个人浏览内容。关闭本次测试资源。

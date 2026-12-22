@@ -36,7 +36,7 @@ python scripts/task.py list
 python scripts/task.py audit
 ```
 
-新任务准备时先核对前置归档和干净基线。create 会创建分支和本项材料。--require 只能增加必测项。已存在的任务禁止重复创建。计划只写本项 plan.md，plan 后等待用户明确批准，再通过 start 记录原话。
+后续任务统一从 develop 创建：先 git fetch origin，确认 develop 与 origin/develop 同步、工作区干净、前置项已归档且无活动任务。create 会创建分支和本项材料。--require 只能增加必测项。已存在的任务禁止重复创建。计划只写本项 plan.md，plan 后等待用户明确批准，再通过 start 记录原话。
 
 ## 测试与返工
 
@@ -52,7 +52,7 @@ python scripts/task.py audit
 
 按[Git 规范](git.md)交付。task.json 保持 ACCEPTED，目录名 archive 表示已封存。Git 与核验记录决定后续状态，状态查询不自动推送。路线图勾选只表示用户验收。
 
-干净克隆先检出 develop 并同步 origin。使用 python scripts/task.py recover --dry-run 预览，再用 recover --apply 重建。可加任务编号只恢复单项。仅对干净且历史完整的仓库执行，先核验再写入 git-common-dir 下 quietseat/receipts。损坏回执先保留副本并调查，只有明确恢复时才替换。旧工作树私有回执不作为可信来源。G02、G03、M0.4 仅按固定交付提交和 d4cef9f 历史基线兼容，不补造新协议证据。并行开发的旧版 M0.1 仅匹配 deb8bcd，须另行授权整合，核对重叠文档、复验并进入远端 develop 后才能恢复。其他提交不能使用旧版例外。
+干净克隆先检出 develop 并同步 origin。使用 python scripts/task.py recover --dry-run 预览，再用 recover --apply 重建。可加任务编号只恢复单项。仅对干净且历史完整的仓库执行，先核验再写入 git-common-dir 下 quietseat/receipts。损坏回执先保留副本并调查，只有明确恢复时才替换。旧工作树私有回执不作为可信来源。G02、G03、M0.4 仅按固定交付提交和 d4cef9f 历史基线兼容，不补造新协议证据。并行开发的旧版 M0.1 仅匹配 deb8bcd，须核对重叠文档、复验并进入远端 develop 后才能恢复。其他提交不能使用旧版例外。
 
 audit 复核本地历史和 origin/develop 跟踪引用。联网确认由 archive、recover、ready 和交付命令执行。共享缓存不改变各工作树的 HEAD。跨机只能复核 Git 中的声明和摘要，不能还原未上传的原始输出。缺缓存不得声称复查过原始日志。
 
@@ -82,6 +82,6 @@ audit 复核本地历史和 origin/develop 跟踪引用。联网确认由 archiv
 
 1. 读取全局 ego-browser/SKILL.md，先运行 ego-browser skill，完整读到末尾标识，再按本机实际指南操作。工具不可用时不伪造结果、不自动安装。
 2. 只使用项目测试账号和独立标签页。前后端仅监听回环地址，记录本次启动的进程与端口。不得清空全局浏览器数据或停止其他人的服务。
-3. M0.4 仅验证 Vite → /api/health → FastAPI。真实打开 http://127.0.0.1:5173，核对 200 和页面已连接。只暂停本次启动的 API，点击重新检测，核对失败提示。恢复 API 后再次点击并核对成功。无需数据库。
+3. 环境联调类任务（如 M0.4）仅验证 Vite → /api/health → FastAPI。真实打开 http://127.0.0.1:5173，核对 200 和页面已连接。只暂停本次启动的 API，点击重新检测，核对失败提示。恢复 API 后再次点击并核对成功。无需数据库。
 4. 业务阶段按 A13 测桌面 1440×900、移动 390×844，记录加载、正常、空态、错误、重试、刷新、权限、键盘操作、控制台与网络异常。涉及预约时用两个隔离身份验证冲突、刷新及专用库结果。
 5. 保存实际截图、请求方法和状态码、必要的脱敏响应、失败复测与清理结果。不得保存 Cookie、令牌、密码或无关个人浏览内容。关闭本次测试资源。

@@ -6,7 +6,7 @@
 
 新任务先 git fetch origin，确认位于与远端 SHA 一致的 develop，运行 python scripts/task.py ready。用 [执行手册](harness.md) 中的 task.py create 创建独立分支，不要手动重复创建。分支名 type/小写任务编号-英文短描述，示例为 feat/m4.1-reservation。原任务返工保留原分支，重名先排查，禁止重置。
 
-G01 已发布到 chore/g01-project-harness，首个提交 4615cbb。G02 起每个任务的独立分支上仅生成一个交付提交。用户明确验收后先运行 accept 整理材料，再暂存。不要将本地回执加入提交。
+G01 已发布到 chore/g01-project-harness，首个提交 4615cbb。G02、G03、M0.4 已归档并整合到 develop，集成线保留完整合并历史；任务分支从 develop 创建，仅生成一个交付提交，是否合回 develop 需用户另行授权。用户明确验收后先运行 accept 整理材料，再暂存。不要将本地回执加入提交。
 
 ## 提交格式
 

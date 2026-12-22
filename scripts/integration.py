@@ -9,6 +9,8 @@ import tempfile
 
 import archive_store as store
 import delivery
+import git_adapter
+import git_policy
 from delivery import require
 
 
@@ -18,10 +20,7 @@ def authorize(name, mode, reason):
 
 
 def safe_path(name):
-    for part in Path(name.lower()).parts:
-        require(part not in {".env", ".venv", ".cache", "node_modules", ".git"}
-                and not (part.startswith(".env.") and part != ".env.example")
-                and not part.endswith((".pem", ".key", ".p12", ".pfx")), "禁止交付凭据或依赖目录")
+    git_policy.path(git_adapter.default_policy(), name)
 
 
 def staged(flow, folder, data, subject):
@@ -29,7 +28,7 @@ def staged(flow, folder, data, subject):
     name = data["id"]
     body = subject + "\n\nTask: " + name
     require("\n" not in subject and "\r" not in subject, "标题必须为单行")
-    store.message(body, name)
+    git_policy.message(git_adapter.baseline(flow.root, data["base"]), body, name)
     require(git("rev-parse", "HEAD") == data["base"], "提交基线不符")
     require(flow.remote("develop") == data["base"], "提交前 develop 已变化")
     require(not (Path(git("rev-parse", "--absolute-git-dir")) / "MERGE_HEAD").exists(), "禁止带入合并")
@@ -37,17 +36,11 @@ def staged(flow, folder, data, subject):
             "存在未暂存改动")
     paths = git("diff", "--cached", "--no-renames", "--name-only", "-z").strip("\0").split("\0")
     require(f"docs/tasks/archive/{name}/task.json" in paths, "暂存缺少封存任务")
-    git("diff", "--cached", "--check")
-    for rel in paths:
-        safe_path(rel)
-        path = flow.root / rel
-        require(not path.is_symlink() and path.resolve().is_relative_to(flow.root), "非法链接")
-        if path.is_file() and path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".pdf", ".webp", ".docx"}:
-            require(not delivery.SECRET.search(path.read_text(encoding="utf8")), "疑似敏感内容")
     require(flow.snapshot(folder) == data["snapshot"], "暂存与验收快照不同")
     seal = store.store(flow) / "seals" / (name + ".json")
     require(json.loads(seal.read_text(encoding="utf8")) == seal_value(folder), "验收后元数据变化")
-    git("commit", "-m", body)
+    with git_adapter.permission(flow, data, body=body):
+        git("commit", "-m", body)
     return "COMMITTED " + git("rev-parse", "HEAD")
 
 
@@ -70,7 +63,8 @@ def publish_task(flow, folder, data):
     if existing:
         require(existing == sha + "\t" + ref, "同名远端分支不同，禁止覆盖")
     else:
-        git("push", "--no-follow-tags", "-u", "origin", f"HEAD:{ref}")
+        with git_adapter.permission(flow, data):
+            git("push", "--no-follow-tags", "-u", "origin", f"HEAD:{ref}")
     require(flow.remote(branch) == sha, "任务推送未核实")
     return "PUSHED " + sha
 
@@ -140,7 +134,8 @@ def integrate(flow, folder, data, mode, reason):
             checksum = sha256((log / "results.json").read_bytes()).hexdigest()
             require(f"Regression: {tree} {checksum}" in git("show", "-s", "--format=%B", head).splitlines(),
                     "集成回归清单变化")
-            git("push", "--no-follow-tags", "origin", head + ":refs/heads/develop")
+            with git_adapter.permission(flow, data, merge=sha, old=base):
+                git("push", "--no-follow-tags", "origin", head + ":refs/heads/develop")
         require(flow.remote("develop") == head, "发布未核实")
         return "PUBLISHED " + head + " · 请执行 archive"
     require(tip == base == git("rev-parse", "refs/heads/develop"), "develop 基线变化")
@@ -168,7 +163,8 @@ def integrate(flow, folder, data, mode, reason):
     candidate(flow, tree, sha)
     require(flow.remote("develop") == base and flow.remote(branch) == sha, "回归期间远端漂移")
     body = f"chore(repo): 合入 {name} 验收成果\n\nRegression: {tree} {digest}\nTask: {name}"
-    git("commit", "-m", body)
+    with git_adapter.permission(flow, data, body=body, merge=sha):
+        git("commit", "-m", body)
     merge = git("rev-parse", "HEAD")
     store.proof(flow, data, sha, merge)
     store.save(store.store(flow) / "integrations" / (merge + ".json"), dict(head=merge, task=sha, run=run))
@@ -177,9 +173,7 @@ def integrate(flow, folder, data, mode, reason):
 
 def dispatch(flow, folder, data, action, mode, reason, subject):
     branch = data["branch"]
-    require(re.fullmatch(r"(feat|fix|build|docs|chore|test|refactor|perf|style|ci|revert)/"
-                         + re.escape(data["id"].lower()) + r"-[a-z0-9][a-z0-9-]*", branch),
-            "禁止向非任务分支交付")
+    git_policy.branch(git_adapter.baseline(flow.root, data["base"]), branch, data["id"])
     require(data.get("protocol") == 2, "不允许重发旧版交付")
     if action == "integrate":
         return integrate(flow, folder, data, mode, reason)

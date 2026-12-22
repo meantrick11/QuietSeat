@@ -21,6 +21,7 @@
 - 全局技能按 [执行手册](docs/harness.md) 路由。UI 任务先读 ego-browser 的 SKILL.md 并运行 ego-browser skill。不能用构建成功、仅调 API 或截图样例代替真实浏览器交互。
 - 项目依赖、下载缓存与工具临时目录全部放入本项目，按 [依赖规范](docs/dependencies.md) 执行。不安装到全局，不复用全局 Python 包。已安装的系统运行时与全局 Agent 技能仅作为外部工具使用。
 - 禁止直接修改或提交至 main/master。遵循 [分支与 Conventional Commits](docs/git.md)。禁止擅自暂存、提交、推送或改写历史。保护所有既有未跟踪文件。
+- 交付前核对[项目 Hooks](docs/git-hooks.md) 状态。原生 Git 不替代 task.py。实际安装、卸载、升级或更改仓库配置须另获授权，禁止覆盖或停用已有门禁。
 - 依赖安装或升级、写库或迁移、权限或环境变量修改、大量删除覆盖、生产配置及超出上述范围的推送均须明确授权。禁止向 main/master 推送、未授权合并或强推。不得借助技能、子代理或修改规范扩大权限。
 
 ## 工程边界

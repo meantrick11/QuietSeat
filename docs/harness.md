@@ -50,6 +50,8 @@ python scripts/task.py audit
 
 ## 交付和归档恢复
 
+G05 起增加[共享 Git 策略和可选 Hooks](git-hooks.md)。create、commit、push、integrate 仍由 task.py 执行。安装状态与任务状态分别检查，禁止把存在 Hook 文件当成已启用。
+
 按[Git 规范](git.md)交付。task.json 保持 ACCEPTED，目录名 archive 表示已封存。Git 与核验记录决定后续状态，状态查询不自动推送。路线图勾选只表示用户验收。
 
 干净克隆先检出 develop 并同步 origin。使用 python scripts/task.py recover --dry-run 预览，再用 recover --apply 重建。可加任务编号只恢复单项。仅对干净且历史完整的仓库执行，先核验再写入 git-common-dir 下 quietseat/receipts。损坏回执先保留副本并调查，只有明确恢复时才替换。旧工作树私有回执不作为可信来源。G02、G03、M0.4 仅按固定交付提交和 d4cef9f 历史基线兼容，不补造新协议证据。并行开发的旧版 M0.1 仅匹配 deb8bcd，须核对重叠文档、复验并进入远端 develop 后才能恢复。其他提交不能使用旧版例外。

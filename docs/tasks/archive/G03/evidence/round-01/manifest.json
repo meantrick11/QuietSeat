@@ -1,0 +1,97 @@
+{
+  "static": {
+    "started_at": "2026-12-21T15:37:29.865028+00:00",
+    "duration_ms": 78,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "scripts/check_project.py"
+        ],
+        "exit_code": 0,
+        "prefix": "static",
+        "stdout_sha256": "89b72e9c0af5a2f6344d9eaa1c52c23d74905b40c7fd990982f77ba4fcbfc2a5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_sha256": "59f4610581be1035006e4d7b20a30fb6de5c78277509cfc949bee95064d4c084",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "4ae7f9e51b08fe09bf73e3e9ddd872ebe1ffdeb30e6499f8ced660938414f7e6"
+  },
+  "unit": {
+    "started_at": "2026-12-21T15:37:35.498176+00:00",
+    "duration_ms": 13087,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_delivery.py",
+          "-v"
+        ],
+        "exit_code": 0,
+        "prefix": "unit",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "8cc2dc9fb01a0ae3939cd740fd9ff88bddb38a7c1de16eae0d2b2141897f5a96"
+      }
+    ],
+    "source_sha256": "59f4610581be1035006e4d7b20a30fb6de5c78277509cfc949bee95064d4c084",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "136c06cad90ae2978e4f8c83175be039eee9cb06c58fe397a414216dfe0bc09d"
+  },
+  "regression": {
+    "started_at": "2026-12-21T15:37:49.044136+00:00",
+    "duration_ms": 56195,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_*.py",
+          "-v"
+        ],
+        "exit_code": 0,
+        "prefix": "regression",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "597f6bada3f8897428162a23a65e064142c21cfa55f291faa2ae78c64ef8644e"
+      }
+    ],
+    "source_sha256": "59f4610581be1035006e4d7b20a30fb6de5c78277509cfc949bee95064d4c084",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "72571025295fd93762a84f24dc1c5d6b5f14ed75f05541fa978503b9d2b2bc58"
+  }
+}

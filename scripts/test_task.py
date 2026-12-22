@@ -1,6 +1,7 @@
 """只在临时目录创建本地 Git 仓库，不接触产品库、网络和项目分支。"""
 
 import json
+import sys
 from pathlib import Path
 import shutil
 import subprocess
@@ -26,6 +27,9 @@ class Workflow(unittest.TestCase):
         url = patch.object(task, "ORIGIN", str(self.remote))
         url.start()
         self.addCleanup(url.stop)
+        runner = patch("delivery.commands", return_value=[(".", [sys.executable, "-c", "print('Ran 1 test in 0.01s')"])])
+        runner.start()
+        self.addCleanup(runner.stop)
         self.git("init", "--bare", str(self.remote))
         self.git("init", "-b", "chore/g01-project-harness")
         self.git("remote", "add", "origin", str(self.remote))
@@ -38,7 +42,8 @@ class Workflow(unittest.TestCase):
         roadmap.parent.mkdir(parents=True)
         roadmap.write_text("- [ ] M0.1 示例\n- [ ] M0.2 次项\n- [ ] M1.1 新阶段\n", encoding="utf8", newline="\n")
         shutil.copyfile(task.ROOT / ".gitattributes", self.repo / ".gitattributes")
-        self.git("add", "docs", ".gitattributes")
+        shutil.copyfile(task.ROOT / ".gitignore", self.repo / ".gitignore")
+        self.git("add", "docs", ".gitattributes", ".gitignore")
         self.git("commit", "-m", "chore(repo): 基线", "-m", "Task: G01")
         self.git("push", "origin", "HEAD")
         self.call("create", branch=self.branch, kinds=["ui"] if self._testMethodName == "test_ui_gate" else [])
@@ -51,7 +56,7 @@ class Workflow(unittest.TestCase):
         return self.flow.run(action, name, **kwargs)
 
     def denied(self, *args, **kwargs):
-        with self.assertRaises(task.Gate):
+        with self.assertRaises(ValueError):
             self.call(*args, **kwargs)
 
     def fill(self, name):
@@ -88,6 +93,8 @@ class Workflow(unittest.TestCase):
         for data in results.values():
             data.update(result="PASS", evidence="log.txt", actual="OK")
         (folder / "results.json").write_text(json.dumps(results), encoding="utf8")
+        for kind in ("static", "unit", "regression"):
+            self.call("run", kind=kind)
         self.call("verify")
         self.call("review")
 

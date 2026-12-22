@@ -1,0 +1,17 @@
+$ python -B -m unittest discover -s scripts -p test_delivery.py -v
+[stderr]
+test_api_expected_response (test_delivery.Delivery.test_api_expected_response) ... ok
+test_empty_tests_are_not_success (test_delivery.Delivery.test_empty_tests_are_not_success) ... ok
+test_exit_and_tamper (test_delivery.Delivery.test_exit_and_tamper) ... ok
+test_external_log_and_summary (test_delivery.Delivery.test_external_log_and_summary) ... ok
+test_input_change_invalidates_pass (test_delivery.Delivery.test_input_change_invalidates_pass) ... ok
+test_no_manual_pass (test_delivery.Delivery.test_no_manual_pass) ... ok
+test_normalize (test_delivery.Delivery.test_normalize) ... ok
+test_success_and_provenance (test_delivery.Delivery.test_success_and_provenance) ... ok
+test_untracked_and_index_isolation (test_delivery.Delivery.test_untracked_and_index_isolation) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 12.965s
+
+OK
+exit=0

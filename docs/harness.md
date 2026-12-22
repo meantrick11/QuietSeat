@@ -2,6 +2,8 @@
 
 从 quietseat 根目录运行，Python 仅用标准库。任务说明见 [索引](tasks/INDEX.md)，分支与推送见 [Git 规范](git.md)。G01 是旧版已发布基线。新任务只使用 scripts/task.py。命令不执行安装、产品写库、提交、推送或合并。create 会新建本地分支并写计划骨架。禁止批量串联命令代替人工审批。
 
+先读 [自动证据与预检](delivery-checks.md) 和 [审核摘要约定](communication.md)。从 G03 起，测试命令由 Harness 执行，不能以手填结果代替。既有已归档任务继续使用其原始材料。
+
 ## 开始与停止点
 
 | 当前状态 | 命令与进入条件 | 下一状态 |
@@ -10,7 +12,7 @@
 | PLANNING | 填写计划和必测范围后 plan，展示计划并停止 | PLAN_REVIEW |
 | PLAN_REVIEW | 用户驳回用 revise，明确批准后用 start | PLANNING 或 IN_PROGRESS |
 | IN_PROGRESS | 逐步记录 execution.md，执行 testing 开新证据轮次 | TESTING |
-| TESTING | 必测失败用 fail，全部通过后 verify | FAILED 或 PASS |
+| TESTING | 固定项用 run，人工项补证，失败用 fail。预检通过后 verify | FAILED 或 PASS |
 | FAILED / REWORK | retry 后修复、重测。范围有变用 revise 重新审批 | IN_PROGRESS 或 PLANNING |
 | PASS | review 复核文件摘要并展示验收材料，停止。发现问题用 fail | ACCEPTANCE 或 FAILED |
 | ACCEPTANCE | 用户驳回用 reject，明确通过后 accept | REWORK 或 ACCEPTED |
@@ -32,27 +34,17 @@ python scripts/task.py list
 python scripts/task.py audit
 ```
 
-以下为 M0.4 示例，每条命令在对应时机单独执行。G02 发布并归档、用户明确指示后才开始。先 git fetch origin，在本地已同步的前置分支运行 create。不要提前手建分支。--require 用于追加必测类别，不允许删减默认项。
-
-```powershell
-python scripts/task.py create M0.4 --branch chore/m0.4-local-setup --require unit integration e2e
-```
-
-只写 docs/tasks/active/M0.4/plan.md，逐项补充目标、非目标、分支、基线、授权、步骤、用例、命令、预期、风险和拟用技能。运行 python scripts/task.py plan M0.4 后展示并停下。用户明确批准后方可执行 start M0.4 --reason "用户原话"。禁止把示例、路线图或旧任务的批准当成本次授权。
+新任务准备时先核对前置归档和干净基线。create 会创建分支和本项材料。--require 只能增加必测项。已存在的任务禁止重复创建。计划只写本项 plan.md，plan 后等待用户明确批准，再通过 start 记录原话。
 
 ## 测试与返工
 
-每个子命令前加 python scripts/task.py。实施期间仅允许勾选有验证依据的步骤。计划的顺序步骤按 1.、2. 连续编号。execution.md 按顺序逐行记录 `- [x] S01 动作和结果`、`- [x] S02 动作和结果`，保留原始失败、修复、复测。在 review.md 记录差异、风险及解决结果。testing M0.4 创建 evidence/round-01/，每次重测递增。填写 report.md 及 results.json。每项示例为：
-
-```json
-{"static":{"result":"PASS","actual":"类型检查退出码 0","evidence":"typecheck.txt"}}
-```
+每个子命令前加 python scripts/task.py。实施期间仅允许勾选有验证依据的步骤。计划的顺序步骤按 1.、2. 连续编号。execution.md 按顺序逐行记录 `- [x] S01 动作和结果`、`- [x] S02 动作和结果`，保留原始失败、修复、复测。在 review.md 记录差异、风险及解决结果。testing M0.4 创建 evidence/round-01/，每次重测递增。固定类别用 run 采集。人工类别在 results.json 中记录 result、actual 和 evidence。详细说明写 report.md。
 
 结果可记录 PASS、FAIL、BLOCKED、NOT_RUN。全部必测项都为 PASS 且本轮有真实非空原始文件才可 verify。不可将必测项删掉或改为 N/A。其余不适用项在计划与报告说明理由。ui 的 evidence 须为 PNG 或 JPEG，报告另附交互过程和脱敏请求。所有文本保存为 UTF-8 无 BOM、LF，日志使用 .txt，禁止引用其他轮次、临时缓存或被 Git 忽略的文件。
 
 - 测试失败先留原始输出，再 fail M0.4 --reason "真实失败原因"。retry 后修复并重新 testing。用户驳回用 reject 记录原话，再 retry。旧轮次保留摘要，不得回写。
 - 缺资源时 block 和 resume 均带 --reason。审批后改计划必须先 revise 并重新 plan。实测后变更会使验收校验失败，不能跳过复测。
-- verify 通过再 review，发用户实际差异与复验步骤并停止。此时不再更改文件。验收后 accept 会记录用户原话、更新路线图并移动任务目录。禁止在未验收时运行。
+- 先 preflight，verify 通过再 review，发用户实际差异与复验步骤并停止。此时不再更改文件。验收后 accept 会记录用户原话、更新路线图并移动任务目录。禁止在未验收时运行。
 
 ## 交付和归档恢复
 

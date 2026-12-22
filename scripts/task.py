@@ -1,7 +1,8 @@
-"""QuietSeat 单任务流程。仅使用标准库和 Git，不代替用户批准或推送。"""
+"""QuietSeat 单任务流程。仅使用标准库和 Git，按授权执行交付。"""
 
 import argparse
 import delivery
+import archive_store as store
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -116,7 +117,7 @@ class Flow:
         return line.split()[0]
 
     def receipt(self, name):
-        return self.root / self.git("rev-parse", "--git-path", "quietseat") / (name + ".json")
+        return store.store(self) / "receipts" / (name + ".json")
 
     def items(self):
         return {key: mark for mark, key in re.findall(
@@ -191,7 +192,7 @@ class Flow:
                 hashes[name] = digest(path)
         return sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
 
-    def inventory(self):
+    def inventory(self, recovering=False):
         records = {}
         active = []
         items = self.items()
@@ -218,12 +219,11 @@ class Flow:
                 if group == "archive":
                     self.evidence(folder, data)
                     receipt = self.receipt(name)
-                    if receipt.exists():
-                        sha = json.loads(read(receipt))["sha"]
-                        rel = folder.relative_to(self.root).as_posix()
-                        self.git("merge-base", "--is-ancestor", sha, "HEAD")
-                        check(not self.git("diff", "--name-only", sha, "--", rel)
-                              and not self.git("status", "--porcelain", "--", rel), "归档发生变化")
+                    if receipt.exists() and not recovering:
+                        store.cache_valid(self, data, receipt)
+                        state = "ARCHIVED"
+                    elif name in store.HISTORY and data.get("protocol") is None and name != "M0.1":
+                        store.derive(self, data, "refs/remotes/origin/develop")
                         state = "ARCHIVED"
                     else:
                         active.append(name)
@@ -234,6 +234,12 @@ class Flow:
                                             "refs/remotes/origin/" + data["branch"])
                             if head == refs:
                                 state = "PUSHED"
+                            elif self.git("branch", "--show-current") == "develop":
+                                state = "待恢复"
+                                if refs and self.git("show", "-s", "--format=%P", head) == data["base"] + " " + refs:
+                                    store.proof(self, data, refs, head)
+                                    state = ("PUBLISHED" if head == self.git("rev-parse", "origin/develop")
+                                             else "LOCAL_MERGED")
                 records[name] = (folder, data, state)
         check(len([n for n in active if records[n][0].parent.name == "active"]) <= 1,
               "存在多个活动任务")
@@ -278,25 +284,9 @@ class Flow:
         for file in ["plan.md", "execution.md", "review.md", "acceptance.md", "archive.md"]:
             if not (folder / file).exists():
                 write(folder / file, read(self.templates / file))
-        save(folder / "task.json", dict(id=name, status="PLANNING", branch=branch, base=head,
+        save(folder / "task.json", dict(id=name, protocol=2, status="PLANNING", branch=branch, base=head,
              dependencies=deps, required=sorted(self.required(name) | set(kinds)), round=0,
              history=[event("create", "PLANNING", reason)]))
-
-    def archive(self, folder, data):
-        check(data["status"] == "ACCEPTED", "尚未验收")
-        check(not self.git("status", "--porcelain"), "归档要求干净工作区")
-        name = data["id"]
-        sha = self.remote(data["branch"])
-        self.git("merge-base", "--is-ancestor", sha, "HEAD")
-        rel = folder.relative_to(self.root).as_posix()
-        check(not self.git("diff", "--name-only", sha, "--", rel), "远端归档与本地不符")
-        check(self.git("rev-parse", sha + "^") == data["base"], "提交基线不符")
-        check(f"Task: {name}" in self.git("log", "-1", "--format=%B", sha).splitlines(), "提交缺 Task 尾注")
-        if self.git("branch", "--show-current") == data["branch"]:
-            check(self.git("rev-parse", "HEAD") == sha, "推送未同步")
-            check(self.snapshot(folder) == data["snapshot"], "提交内容与验收版本不同")
-        save(self.receipt(name), dict(sha=sha, branch=data["branch"], verified_at=now()))
-        return f"ARCHIVED {name} {sha}"
 
     def summary(self, records, active, name):
         completed = sum(1 for key in self.items() if key in records and records[key][2] == "ARCHIVED")
@@ -317,11 +307,24 @@ class Flow:
                         (" · 未通过或待测 " + ", ".join(pending) if pending else ""))
         rows.append({"PLAN_REVIEW": "请用户审阅计划", "ACCEPTANCE": "请用户验收，尚未提交",
                      "PASS": "待提交验收材料", "ARCHIVED": "已归档，停止",
-                     "COMMITTED": "待核实推送", "PUSHED": "待核验远端归档"}.get(state, data["branch"]))
+                     "COMMITTED": "待核实推送", "PUSHED": "待集成授权",
+                     "LOCAL_MERGED": "待发布授权", "PUBLISHED": "待归档"}.get(state, data["branch"]))
         return "\n".join(rows)
 
-    def run(self, action, name="", branch="", reason="", kinds=(), kind=""):
-        records, active = self.inventory()
+    def run(self, action, name="", branch="", reason="", kinds=(), kind="", mode="", subject=""):
+        check(not mode or (action == "integrate" and mode in {"apply", "check", "publish"})
+              or (action == "recover" and mode in {"apply", "dry-run"}), "操作模式不符")
+        if action in {"create", "commit", "push", "archive", "recover", "integrate"} and mode not in {"check", "dry-run"}:
+            with store.lock(self):
+                return self.execute(action, name, branch, reason, kinds, kind, mode, subject)
+        return self.execute(action, name, branch, reason, kinds, kind, mode, subject)
+
+    def execute(self, action, name, branch, reason, kinds, kind, mode, subject):
+        records, active = self.inventory(recovering=action == "recover")
+        if action == "recover":
+            check(mode in {"dry-run", "apply"}, "请选择恢复模式")
+            names = [name] if name else [k for k, (_, d, _) in records.items() if d["status"] == "ACCEPTED"]
+            return store.recover(self, records, names, mode == "apply")
         if action in {"status", "list", "audit", "summary"}:
             for key, (folder, data, state) in records.items():
                 if state in {"PASS", "ACCEPTANCE", "ACCEPTED", "COMMITTED", "PUSHED"} and (
@@ -338,16 +341,23 @@ class Flow:
             if action == "list":
                 rows += [f"{k} BACKLOG" for k in self.items() if k not in records]
             return "\n".join(rows) or "无活动任务"
-        if action == "create":
+        if action in {"ready", "create"}:
             check(not active, "先处理活动任务或核实待归档提交")
-            return self.create(name, branch, kinds, records, reason)
+            ready = store.ready(self)
+            return ready if action == "ready" else self.create(name, branch, kinds, records, reason)
         check(name in records, "任务不存在")
         folder, data, state = records[name]
         if action == "archive":
-            return self.archive(folder, data)
+            return store.recover(self, records, [name], True)
+        if action in {"commit", "push", "integrate"}:
+            import integration
+            check(data["status"] == "ACCEPTED", "尚未验收")
+            return integration.dispatch(self, folder, data, action, mode, reason, subject)
         check(active == [name] and folder.parent.name == "active", "任务不可修改")
         check(self.git("branch", "--show-current") == data["branch"], "任务分支不符")
         check(self.git("rev-parse", "HEAD") == data["base"], "验收前 HEAD 发生变化")
+        if name == "M0.1" and data.get("protocol") is None:
+            raise Gate("旧版在途任务请先协调迁移")
         if action in {"run", "collect", "preflight"}:
             check(state == "TESTING", "仅在 TESTING 运行采集或预检")
             check(data["plan_hash"] == digest(folder / "plan.md"), "批准后计划已变化")
@@ -410,6 +420,8 @@ class Flow:
             delivery.preflight(self.root, name)
         if action in {"fail", "reject", "accept"}:
             entry.update(number=data["round"], sealed=self.round_hash(folder, data["round"]))
+        if action == "accept":
+            data["protocol"] = 2
         data["history"].append(entry)
         data["status"] = target
         replay(data)
@@ -421,6 +433,9 @@ class Flow:
             dest = self.tasks / ("archive" if action == "accept" else "cancelled") / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             folder.rename(dest)
+            if action == "accept":
+                from integration import seal_value
+                store.save(store.store(self) / "seals" / (name + ".json"), seal_value(dest))
             if action == "accept" and name.startswith("M"):
                 write(self.roadmap, read(self.roadmap).replace(f"- [ ] {name} ", f"- [x] {name} "))
         return target
@@ -428,14 +443,20 @@ class Flow:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["status", "audit", "list", "create", *FLOW, "archive", "run", "collect", "preflight", "summary"])
+    parser.add_argument("action", choices=["ready", "integrate", "commit", "push", "recover", "status", "audit", "list", "create", *FLOW, "archive", "run", "collect", "preflight", "summary"])
     parser.add_argument("task", nargs="?", default="")
     parser.add_argument("kind", nargs="?", default="")
     parser.add_argument("--branch", default="")
     parser.add_argument("--reason", default="")
     parser.add_argument("--require", nargs="+", choices=sorted(KINDS), default=[])
+    parser.add_argument("--subject", default="")
+    modes = parser.add_mutually_exclusive_group()
+    for mode in ("check", "dry-run", "apply", "publish"):
+        modes.add_argument("--" + mode, dest="mode", action="store_const", const=mode)
     args = parser.parse_args()
+    if args.mode and args.action not in {"recover", "integrate"}:
+        parser.error("该命令不支持模式参数")
     try:
-        print(Flow(ROOT).run(args.action, args.task, args.branch, args.reason, args.require, args.kind))
+        print(Flow(ROOT).run(args.action, args.task, args.branch, args.reason, args.require, args.kind, args.mode, args.subject))
     except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         sys.exit(f"拒绝操作：{exc}")

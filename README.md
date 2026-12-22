@@ -14,7 +14,7 @@
 
 **Agent 必读**　[AGENTS.md](AGENTS.md) · [执行手册](docs/harness.md) · [Qoder 启动提示词](docs/qoder.md) · [Git 规范](docs/git.md) · [依赖隔离](docs/dependencies.md)
 
-每次只计划一个任务，批准后逐步执行，技术验证 PASS 后等待用户验收。验收后提交、推送并核实归档，停止等待新指令。查看 [任务索引](docs/tasks/INDEX.md)。
+每次只计划一个任务，批准后逐步执行，技术验证 PASS 后等待用户验收。验收封存后通过脚本提交并推送任务分支。按[集成规程](docs/git.md)获授权后合入 develop、回归、发布并核验归档。干净克隆先看[回执恢复](docs/harness.md)。查看 [任务索引](docs/tasks/INDEX.md)。
 
 ```powershell
 python scripts/task.py status

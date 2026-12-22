@@ -106,6 +106,8 @@ def commands(name, kind):
     if name.startswith("G"):
         for test, pattern in [("unit", "test_delivery.py"), ("regression", "test_*.py")]:
             table[test] = [(".", py + ["-m", "unittest", "discover", "-s", "scripts", "-p", pattern, "-v"])]
+    if name == "G04" and kind == "regression":
+        table[kind] += [("backend", ["../" + unit[0], *unit[1:]])] + table["build"]
     require(kind in table, "该测试需要专项授权或人工联调，不能自动运行")
     return table[kind]
 
@@ -167,7 +169,7 @@ def capture(root, folder, kind):
         for key in ["PYTHONPATH", "PYTHONHOME", "NODE_PATH"]:
             env.pop(key, None)
         try:
-            p = subprocess.run(actual, cwd=root / cwd, capture_output=True, timeout=240, env=env)
+            p = subprocess.run(actual, cwd=root / cwd, capture_output=True, timeout=600, env=env)
             out, err, code = p.stdout, p.stderr, p.returncode
         except subprocess.TimeoutExpired as exc:
             out, err, code = exc.stdout or b"", (exc.stderr or b"") + b"\nTIMEOUT", 124
@@ -257,6 +259,8 @@ def validate(root, folder, required):
 def checked_count(name, kind, log):
     if name.startswith("G") and kind in {"unit", "regression"}:
         require(re.search(rb"(?m)^Ran [1-9]\d* tests? in ", log), "未运行有效的 unittest 用例")
+        if name == "G04" and kind == "regression":
+            require(re.search(rb"\b[1-9]\d* passed\b", log), "缺少 pytest 成功摘要")
     elif kind in {"unit", "regression"}:
         require(re.search(rb"\b[1-9]\d* passed\b", log), "未运行有效的 pytest 用例")
 

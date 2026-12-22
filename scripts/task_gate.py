@@ -1,4 +1,4 @@
-"""旧入口只支持只读查询，防止旧命令意外推进状态。"""
+"""旧入口只支持只读查询，交付、集成与回执恢复请使用 task.py。"""
 
 import sys
 from task import Flow, ROOT

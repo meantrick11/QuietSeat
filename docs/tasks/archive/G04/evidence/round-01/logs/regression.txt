@@ -1,0 +1,49 @@
+$ python -B -m unittest discover -s scripts -p test_*.py -v
+[stderr]
+test_api_expected_response (test_delivery.Delivery.test_api_expected_response) ... ok
+test_empty_tests_are_not_success (test_delivery.Delivery.test_empty_tests_are_not_success) ... ok
+test_exit_and_tamper (test_delivery.Delivery.test_exit_and_tamper) ... ok
+test_external_log_and_summary (test_delivery.Delivery.test_external_log_and_summary) ... ok
+test_input_change_invalidates_pass (test_delivery.Delivery.test_input_change_invalidates_pass) ... ok
+test_no_manual_pass (test_delivery.Delivery.test_no_manual_pass) ... ok
+test_normalize (test_delivery.Delivery.test_normalize) ... ok
+test_success_and_provenance (test_delivery.Delivery.test_success_and_provenance) ... ok
+test_untracked_and_index_isolation (test_delivery.Delivery.test_untracked_and_index_isolation) ... ok
+test_authority (test_integration.Gates.test_authority) ... ok
+test_block_sensitive (test_integration.Gates.test_block_sensitive) ... ok
+test_legacy_pin (test_integration.Gates.test_legacy_pin) ... ok
+test_message (test_integration.Gates.test_message) ... ok
+test_approved_plan_locked (test_task.Workflow.test_approved_plan_locked) ... ok
+test_cancel_and_dependencies (test_task.Workflow.test_cancel_and_dependencies) ... ok
+test_changes_invalidate_review (test_task.Workflow.test_changes_invalidate_review) ... ok
+test_order_branch_and_approval (test_task.Workflow.test_order_branch_and_approval) ... ok
+test_real_git_delivery (test_task.Workflow.test_real_git_delivery) ... ok
+test_rework_and_block (test_task.Workflow.test_rework_and_block) ... ok
+test_shared_receipt (test_task.Workflow.test_shared_receipt) ... ok
+test_step_and_round_guards (test_task.Workflow.test_step_and_round_guards) ... ok
+test_ui_gate (test_task.Workflow.test_ui_gate) ... ok
+test_wrong_base (test_task.Workflow.test_wrong_base) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 98.676s
+
+OK
+
+$ ../.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider
+[stdout]
+.                                                                        [100%]
+1 passed in 0.27s
+
+$ node node_modules/vue-tsc/bin/vue-tsc.js --noEmit
+$ node node_modules/vite/bin/vite.js build
+[stdout]
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 11 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.41 kB │ gzip:  0.31 kB
+dist/assets/index-B7eoswK-.css   0.40 kB │ gzip:  0.27 kB
+dist/assets/index-D9OAls27.js   63.76 kB │ gzip: 25.54 kB
+✓ built in 326ms
+exit=0

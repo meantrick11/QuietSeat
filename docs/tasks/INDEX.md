@@ -8,4 +8,4 @@
 | [任务操作指南](../harness.md) | 审批、验证、交付、阻塞与返工 |
 | [阶段验收](../milestones/README.md) | 阶段退出单独确认 |
 
-每项的 task.json 是验收前的状态来源。目录 active/、archive/、cancelled/ 按需生成。模板位于 templates/，元数据和本轮测试结果由命令生成。不要手填状态或复制旧结果。已验收目录出现在 archive/ 不代表已交付，必须核对 Git 和本机归档回执。
+每项的 task.json 是验收前的状态来源。目录 active/、archive/、cancelled/ 按需生成。模板位于 templates/，元数据和本轮测试结果由命令生成。不要手填状态或复制旧结果。已验收目录出现在 archive/ 不代表已交付，必须按[集成规程](../git.md)核对远端 develop 与集成证明，回执只是可重建缓存。

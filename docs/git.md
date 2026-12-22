@@ -4,7 +4,7 @@
 
 唯一授权远端为 origin，拉取和推送地址均为 https://github.com/meantrick11/QuietSeat.git。先核对 git status -sb、git branch --show-current、git remote get-url --all origin 和 git remote get-url --push --all origin。地址、权限或基线异常立即停止。
 
-新任务先 git fetch origin，确认位于已经验收、已归档且远端 SHA 一致的前置分支。用 [执行手册](harness.md) 中的 task.py create 创建独立分支，不要手动重复创建。分支名 type/小写任务编号-英文短描述，示例为 feat/m4.1-reservation。原任务返工保留原分支，重名先排查，禁止重置。
+新任务先 git fetch origin，确认位于与远端 SHA 一致的 develop，运行 python scripts/task.py ready。用 [执行手册](harness.md) 中的 task.py create 创建独立分支，不要手动重复创建。分支名 type/小写任务编号-英文短描述，示例为 feat/m4.1-reservation。原任务返工保留原分支，重名先排查，禁止重置。
 
 G01 已发布到 chore/g01-project-harness，首个提交 4615cbb。G02 起每个任务的独立分支上仅生成一个交付提交。用户明确验收后先运行 accept 整理材料，再暂存。不要将本地回执加入提交。
 
@@ -42,23 +42,28 @@ Task: M4.1
 1. 用户已明确授权每项任务验收后提交并推送同名开发分支。核对用户对该编号的验收原话、时间、范围、证据及实际分支，先记录验收再提交。计划获批、单元测试通过或 Agent 自评均不足以触发推送。
 2. 先检查 git diff --cached --name-status，发现已有无关暂存立即停止。逐路径审阅并 git add -- 指定文件，禁止 git add . 或 git add -A。
 3. 运行 git diff --cached --check、git diff --cached --stat、git diff --cached，确认不带密钥、缓存、真实用户信息和无关改动。
-4. 使用中文 Conventional Commits 和 Task 尾注提交，检查 git log -1 与 git status -sb。远端已有同名分支时核实属于本任务且能快进，否则停止。不得绕过钩子。
+4. 通过下方 commit 命令按中文 Conventional Commits 和 Task 尾注提交，检查 git log -1 与 git status -sb。远端已有同名分支时核实属于本任务且能快进，否则停止。不得绕过钩子。
 
-## 验收后的必做推送
+## 交付与集成
 
-以下 PowerShell 示例仅用于已验收的 M0.4，其他任务替换为计划记录的精确分支。逐步检查退出码。推送前再次核对 origin 仅有上述一个推送地址。
+以下示例的每行都是单独操作。先查看结果，不能复制整段自动执行。仅用户已明确验收后逐路径暂存，核对差异。commit 接受单行标题并生成 Task 尾注，当前入口不支持破坏性变更正文，遇此类变更先停止评审。
 
 ```powershell
-$branch = 'chore/m0.4-local-setup'
-if ((git branch --show-current) -ne $branch) { throw '分支不符' }
-$urls = @(git remote get-url --push --all origin)
-if ($urls.Count -ne 1 -or $urls[0] -ne 'https://github.com/meantrick11/QuietSeat.git') { throw '推送地址不符' }
-$sha = git rev-parse --verify HEAD
-if ($LASTEXITCODE -ne 0) { throw '缺少提交' }
-git push --no-follow-tags -u origin "HEAD:refs/heads/$branch"
-if ($LASTEXITCODE -ne 0) { throw '已验收，推送阻塞' }
-$remote = git ls-remote --exit-code origin "refs/heads/$branch"
-if ($LASTEXITCODE -ne 0 -or ($remote -split '\s+')[0] -ne $sha) { throw '远端提交未核实' }
+python scripts/task.py commit G04 --subject "feat(tooling): 增加任务交付与归档门禁"
+python scripts/task.py push G04
+python scripts/task.py integrate G04 --check
 ```
 
-远端 SHA 一致后执行 python scripts/task.py archive M0.4（替换为实际任务编号），确认 ARCHIVED。报告任务编号、分支、提交 SHA、远端核对结果及提交链接，随后停止。网络错误先查询远端是否已收到原提交，恢复时只重试未成功的步骤。禁止额外空提交、强推、推送其他分支或标签、自动合并及推送 main/master。验收后若代码有变化，先复测并重新验收。
+在任务分支核对已验收 SHA，确保 develop 未被占用且仍等于任务起点。任务推送授权不包含合入或发布 develop。下列 reason 必须来自用户对相应操作的明确原话，不能由 Agent 自行补齐。
+
+```powershell
+python scripts/task.py integrate G04 --apply --reason "批准 G04 合入 develop"
+python scripts/task.py integrate G04 --publish --reason "批准 G04 推送 develop"
+python scripts/task.py archive G04
+```
+
+首次集成从已验收 G04 分支启动，脚本在切换前加载模块。仅允许 develop 是该任务唯一父提交。使用 no-ff、no-commit 形成候选，验证暂存树与任务树相同，再运行候选中的静态、Harness、pytest、类型和构建检查。历史任务由清单复核。全部通过才产生双亲合并提交，Regression 尾注绑定树对象与回归清单摘要。原始记录在 .cache/harness 下，发布前复核。禁止在 develop 直接做业务提交。
+
+失败保留现场。若 MERGE_HEAD 和候选树完整，可在 develop 用同一授权重试 apply。若切换中断且未合并，人工核对后返回任务分支重新预检。冲突、基线漂移、工作树损坏或本地发布证明缺失均停止，不重置、不强推。网络中断先核对远端，已发布同一 SHA 时可重试 publish 后恢复归档。若异常退出留下 quietseat/delivery.lock，核对所属工作树及进程，确认无活动写操作后由用户决定清理。禁止抢锁。
+
+ready 检查关联工作树的活动任务和已发布未集成分支，不能发现另一台机器尚未推送的工作。脚本只约束通过该入口的操作，未安装 Hooks 或远端保护。不要用原生 Git 绕过。归档恢复见[手册](harness.md)。

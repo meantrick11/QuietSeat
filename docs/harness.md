@@ -1,6 +1,6 @@
 # 单任务生命周期手册
 
-从 quietseat 根目录运行，Python 仅用标准库。任务说明见 [索引](tasks/INDEX.md)，分支与推送见 [Git 规范](git.md)。G01 是旧版已发布基线。新任务只使用 scripts/task.py。命令不执行安装、产品写库、提交、推送或合并。create 会新建本地分支并写计划骨架。禁止批量串联命令代替人工审批。
+从 quietseat 根目录运行，Python 仅用标准库。任务说明见 [索引](tasks/INDEX.md)，分支与推送见 [Git 规范](git.md)。G01 是旧版已发布基线。新任务只使用 scripts/task.py。命令不安装依赖或写产品库。commit、push、integrate 是实际交付入口。create 会新建本地分支并写计划骨架。禁止批量串联命令代替人工审批。
 
 先读 [自动证据与预检](delivery-checks.md) 和 [审核摘要约定](communication.md)。从 G03 起，测试命令由 Harness 执行，不能以手填结果代替。既有已归档任务继续使用其原始材料。
 
@@ -8,7 +8,7 @@
 
 | 当前状态 | 命令与进入条件 | 下一状态 |
 |---|---|---|
-| BACKLOG | create 仅允许已发布基线、干净工作区、无其他活动任务、前置项已归档 | PLANNING |
+| BACKLOG | ready 与 create 仅允许同步的 develop、干净工作区、无其他活动任务、前置项已归档 | PLANNING |
 | PLANNING | 填写计划和必测范围后 plan，展示计划并停止 | PLAN_REVIEW |
 | PLAN_REVIEW | 用户驳回用 revise，明确批准后用 start | PLANNING 或 IN_PROGRESS |
 | IN_PROGRESS | 逐步记录 execution.md，执行 testing 开新证据轮次 | TESTING |
@@ -16,9 +16,11 @@
 | FAILED / REWORK | retry 后修复、重测。范围有变用 revise 重新审批 | IN_PROGRESS 或 PLANNING |
 | PASS | review 复核文件摘要并展示验收材料，停止。发现问题用 fail | ACCEPTANCE 或 FAILED |
 | ACCEPTANCE | 用户驳回用 reject，明确通过后 accept | REWORK 或 ACCEPTED |
-| ACCEPTED | 已准备归档，按 Git 规范逐路径提交，核实 Task 尾注 | COMMITTED |
+| ACCEPTED | 材料已封存，按 Git 规范逐路径暂存后用 commit 提交，核实 Task 尾注 | COMMITTED |
 | COMMITTED | 推送同名分支，检查远端 SHA。失败保持已提交并报告阻塞 | PUSHED |
-| PUSHED | archive 实查 origin、基线、提交与证据，写本机回执 | ARCHIVED，停止 |
+| PUSHED | 等待合入授权。integrate --check 预检，--apply 合并候选并回归 | LOCAL_MERGED |
+| LOCAL_MERGED | 经发布授权后 integrate --publish 并核对远端 | PUBLISHED |
+| PUBLISHED | archive 核验双亲、候选树、回归摘要与远端历史 | ARCHIVED，停止 |
 | 实施前或进行中 | block 记录阻塞，resume 提供恢复依据 | BLOCKED → 原状态 |
 | 验收前 | 用户明确要求后 cancel，保留资料，禁止自动清理工作区 | CANCELLED |
 
@@ -38,19 +40,21 @@ python scripts/task.py audit
 
 ## 测试与返工
 
-每个子命令前加 python scripts/task.py。实施期间仅允许勾选有验证依据的步骤。计划的顺序步骤按 1.、2. 连续编号。execution.md 按顺序逐行记录 `- [x] S01 动作和结果`、`- [x] S02 动作和结果`，保留原始失败、修复、复测。在 review.md 记录差异、风险及解决结果。testing M0.4 创建 evidence/round-01/，每次重测递增。固定类别用 run 采集。人工类别在 results.json 中记录 result、actual 和 evidence。详细说明写 report.md。
+每个子命令前加 python scripts/task.py。实施期间仅允许勾选有验证依据的步骤。计划的顺序步骤按 1.、2. 连续编号。execution.md 按顺序逐行记录 `- [x] S01 动作和结果`、`- [x] S02 动作和结果`，保留原始失败、修复、复测。在 review.md 记录差异、风险及解决结果。testing <编号> 创建 evidence/round-01/，每次重测递增。固定类别用 run 采集。人工类别在 results.json 中记录 result、actual 和 evidence。详细说明写 report.md。
 
 结果可记录 PASS、FAIL、BLOCKED、NOT_RUN。全部必测项都为 PASS 且本轮有真实非空原始文件才可 verify。不可将必测项删掉或改为 N/A。其余不适用项在计划与报告说明理由。ui 的 evidence 须为 PNG 或 JPEG，报告另附交互过程和脱敏请求。所有文本保存为 UTF-8 无 BOM、LF，日志使用 .txt，禁止引用其他轮次、临时缓存或被 Git 忽略的文件。
 
-- 测试失败先留原始输出，再 fail M0.4 --reason "真实失败原因"。retry 后修复并重新 testing。用户驳回用 reject 记录原话，再 retry。旧轮次保留摘要，不得回写。
+- 测试失败先留原始输出，再 fail <编号> --reason "真实失败原因"。retry 后修复并重新 testing。用户驳回用 reject 记录原话，再 retry。旧轮次保留摘要，不得回写。
 - 缺资源时 block 和 resume 均带 --reason。审批后改计划必须先 revise 并重新 plan。实测后变更会使验收校验失败，不能跳过复测。
 - 先 preflight，verify 通过再 review，发用户实际差异与复验步骤并停止。此时不再更改文件。验收后 accept 会记录用户原话、更新路线图并移动任务目录。禁止在未验收时运行。
 
 ## 交付和归档恢复
 
-使用 [Git 规范](git.md) 将验收后的归档目录、路线图和业务改动放入同一个直接基于任务起点的提交。提交前后分别运行 audit。推送同名开发分支，运行 python scripts/task.py archive M0.4。失败时保留原提交并定位网络、分支、SHA、工作区或证据问题，不得补造空提交。成功后提供提交链接并停止。
+按[Git 规范](git.md)交付。task.json 保持 ACCEPTED，目录名 archive 表示已封存。Git 与核验记录决定后续状态，状态查询不自动推送。路线图勾选只表示用户验收。
 
-版本库内 task.json 截止在 ACCEPTED。COMMITTED 从 Git 提交推导，PUSHED 使用本地远端跟踪引用作为提示，archive 必须联网核对真实远端 SHA 才会写入 .git/quietseat/编号.json。归档后该目录的后续改动会被 audit 拒绝。干净克隆不会携带回执，需在干净工作区对已有归档逐项重跑 archive，保留任务分支以供核验。禁止凭目录名或历史口头确认跳过核对。
+干净克隆先检出 develop 并同步 origin。使用 python scripts/task.py recover --dry-run 预览，再用 recover --apply 重建。可加任务编号只恢复单项。仅对干净且历史完整的仓库执行，先核验再写入 git-common-dir 下 quietseat/receipts。损坏回执先保留副本并调查，只有明确恢复时才替换。旧工作树私有回执不作为可信来源。G02、G03、M0.4 仅按固定交付提交和 d4cef9f 历史基线兼容，不补造新协议证据。并行开发的旧版 M0.1 仅匹配 deb8bcd，须另行授权整合，核对重叠文档、复验并进入远端 develop 后才能恢复。其他提交不能使用旧版例外。
+
+audit 复核本地历史和 origin/develop 跟踪引用。联网确认由 archive、recover、ready 和交付命令执行。共享缓存不改变各工作树的 HEAD。跨机只能复核 Git 中的声明和摘要，不能还原未上传的原始输出。缺缓存不得声称复查过原始日志。
 
 ## 全局技能选择
 

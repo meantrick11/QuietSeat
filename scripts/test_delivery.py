@@ -43,6 +43,11 @@ class Delivery(unittest.TestCase):
         return subprocess.check_output(["git", *args], cwd=self.root, stderr=subprocess.PIPE)
 
     def test_no_manual_pass(self):
+        results = json.loads(task.read(self.round / "results.json"))
+        for row in results.values():
+            row["result"] = "PASS"
+        task.save(self.round / "results.json", results)
+        self.assertIn("未核验", self.flow.run("summary", "G03"))
         task.save(self.round / "results.json", {
             k: dict(result="PASS", actual="ok", evidence="log.txt")
             for k in ("unit", "static", "regression")

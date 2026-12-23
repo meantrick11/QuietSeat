@@ -2,6 +2,8 @@
 
 import argparse
 import delivery
+import plan_adapter
+import plan_summary
 import git_adapter
 import git_policy
 import archive_store as store
@@ -145,13 +147,6 @@ class Flow:
             parts = text.split(heading + "\n")
             check(len(parts) == 2 and parts[1].split("\n## ")[0].strip(), f"未填写 {heading}")
 
-    def steps(self, folder):
-        section = read(folder / "plan.md").split("## 顺序步骤\n")[-1].split("\n## ")[0]
-        numbers = re.findall(r"^(\d+)\.\s+\S", section, re.M)
-        check(numbers and numbers == [str(i + 1) for i in range(len(numbers))],
-              "顺序步骤须从 1. 开始连续编号")
-        return [f"S{int(i):02}" for i in numbers]
-
     def evidence(self, folder, data):
         path = folder / "evidence" / f"round-{data['round']:02}"
         results = json.loads(read(path / "results.json"))
@@ -284,7 +279,10 @@ class Flow:
         folder = self.tasks / "active" / name
         for file in ["plan.md", "execution.md", "review.md", "acceptance.md", "archive.md"]:
             if not (folder / file).exists():
-                write(folder / file, read(self.templates / file))
+                text = read(self.templates / file)
+                if file == "plan.md":
+                    text = plan_adapter.seed(text, self.required(name) | set(kinds))
+                write(folder / file, text)
         save(folder / "task.json", dict(id=name, protocol=2, status="PLANNING", branch=branch, base=head,
              dependencies=deps, required=sorted(self.required(name) | set(kinds)), round=0,
              history=[event("create", "PLANNING", reason)]))
@@ -297,16 +295,32 @@ class Flow:
         name = name or active[0]
         check(name in records, "任务不存在")
         folder, data, state = records[name]
-        title = read(folder / "plan.md").splitlines()[0].lstrip("# ")
+        text = read(folder / "plan.md")
+        title = text.splitlines()[0].lstrip("# ")
         rows = [overview, f"{name} · {state} · {title.removeprefix(name + ' · ')}"]
+        parsed = None
+        current_task = folder.parent.name == "active"
+        if current_task and state != "PLANNING" and data.get("plan_hash"):
+            check(data["plan_hash"] == digest(folder / "plan.md"), "计划已变化，须重新审批")
+            if data.get("plan_schema") or plan_adapter.has_matrix(text):
+                parsed = plan_adapter.contract(text, data["required"])
+                rows += plan_summary.describe(text, parsed, data["required"],
+                                              read(folder / "execution.md"), read(folder / "review.md"))
         if data["round"]:
             current = folder / "evidence" / f"round-{data['round']:02}"
             results = delivery.load(current / "results.json")
-            pending = [k for k in data["required"] if results[k]["result"] != "PASS"]
-            total = len(data["required"])
-            rows.append(f"本轮记录 {total - len(pending)}/{total} 通过" +
-                        (" · 未通过或待测 " + ", ".join(pending) if pending else ""))
+            verified = current_task and state in {"PASS", "ACCEPTANCE"}
+            if verified:
+                delivery.validate(self.root, current, data["required"])
+            if current_task:
+                rows += plan_summary.evidence_rows(results, data["required"], verified, parsed)
+            else:
+                rows.append("历史记录 · 不推定本机已复核原始输出")
+        if state in {"FAILED", "BLOCKED", "REWORK"}:
+            rows.append("原因：" + data["history"][-1]["reason"])
         rows.append({"PLAN_REVIEW": "请用户审阅计划", "ACCEPTANCE": "请用户验收，尚未提交",
+                     "IN_PROGRESS": "逐步实施，完成后再进入测试", "TESTING": "采集并预检本轮证据",
+                     "ACCEPTED": "已封存，待提交", "BLOCKED": "解除阻塞后再恢复",
                      "PASS": "待提交验收材料", "ARCHIVED": "已归档，停止",
                      "COMMITTED": "待核实推送", "PUSHED": "待集成授权",
                      "LOCAL_MERGED": "待发布授权", "PUBLISHED": "待归档"}.get(state, data["branch"]))
@@ -386,14 +400,22 @@ class Flow:
             write(folder / f"plan-v{len(data['history']):02}.md", read(folder / "plan.md"))
         if action == "plan":
             self.validate_text(folder / "plan.md")
-            data["steps"] = self.steps(folder)
+            contract = plan_adapter.contract(read(folder / "plan.md"), data["required"])
+            data["steps"] = contract.steps
+            data["plan_schema"] = 1
             data["plan_hash"] = digest(folder / "plan.md")
         if action in {"start", "testing", "verify", "review", "accept"}:
             check(data["plan_hash"] == digest(folder / "plan.md"), "计划已变更，须重新审批")
+            # 已批准的历史文本计划不补写矩阵；G06 自身已使用新表格。
+            if data.get("plan_schema") or plan_adapter.has_matrix(read(folder / "plan.md")):
+                parsed = plan_adapter.contract(read(folder / "plan.md"), data["required"])
+                check(parsed.steps == data["steps"], "计划步骤不一致")
+                if action in {"verify", "review", "accept"}:
+                    plan_adapter.review_refs(parsed, read(folder / "review.md"))
         if action in {"testing", "verify", "review", "accept"}:
             self.validate_text(folder / "execution.md")
             done = re.findall(r"^- \[x\] (S\d+) \S", read(folder / "execution.md"), re.M)
-            check(done == self.steps(folder), "步骤未逐项确认或顺序有误")
+            check(done == data["steps"], "步骤未逐项确认或顺序有误")
         if action == "testing":
             data["round"] += 1
             path = folder / "evidence" / f"round-{data['round']:02}"
@@ -458,6 +480,8 @@ if __name__ == "__main__":
     if args.mode and args.action not in {"recover", "integrate"}:
         parser.error("该命令不支持模式参数")
     try:
-        print(Flow(ROOT).run(args.action, args.task, args.branch, args.reason, args.require, args.kind, args.mode, args.subject))
+        flow = Flow(ROOT)
+        result = flow.run(args.action, args.task, args.branch, args.reason, args.require, args.kind, args.mode, args.subject)
+        print(flow.run("summary", args.task) if args.action == "plan" else result)
     except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         sys.exit(f"拒绝操作：{exc}")

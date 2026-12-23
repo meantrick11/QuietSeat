@@ -1,0 +1,69 @@
+{
+  "id": "G06",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/g06-plan-validation",
+  "base": "6292ba15bbca325123d27210c3d857800287e638",
+  "dependencies": [],
+  "required": [
+    "regression",
+    "static",
+    "unit"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-23T11:21:45+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "用户授权并行准备 G06 计划，独立克隆隔离 M0.3，先集成 M0.3，后复核 G06 基线"
+    },
+    {
+      "time": "2026-12-23T11:22:14+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T11:24:12+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 G06 实施计划，开始逐项建设，与 Qoder 并行开发，注意各个 Engine 的解耦和历史兼容性，方便后续回流模板项目。完成后进行完整测试和验证，同步更新相关文档。"
+    },
+    {
+      "time": "2026-12-23T11:32:46+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T11:41:28+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T11:41:49+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T11:49:03+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 G06，先不推送。",
+      "number": 1,
+      "sealed": "ae77ec6d5cf7967ebfba6de71dec665b526ac4227bd278a63a51ed27944fedf1"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05"
+  ],
+  "plan_hash": "c0cd69db432fc9cfde335b65f7f32aa6887048008bc5b105bc72cee97ec37833",
+  "snapshot": "947624721b0b1f52e550ddd7ff9b5769e00567cab1d363f8e0f9d6a89f2738a0"
+}

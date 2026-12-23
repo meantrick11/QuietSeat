@@ -1,0 +1,70 @@
+{
+  "id": "M0.3",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "test/m0.3-frontend-baseline",
+  "base": "6292ba15bbca325123d27210c3d857800287e638",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2"
+  ],
+  "required": [
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-23T11:15:41+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "核验 M0.3 前端工程基线"
+    },
+    {
+      "time": "2026-12-23T11:16:02+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T11:19:56+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M0.3 修订前已提交的三步实施计划，按当前计划哈希执行 S01–S03。"
+    },
+    {
+      "time": "2026-12-23T11:20:24+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T11:21:09+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T11:21:15+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T11:25:16+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "我验收 M0.3，允许完成验收封存、提交并推送任务分支，后续集成由 Codex 负责，",
+      "number": 1,
+      "sealed": "c8325bc462e49f0e55d5458dc765ef690a706c5b9bcd18510fd49bc3945c3737"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03"
+  ],
+  "plan_hash": "e91ed77665e5316d46f7f9e99bb04d84e8ae61ea9b7c055aa6665e605ff65017",
+  "snapshot": "b2654e26be9e42831ee64ac3028e745eb4c5a2dd26ec347b725ab5bee8af9626"
+}

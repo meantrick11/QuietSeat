@@ -1,0 +1,82 @@
+{
+  "id": "M0.2",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m0.2-health-check",
+  "base": "b70df59de82e9498c9da2fcfe71d0a49c72223f4",
+  "dependencies": [
+    "G02",
+    "M0.1"
+  ],
+  "required": [
+    "regression",
+    "static",
+    "unit"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-23T10:31:26+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "核验 M0.2 健康检查已有实现"
+    },
+    {
+      "time": "2026-12-23T10:31:40+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T10:43:15+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "M0.2 计划暂不批准：顺序步骤仅保留源码核验、局部测试和工程检查，将 testing/run/verify/review 移至验收矩阵与生命周期说明，精简计划后重新 plan"
+    },
+    {
+      "time": "2026-12-23T10:43:28+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T10:59:58+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M0.2 修订后的实施计划，开始逐项实施。保持当前任务分支，按照 S01-S03 顺序执行，完成后进入 Harness 规定的测试、证据采集与审查流程。"
+    },
+    {
+      "time": "2026-12-23T11:00:19+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T11:00:48+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T11:00:50+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T11:06:51+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "我验收 M0.2。允许按照项目 Harness 完成验收封存、提交并推送任务分支。",
+      "number": 1,
+      "sealed": "246e4bd52a0239d74df065b56ee128243557ccc1c0a715d10153eb1a315ed3bb"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03"
+  ],
+  "plan_hash": "36689a92eff54125ddd891df6c2aca1c65acd3b6adf78dbb6e774f54628db2d0",
+  "snapshot": "65651ce1ddd8b670678effdeab0ad580aedbf1fe0d824c08fd5773e55a95a2d3"
+}

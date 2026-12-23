@@ -1,0 +1,17 @@
+{
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 2930ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 97ms",
+    "evidence": "logs/static.txt"
+  },
+  "unit": {
+    "result": "PASS",
+    "actual": "exit=0, 784ms",
+    "evidence": "logs/unit.txt"
+  }
+}

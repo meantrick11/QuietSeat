@@ -1,0 +1,156 @@
+{
+  "static": {
+    "started_at": "2026-12-23T11:33:04.277521+00:00",
+    "duration_ms": 245,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "scripts/check_project.py"
+        ],
+        "exit_code": 0,
+        "prefix": "static",
+        "stdout_sha256": "e62d5d211db34410976ac905a2e87120291ac63ad341492b856374966eaf4fca",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_sha256": "7340cb1b2e1f87727a5a0bcb0f1174df4752944f2258e6e55b5b703ca87f56dd",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "d441534bec3336fdff6515c68a72e7a152a1ff7a9e9a6f029f3ba5cd0f31e6e9"
+  },
+  "unit": {
+    "started_at": "2026-12-23T11:33:21.512396+00:00",
+    "duration_ms": 38405,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_delivery.py",
+          "-v"
+        ],
+        "exit_code": 0,
+        "prefix": "unit",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "c3b69efe6e6d357c62a633c66d18e6045bbcceeae1ad18ea63d447362b97c0c4"
+      },
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_plan.py",
+          "-v"
+        ],
+        "exit_code": 0,
+        "prefix": "unit-2",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "cce37a66fcb678923bf3b10dfaa093c0a800a23fff3e47ed3ea1c06d4e395bbb"
+      }
+    ],
+    "source_sha256": "7340cb1b2e1f87727a5a0bcb0f1174df4752944f2258e6e55b5b703ca87f56dd",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "2e09b3623db0e19ec0d2e486fee5ed614adb4b07ba4bf927269b61ee25acea06"
+  },
+  "regression": {
+    "started_at": "2026-12-23T11:34:22.825403+00:00",
+    "duration_ms": 348851,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_*.py",
+          "-v"
+        ],
+        "exit_code": 0,
+        "prefix": "regression",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "02fe904445c5e3c93be0d813b44c695ed99a9640e0b042be649fd830e28f9cff"
+      },
+      {
+        "cwd": "backend",
+        "argv": [
+          "../.venv/Scripts/python.exe",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider"
+        ],
+        "exit_code": 0,
+        "prefix": "regression-2",
+        "stdout_sha256": "8b89c9f0affe7f0bf26663353b6ee28348e024daf3856cbb69becc6194c290e2",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "cwd": "frontend",
+        "argv": [
+          "node",
+          "node_modules/vue-tsc/bin/vue-tsc.js",
+          "--noEmit"
+        ],
+        "exit_code": 0,
+        "prefix": "regression-3",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "cwd": "frontend",
+        "argv": [
+          "node",
+          "node_modules/vite/bin/vite.js",
+          "build"
+        ],
+        "exit_code": 0,
+        "prefix": "regression-4",
+        "stdout_sha256": "bcaa0e812d4f8d9af49a1d5faf62c869b66563962dd5516d37330206f30cc1a0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_sha256": "7340cb1b2e1f87727a5a0bcb0f1174df4752944f2258e6e55b5b703ca87f56dd",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "2a3d7f36aec54c3dd4ef5a55dd47f688ebe2d0d4b3c9448f67182c4d51f79f9c"
+  }
+}

@@ -8,6 +8,8 @@
 
 ## 强制执行流程（Qoder 与其他 Agent 通用）
 
+新计划遵循[计划契约](docs/plan-validation.md)。按生成的验收矩阵写可观察判据。实施步骤禁止混入后续状态迁移；计划被拒先修正，不得预勾步骤。审核时披露所有警告和未核验项。
+
 每次新会话、恢复上下文或移交时重读本文件和 [执行手册](docs/harness.md)。先运行 git status --short --branch、python scripts/check_project.py 和 python scripts/task.py status 和 python scripts/task.py audit。再读 [路线图](docs/superpowers/plans/2026-12-21-quietseat.md)、[验收记录](docs/evidence/README.md)、当前计划和关联用例。若有未关闭任务，先报告其状态，禁止另起并行任务。已有初始化成果见证据页，不能据此宣称已通过用户验收。
 
 1. **一次一个编号。** 路线图仅供导航。“开始项目”“继续开发”默认只准备下一项计划。禁止整阶段打包、顺带实现后续任务、并行派发、循环自动推进或使用自动完成模式绕过确认。

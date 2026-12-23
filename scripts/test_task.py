@@ -83,6 +83,7 @@ class Workflow(unittest.TestCase):
         self.denied("testing")
         self.begin_tests()
         self.verify()
+        self.assertIn("本轮证据复核", self.call("summary"))
         self.call("reject", reason="测试返工")
         self.call("retry")
         self.begin_tests()
@@ -102,12 +103,31 @@ class Workflow(unittest.TestCase):
         self.call("verify")
         self.call("review")
 
+    def test_plan_refusal_is_atomic(self):
+        previous = task.ROOT / "docs/tasks/archive/M0.2/plan-v02.md"
+        task.write(self.folder / "plan.md", task.read(previous))
+        before = {p.name: p.read_bytes() for p in self.folder.iterdir()}
+        with self.assertRaisesRegex(ValueError, "S04.*S05"):
+            self.call("plan")
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.folder.iterdir()})
+        self.fill("plan.md")
+        path = self.folder / "plan.md"
+        task.write(path, task.read(path).replace("| static |", "| unit |"))
+        with self.assertRaisesRegex(ValueError, "P203"):
+            self.call("plan")
+        self.assertEqual(before["task.json"], (self.folder / "task.json").read_bytes())
+
     def test_order_branch_and_approval(self):
         self.denied("create", "M0.1", branch="test/m0.1-next")
         self.denied("accept", reason="测试验收")
         self.denied("plan")
         self.fill("plan.md")
         self.call("plan")
+        before = (self.folder / "task.json").read_bytes()
+        summary = self.call("summary")
+        self.assertIn("验收 3", summary)
+        self.assertLessEqual(len(summary), 300)
+        self.assertEqual(before, (self.folder / "task.json").read_bytes())
         self.denied("start")
         self.git("switch", "-c", "wrong")
         self.denied("start", reason="批准 G02")
@@ -142,6 +162,7 @@ class Workflow(unittest.TestCase):
         self.begin_tests()
         self.verify()
         (self.repo / "late.py").write_text("changed")
+        self.denied("summary")
         self.denied("accept", reason="验收 G02")
 
     def test_cancel_and_dependencies(self):

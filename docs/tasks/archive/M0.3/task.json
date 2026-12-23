@@ -1,0 +1,71 @@
+{
+  "id": "M0.3",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "test/m0.3-frontend-revalidation",
+  "base": "6088be2cb3e5973e0851009f7b5767ac1ab6f744",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2"
+  ],
+  "required": [
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-23T12:27:37+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "保留原候选 49626cc，按用户要求从 G06 集成基线重新创建 M0.3 修复计划，复验前端与报告链接"
+    },
+    {
+      "time": "2026-12-23T12:27:59+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T12:33:27+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准执行 M0.3 计划（用户原话：批准执行）"
+    },
+    {
+      "time": "2026-12-23T12:33:55+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T12:34:26+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T12:34:29+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-23T12:37:26+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M0.3（用户原话：验收）",
+      "number": 1,
+      "sealed": "69605dbb6bfe4c8740f3bfe9019ae7d583699dbea70d20b5bb5696d0ac9ad10a"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03"
+  ],
+  "plan_schema": 1,
+  "plan_hash": "5dac10fd351e5bed7cec3d8eefed617a0db63c6b418798c6943dba55804f4c55",
+  "snapshot": "c5be7eb9e798662142c73d42b1931c790e41caf7f822167e97f4187d68ebc4d4"
+}

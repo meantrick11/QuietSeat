@@ -30,6 +30,7 @@ python -m unittest discover -s scripts -p "test_*.py" -v
 | 目的 | 文档 |
 |---|---|
 | 选择下一项任务、核对阶段门槛 | [实施计划与任务清单](docs/superpowers/plans/2026-12-21-quietseat.md) |
+| 核对工程基线、联调截图与数据库阶段入口 | [M0 验收单](docs/milestones/M0.md) |
 | 查看文档索引与验收流程 | [docs](docs/README.md) |
 | 确定业务边界 | [需求与业务规则](docs/requirements.md) |
 | 核对接口、事务和页面设计 | [技术设计](docs/design.md) |

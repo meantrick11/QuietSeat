@@ -1,0 +1,75 @@
+{
+  "id": "M1.1",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m1.1-schema-design",
+  "base": "6217bc939991f9aabf370e0aadc4a5c0e30d6ef7",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4"
+  ],
+  "required": [
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-24T14:55:44+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "验收 M0 阶段，允许启动 M1.1。"
+    },
+    {
+      "time": "2026-12-24T14:56:24+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-24T15:03:08+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "同意 M1.1 的执行（用户原话：同意M1.1的执行）"
+    },
+    {
+      "time": "2026-12-24T15:03:43+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-24T15:04:09+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-24T15:04:13+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-24T15:06:13+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M1.1（用户原话：验收M1.1）",
+      "number": 1,
+      "sealed": "f2a22b0150243191516afee905687ea05e5ad8b4cdafae44a9ce09b60b4c357a"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05"
+  ],
+  "plan_schema": 1,
+  "plan_hash": "df2608ca8aa3d03c318f0ca5a3a6d00a9c5332a650dbf9e4d29dcc7e194d39e9",
+  "snapshot": "42180b9df5cba372bcc5654ad8e63739f01e2f9b320c75f4fd50c5e438f0ab8f"
+}

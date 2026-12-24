@@ -1,15 +1,10 @@
 # 验收记录
 
-## 当前状态
-集成基线为 develop，d4cef9f 是首次整合记录。最新状态以 task.py list 与 audit 为准。G02、G03、M0.4 已验收并归档；隔离环境、后端 pytest、前端类型检查与构建及真实浏览器 A01 联调见 [M0.4 round-02 报告](../tasks/archive/M0.4/evidence/round-02/report.md)。M0.1～M0.3 待逐项核验；M1 仅有初版 DDL，未连接数据库，其他阶段未执行。
+## 阶段证据
 
-| 任务 | 状态 | 验收材料 |
-|---|---|---|
-| G02 | ARCHIVED | [任务元数据](../tasks/archive/G02/task.json) |
-| G04 | ARCHIVED | [集成门禁](../tasks/archive/G04/task.json) |
-| M0.1 | 已验收，归档以工具核验为准 | [工程基线](../tasks/archive/M0.1/task.json) |
-| G03 | ARCHIVED | [任务元数据](../tasks/archive/G03/task.json) |
-| M0.4 | ARCHIVED | [任务元数据](../tasks/archive/M0.4/task.json) |
+[M0 验收单](../milestones/M0.md)列出工程基线、健康接口、前端构建和真实浏览器联调的最终轮次。M0.1～M0.4 均已归档。单项归档和阶段确认分开记录。
+
+集成基线为 develop。最新状态以 task.py list 和 audit 为准。治理任务见[任务索引](../tasks/INDEX.md)及归档记录。数据库阶段按[路线图](../superpowers/plans/2026-12-21-quietseat.md)另行核验，初版 DDL 不作为 A02～A04 实测证据。
 
 ## 2026-12-21 · 历史初始化记录
 以下为项目初始化时的记录，仅作历史参考；后续以任务归档及本机 Git 回执为准。

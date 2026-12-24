@@ -28,7 +28,7 @@ M0.1～M0.4 已归档，进入 M1 前先确认 [M0 阶段验收](../../milestone
 ## M1　数据库结构与完整性
 
 - [x] M1.1 起草 database/01_schema.sql、02_constraints.sql、init.sql 和 check.sql，覆盖 9 张表与 R02、R04。此项仅代表脚本存在。
-- [ ] M1.2 明确目标与写库授权后，在独立空库按 database/README.md 初始化并执行 A02。保存表清单及约束定义。
+- [x] M1.2 明确目标与写库授权后，在独立空库按 database/README.md 初始化并执行 A02。保存表清单及约束定义。
 - [ ] M1.3 新建 database/tests/integrity.sql，在可回滚事务内构造两用户、两座位，使用独立保存点或异常块验证 A03、A04。任一意外成功或异常类型不符应使脚本失败。
 - [ ] M1.4 将主键、候选键、外键与函数依赖整理到 docs/data-dictionary.md，逐表说明 3NF，解释审计快照和布局 JSON 的用途。
 

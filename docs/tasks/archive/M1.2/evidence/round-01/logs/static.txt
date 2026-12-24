@@ -1,0 +1,4 @@
+$ python -B scripts/check_project.py
+[stdout]
+OK: 176 files, 10 stages, 20 cases, local links and SQL includes
+exit=0

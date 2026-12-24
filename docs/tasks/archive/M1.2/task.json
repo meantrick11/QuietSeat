@@ -1,0 +1,77 @@
+{
+  "id": "M1.2",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m1.2-db-init-a02",
+  "base": "4e7ce76c8359b0ab58f1aa4d6d797d168529bad7",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1"
+  ],
+  "required": [
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-24T16:11:59+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "启动 M1.2 独立空库初始化与 A02 计划"
+    },
+    {
+      "time": "2026-12-24T16:12:13+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-24T16:13:26+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "授权 M1.2 执行（用户原话：授权M1.2）"
+    },
+    {
+      "time": "2026-12-24T16:13:51+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-24T16:14:35+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-24T16:14:39+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-24T16:16:00+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M1.2（用户原话：验收M1.2）",
+      "number": 1,
+      "sealed": "53c2fb4d970211471e6ea2ce09979bf1837f05541be4dabafbd20928853a0a57"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05"
+  ],
+  "plan_schema": 1,
+  "plan_hash": "76a770531b64f467bb99b9927de030799def0d167b4e6e5002e253318baa3a16",
+  "snapshot": "86558dc49cb59910f9b85aacb623ddf1261da23d8384d9036d5f770a778a06a4"
+}

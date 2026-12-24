@@ -1,0 +1,17 @@
+{
+  "db": {
+    "result": "PASS",
+    "actual": "A02 通过：quietseat_test 建库并执行 init.sql 退出码 0，check.sql 返回 btree_gist 1.8 共 1 行、9 张表、2 条命名排斥约束，缺失项均 0 行",
+    "evidence": "logs/db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 4897ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 173ms",
+    "evidence": "logs/static.txt"
+  }
+}

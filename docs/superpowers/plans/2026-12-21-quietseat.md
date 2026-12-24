@@ -12,7 +12,7 @@
 
 所有路径相对项目根目录。按 M0 至 M9 顺序推进，每次只处理一个编号。按 [执行手册](../../harness.md) 用 create 新建任务分支，写独立计划并等待批准，逐步执行与实测，提交证据后停止。仅凭用户明确验收才可通过 accept 勾选，验收封存后提交推送任务分支，获授权合入、回归并发布 develop 后再运行 archive。阶段退出条件不得自动授权下一项。
 
-初始化时 M0.1、M0.2、M0.3、M1.1 已有产物，原勾选仅反映已创建，现统一保留为待用户核验。首个新增任务 M0.4 可基于现有产物规划联调，无需重新生成骨架。进入 M1 的实际建库工作前需核对 M0 全部验收。
+M0.1～M0.4 已归档，进入 M1 前先确认 [M0 阶段验收](../../milestones/M0.md)。M1.1 已有初版脚本，先核对缺口，保留满足要求的部分。M1.2 开始实际建库前需单独取得写库授权。
 
 后端测试在 backend/ 执行 ..\.venv\Scripts\python.exe -m pytest -q tests/对应文件。前端在项目根执行 npm.cmd --cache .cache/npm --prefix frontend run build。所有数据库行为用例仅在已确认的独立测试库执行。每项证据存放在 docs/tasks/active/任务编号/evidence/round-NN/，验收后移至对应 archive/ 目录，记录版本、命令、实际值、预期值和差异。
 
@@ -27,7 +27,7 @@
 
 ## M1　数据库结构与完整性
 
-- [ ] M1.1 起草 database/01_schema.sql、02_constraints.sql、init.sql 和 check.sql，覆盖 9 张表与 R02、R04。此项仅代表脚本存在。
+- [x] M1.1 起草 database/01_schema.sql、02_constraints.sql、init.sql 和 check.sql，覆盖 9 张表与 R02、R04。此项仅代表脚本存在。
 - [ ] M1.2 明确目标与写库授权后，在独立空库按 database/README.md 初始化并执行 A02。保存表清单及约束定义。
 - [ ] M1.3 新建 database/tests/integrity.sql，在可回滚事务内构造两用户、两座位，使用独立保存点或异常块验证 A03、A04。任一意外成功或异常类型不符应使脚本失败。
 - [ ] M1.4 将主键、候选键、外键与函数依赖整理到 docs/data-dictionary.md，逐表说明 3NF，解释审计快照和布局 JSON 的用途。

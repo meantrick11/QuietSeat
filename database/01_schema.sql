@@ -80,6 +80,7 @@ CREATE TABLE reservations (
     CHECK ((status = 'COMPLETED') = (check_out_time IS NOT NULL)),
     CHECK ((status = 'CANCELLED') = (cancelled_at IS NOT NULL)),
     CHECK (check_in_time >= start_time - interval '10 minutes' AND check_in_time < start_time + interval '15 minutes'),
+    CHECK (check_out_time IS NULL OR check_out_time >= start_time),
     CHECK (check_out_time >= check_in_time AND check_out_time <= end_time)
 );
 

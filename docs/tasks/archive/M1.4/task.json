@@ -1,0 +1,78 @@
+{
+  "id": "M1.4",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "docs/m1.4-data-dictionary",
+  "base": "22e96df5daf3876b39000632b54708c1f8a7d35b",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3"
+  ],
+  "required": [
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-25T01:12:00+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "启动 M1.4 数据字典与 3NF 设计计划"
+    },
+    {
+      "time": "2026-12-25T01:12:11+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T02:35:36+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M1.4（用户原话：批准M1.4）"
+    },
+    {
+      "time": "2026-12-25T02:36:24+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T02:36:54+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T02:36:59+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T02:38:06+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M1.4（用户原话：验收M1.4）",
+      "number": 1,
+      "sealed": "f0682f0c5ca0e3021382ef7f7ce3c9736265233df7216ad9be51c5ce0cab2420"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05"
+  ],
+  "plan_schema": 1,
+  "plan_hash": "e3082a7ea812d654c935c86251298cb4cb55c0a8591382a640d42049332f4e52",
+  "snapshot": "ac298f31823f19564b96d9053ccbefab270c8f41ae5280ee0619f459ebe95389"
+}

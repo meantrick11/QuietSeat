@@ -1,0 +1,78 @@
+{
+  "id": "M1.3",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m1.3-integrity-tests",
+  "base": "34548aa8e176f6fb6d71d2d0a4721c83d5e9a4c7",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2"
+  ],
+  "required": [
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-24T16:22:11+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "启动 M1.3 完整性约束测试计划"
+    },
+    {
+      "time": "2026-12-24T16:22:24+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T01:01:55+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M1.3（用户原话：可以，批准M1.3）"
+    },
+    {
+      "time": "2026-12-25T01:02:40+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T01:03:19+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T01:03:23+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T01:08:13+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M1.3（用户原话：验收M1.3）",
+      "number": 1,
+      "sealed": "6d33193dc76c6ce07f2c17364424e54793d72e60736b3ec7e8995f84588c6fc9"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05"
+  ],
+  "plan_schema": 1,
+  "plan_hash": "b09d4aa2309ea41c7b6c74a47a979466b389102a84dd9acd7c1ff8ecb2245418",
+  "snapshot": "c687046facfd8a2cb95c7e7221dcc7949918f71cdfdbe6018092197b2edcce91"
+}

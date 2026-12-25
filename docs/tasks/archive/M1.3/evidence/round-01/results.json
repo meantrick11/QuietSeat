@@ -1,0 +1,17 @@
+{
+  "db": {
+    "result": "PASS",
+    "actual": "integrity.sql 在 quietseat_test 以 ON_ERROR_STOP=1 退出码 0：A03 五类非法 SQLSTATE 依次为 23505、23505、23503、23514、23514，A04 为 23P01 座位/用户冲突约束、相邻成功、取消后重订成功，回滚后残留 0 0 0",
+    "evidence": "logs/db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 4419ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 104ms",
+    "evidence": "logs/static.txt"
+  }
+}

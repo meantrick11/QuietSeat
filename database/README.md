@@ -34,7 +34,7 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/check.sql
 | violations | reservation_id 唯一 | 通过预约关联学生，避免重复存学号 |
 | audit_logs | operator_id 可空 | 系统任务允许空操作人，只记录脱敏字段 |
 
-容量由座位统计得到，所属房间经座位关联，预约状态按指定时段计算。存在历史预约的座位禁止跨房间移动。完整字段与约束见 [建表脚本](01_schema.sql) 和 [冲突约束](02_constraints.sql)。
+容量由座位统计得到，所属房间经座位关联，预约状态按指定时段计算。存在历史预约的座位禁止跨房间移动。完整字段与约束见 [建表脚本](01_schema.sql) 和 [冲突约束](02_constraints.sql)，键、函数依赖与 3NF 说明见[数据字典](../docs/data-dictionary.md)。
 
 ## 待数据库验证假设
 

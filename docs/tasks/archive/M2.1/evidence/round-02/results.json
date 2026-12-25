@@ -1,0 +1,17 @@
+{
+  "db": {
+    "result": "PASS",
+    "actual": "预览确定性通过，越界目标均被拒绝；quietseat_test 中 users=302（300 STUDENT、2 ADMIN）、study_rooms=5、seats=216、room_schedules=35，302/302 密码为 scrypt 格式；重复写入被拒且数量不变",
+    "evidence": "logs/db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 3968ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 113ms",
+    "evidence": "logs/static.txt"
+  }
+}

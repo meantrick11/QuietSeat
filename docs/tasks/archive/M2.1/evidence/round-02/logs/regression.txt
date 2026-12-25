@@ -1,0 +1,22 @@
+$ python -B scripts/check_project.py
+[stdout]
+OK: 213 files, 10 stages, 20 cases, local links and SQL includes
+
+$ ../.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider
+[stdout]
+.                                                                        [100%]
+1 passed in 0.74s
+
+$ node node_modules/vue-tsc/bin/vue-tsc.js --noEmit
+$ node node_modules/vite/bin/vite.js build
+[stdout]
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 11 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.41 kB │ gzip:  0.31 kB
+dist/assets/index-B7eoswK-.css   0.40 kB │ gzip:  0.27 kB
+dist/assets/index-D9OAls27.js   63.76 kB │ gzip: 25.54 kB
+✓ built in 401ms
+exit=0

@@ -54,6 +54,19 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/tests/inte
 
 脚本在单个事务内构造两个用户、一个测试房间与两个座位，使用独立异常块验证 A03（重复学号、同房重复座号、无效外键、结束早于开始、08:15 起始与合法对照）和 A04（座位冲突、用户冲突、相邻时段成功、取消后重订原段）；任一意外成功、SQLSTATE 或约束名不符都会使脚本非零退出。脚本结尾回滚并核对残留计数，预期输出包含 `A03 A04 integrity checks passed` 与 `test_users`、`test_rooms`、`test_reservations` 均为 0。
 
+## 演示基础数据
+
+`scripts/generate_demo_data.py` 默认只预览，不连接数据库；只有同时提供 `--apply` 与 `--database quietseat_test` 且目标库为空时才写入。基础数据包含 5 间自习室（每间 7 天 08:00–22:00 开放计划）、216 个座位、300 名学生与 2 名管理员；固定种子与基准日期用于复现。
+
+```powershell
+# 预览：不连接数据库
+.\.venv\Scripts\python.exe scripts/generate_demo_data.py --seed 20261225 --base-date 2026-12-25
+# 写入：需要临时环境变量 PGPASSWORD 与 QUIETSEAT_DEMO_PASSWORD（不落盘、不打印）
+.\.venv\Scripts\python.exe scripts/generate_demo_data.py --seed 20261225 --base-date 2026-12-25 --apply --database quietseat_test
+```
+
+演示密码使用 Python 标准库 `scrypt`（N=16384、r=8、p=1，盐 16 字节，输出 32 字节）按 `scrypt$N$r$p$salt$hash` 格式存储，`salt` 由种子与用户名确定性派生；数据库与日志均不保存明文。未指定目标库、目标不是 `quietseat_test`、缺少凭据或库内已有数据时脚本拒绝写入并保持数据不变。预约、违约、审计与闭馆数据由 M2.2 生成。
+
 ## 后续脚本
 
 按依赖顺序追加 03_indexes.sql、04_views.sql、05_functions.sql、06_triggers.sql，实际创建后才纳入 init.sql。视图如需调用函数，先调整加载顺序。演示数据和性能数据独立加载，禁止在初始化时自动导入。

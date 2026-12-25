@@ -1,0 +1,23 @@
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --seed 20261225 --base-date 2026-12-25
+exit=0
+exit=0
+deterministic=ok
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --apply
+拒绝执行：写入必须指定 --database quietseat_test
+exit=2
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --apply --database postgres
+拒绝执行：只允许写入专用库 quietseat_test
+exit=2
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --apply --database quietseat_test --host 10.0.0.1
+拒绝执行：只允许连接本机回环地址
+exit=2
+$ PGPASSWORD=<redacted> psql -X -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -Atc "counts and scrypt format"
+302|300|2|5|216|35
+302|302
+exit=0
+$ PGPASSWORD=<redacted> QUIETSEAT_DEMO_PASSWORD=<redacted> PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --seed 20261225 --base-date 2026-12-25 --apply --database quietseat_test
+拒绝执行：目标库表 users 已有 302 行，拒绝写入
+exit=2
+$ PGPASSWORD=<redacted> psql -X -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -Atc "counts unchanged"
+302|5|216|35
+exit=0

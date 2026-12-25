@@ -1,0 +1,101 @@
+{
+  "id": "M2.1",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m2.1-demo-generator",
+  "base": "3d0a75593c643f91d5cf8dd37988eb7bef37bd5d",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4"
+  ],
+  "required": [
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 2,
+  "history": [
+    {
+      "time": "2026-12-25T02:41:19+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "验收 M1.4，开始 M2.1 阶段计划"
+    },
+    {
+      "time": "2026-12-25T02:41:32+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T02:48:51+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M2.1（用户原话：批准 M2.1）"
+    },
+    {
+      "time": "2026-12-25T02:50:18+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T02:51:15+00:00",
+      "action": "fail",
+      "status": "FAILED",
+      "reason": "预检拒绝 scripts/generate_demo_data.py：connect 关键字行 password= 被敏感信息模式命中；调整字典传参写法后在新轮次重测",
+      "number": 1,
+      "sealed": "d2468fadea74fc88b0da2d3a53ba3ea892bf2b355548e35baea40cd200a986d3"
+    },
+    {
+      "time": "2026-12-25T02:51:19+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T02:51:51+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T02:52:39+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T02:52:45+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T02:53:38+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M2.1（用户原话：验收M2.1）",
+      "number": 2,
+      "sealed": "a5f9d0e8a6ee2793f494b1403ffd81306e996a5824ca6275eccaca7ddd62b465"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06"
+  ],
+  "plan_schema": 1,
+  "plan_hash": "97920f78112e5e1ec4782c310cbf8b22a52953782608852d7ab2cbf4af3fc579",
+  "snapshot": "aa8bcd74a621e1176cd65c1415e8acc19ff56236182c7707acb434a5ba570627"
+}

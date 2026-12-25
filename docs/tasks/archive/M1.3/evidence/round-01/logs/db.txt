@@ -1,0 +1,27 @@
+$ PGPASSWORD=<redacted> psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -f database/tests/integrity.sql
+BEGIN
+psql:database/tests/integrity.sql:145: 注意:  A03 duplicate username rejected: 23505
+psql:database/tests/integrity.sql:145: 注意:  A03 duplicate seat number rejected: 23505
+psql:database/tests/integrity.sql:145: 注意:  A03 invalid foreign key rejected: 23503
+psql:database/tests/integrity.sql:145: 注意:  A03 end before start rejected: 23514
+psql:database/tests/integrity.sql:145: 注意:  A03 misaligned start rejected: 23514
+psql:database/tests/integrity.sql:145: 注意:  A03 legal control inserted: 3
+psql:database/tests/integrity.sql:145: 注意:  A04 seat conflict rejected: 23P01 exclude_seat_time_overlap
+psql:database/tests/integrity.sql:145: 注意:  A04 user conflict rejected: 23P01 exclude_user_time_overlap
+psql:database/tests/integrity.sql:145: 注意:  A04 adjacent slot inserted
+psql:database/tests/integrity.sql:145: 注意:  A04 rebook after cancel inserted: 7
+psql:database/tests/integrity.sql:145: 注意:  A03 A04 integrity checks passed
+DO
+ROLLBACK
+DO
+ test_users | test_rooms | test_reservations
+------------+------------+-------------------
+          0 |          0 |                 0
+(1 row)
+
+             result
+---------------------------------
+ A03 A04 integrity checks passed
+(1 row)
+
+exit=0

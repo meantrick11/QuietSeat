@@ -44,6 +44,16 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/check.sql
 - 重复学号、同房重复座号、无效外键、结束早于开始与 08:15 起始分别触发预期唯一、外键、CHECK 错误，合法对照成功（A03）。
 - 起止对齐、30 分钟至 4 小时时长、不跨日、R04 两条排斥约束的冲突与相邻时段行为符合左闭右开语义，取消后可重订原段（A04）。
 
+## 完整性与冲突测试
+
+在已初始化的专用库中执行：
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/tests/integrity.sql
+```
+
+脚本在单个事务内构造两个用户、一个测试房间与两个座位，使用独立异常块验证 A03（重复学号、同房重复座号、无效外键、结束早于开始、08:15 起始与合法对照）和 A04（座位冲突、用户冲突、相邻时段成功、取消后重订原段）；任一意外成功、SQLSTATE 或约束名不符都会使脚本非零退出。脚本结尾回滚并核对残留计数，预期输出包含 `A03 A04 integrity checks passed` 与 `test_users`、`test_rooms`、`test_reservations` 均为 0。
+
 ## 后续脚本
 
 按依赖顺序追加 03_indexes.sql、04_views.sql、05_functions.sql、06_triggers.sql，实际创建后才纳入 init.sql。视图如需调用函数，先调整加载顺序。演示数据和性能数据独立加载，禁止在初始化时自动导入。

@@ -1,0 +1,17 @@
+{
+  "db": {
+    "result": "PASS",
+    "actual": "预览确定性通过，越界参数与重复写入被拒；quietseat_test 写入后预约 10000（COMPLETED 8000、CANCELLED 800、NO_SHOW 800、BOOKED 300、CHECKED_IN 100）、违约 800、受限用户 60（基准时刻受限 55、过期 5）、维修座位 4；R05 每日最大 480 分钟超限 0、R09 重算失配 0、R06 601 个限制区间内新建预约 0、重叠与孤儿 0；注入失败退出码 1 且回滚后快照与写入前一致（staged 10000/800/4/60 恢复为 0/0/0/0）",
+    "evidence": "logs/db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 3675ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 105ms",
+    "evidence": "logs/static.txt"
+  }
+}

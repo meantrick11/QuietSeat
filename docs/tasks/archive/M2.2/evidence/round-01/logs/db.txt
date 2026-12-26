@@ -1,0 +1,1136 @@
+=== M2.2 database verification log (passwords redacted) ===
+
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --stage reservations --inject-failure
+拒绝执行：--inject-failure 仅用于 reservations 阶段写入
+exit=2
+
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --stage other
+拒绝执行：--stage 仅支持 base 或 reservations
+exit=2
+
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --stage reservations --base-time 14:10
+拒绝执行：--base-time 需对齐整点或半点
+exit=2
+
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --stage reservations --base-time 20:00
+拒绝执行：--base-time 需在 08:30–19:00 之间
+exit=2
+
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --stage reservations --apply
+拒绝执行：写入必须指定 --database quietseat_test
+exit=2
+
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --stage reservations --apply --database postgres
+拒绝执行：只允许写入专用库 quietseat_test
+exit=2
+
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --stage reservations --apply --database quietseat_test --host 10.0.0.1
+拒绝执行：只允许连接本机回环地址
+exit=2
+
+$ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --seed 20261225 --base-date 2026-12-25 (base preview)
+{
+  "base_date": "2026-12-25",
+  "counts": {
+    "admins": 2,
+    "room_schedules": 35,
+    "seats": 216,
+    "students": 300,
+    "study_rooms": 5,
+    "users": 302
+  },
+  "mode": "preview",
+  "password_hash": {
+    "dklen": 32,
+    "format": "scrypt$N$r$p$salt$hash",
+    "n": 16384,
+    "p": 1,
+    "r": 8,
+    "salt_bytes": 16,
+    "scheme": "scrypt"
+  },
+  "rooms": [
+    {
+      "building": "明德楼",
+      "floor": 2,
+      "name": "静思自习室",
+      "seat_count": 48
+    },
+    {
+      "building": "明德楼",
+      "floor": 3,
+      "name": "求知自习室",
+      "seat_count": 44
+    },
+    {
+      "building": "博学楼",
+      "floor": 1,
+      "name": "研读自习室",
+      "seat_count": 44
+    },
+    {
+      "building": "博学楼",
+      "floor": 2,
+      "name": "晨光自习室",
+      "seat_count": 40
+    },
+    {
+      "building": "图书馆",
+      "floor": 4,
+      "name": "阅览自习室",
+      "seat_count": 40
+    }
+  ],
+  "seed": 20261225
+}
+exit=0
+
+-- preview determinism --
+preview1 exit=0
+preview2 exit=0
+deterministic=ok
+$ cat .cache/m22-preview-1.json
+{
+  "base_date": "2026-12-25",
+  "base_time": "14:00",
+  "checks": {
+    "overlaps": 0,
+    "r05_over_limit": 0,
+    "r06_violations": 0
+  },
+  "counts": {
+    "BOOKED": 300,
+    "CANCELLED": 800,
+    "CHECKED_IN": 100,
+    "COMPLETED": 8000,
+    "NO_SHOW": 800,
+    "maintenance_seats": 4,
+    "reservations": 10000,
+    "restricted_active_at_base_time": 55,
+    "restricted_users": 60,
+    "violations": 800
+  },
+  "max_daily_minutes": 480,
+  "mode": "preview",
+  "restrictions": {
+    "active_at_base_time": 55,
+    "expired": 5,
+    "max_until": "2026-12-31T21:15:00+08:00",
+    "min_until": "2026-12-24T13:15:00+08:00",
+    "users_with_restriction": 60
+  },
+  "samples": {
+    "checkable": {
+      "cancelled_at": null,
+      "check_in_time": null,
+      "check_in_window": [
+        "2026-12-25T13:50:00+08:00",
+        "2026-12-25T14:15:00+08:00"
+      ],
+      "check_out_time": null,
+      "created_at": "2026-12-25T13:00:00+08:00",
+      "end": "2026-12-25T17:00:00+08:00",
+      "seat_index": 68,
+      "seat_label": "求知自习室/A21",
+      "start": "2026-12-25T14:00:00+08:00",
+      "status": "BOOKED",
+      "username": "student180"
+    },
+    "checked_in": {
+      "cancelled_at": null,
+      "check_in_time": "2026-12-25T13:55:00+08:00",
+      "check_in_window": [
+        "2026-12-25T13:50:00+08:00",
+        "2026-12-25T14:15:00+08:00"
+      ],
+      "check_out_time": null,
+      "created_at": "2026-12-25T13:00:00+08:00",
+      "end": "2026-12-25T17:00:00+08:00",
+      "seat_index": 191,
+      "seat_label": "阅览自习室/A16",
+      "start": "2026-12-25T14:00:00+08:00",
+      "status": "CHECKED_IN",
+      "username": "student065"
+    },
+    "idle_seat": {
+      "label": "静思自习室/A01",
+      "seat_index": 0
+    },
+    "maintenance_seats": [
+      {
+        "label": "阅览自习室/A37",
+        "seat_index": 212
+      },
+      {
+        "label": "阅览自习室/A38",
+        "seat_index": 213
+      },
+      {
+        "label": "阅览自习室/A39",
+        "seat_index": 214
+      },
+      {
+        "label": "阅览自习室/A40",
+        "seat_index": 215
+      }
+    ],
+    "pending_no_show": {
+      "cancelled_at": null,
+      "check_in_time": null,
+      "check_in_window": [
+        "2026-12-25T07:50:00+08:00",
+        "2026-12-25T08:15:00+08:00"
+      ],
+      "check_out_time": null,
+      "created_at": "2026-12-25T07:00:00+08:00",
+      "end": "2026-12-25T09:00:00+08:00",
+      "seat_index": 137,
+      "seat_label": "晨光自习室/A02",
+      "start": "2026-12-25T08:00:00+08:00",
+      "status": "BOOKED",
+      "username": "student020"
+    }
+  },
+  "seed": 20261225,
+  "stage": "reservations",
+  "window": {
+    "end_date": "2026-12-25",
+    "start_date": "2026-09-27"
+  }
+}
+
+$ PGPASSWORD=<redacted> PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --seed 20261225 --base-date 2026-12-25 --stage reservations --base-time 14:00 --apply --database quietseat_test --inject-failure
+注入失败：测试异常触发整批回滚
+{
+  "after": {
+    "counts": {
+      "audit_logs": 0,
+      "reservations": 0,
+      "room_closures": 0,
+      "room_schedules": 35,
+      "seats": 216,
+      "sessions": 0,
+      "study_rooms": 5,
+      "users": 302,
+      "violations": 0
+    },
+    "non_active_seats": [],
+    "restricted_users": [],
+    "seat_status": {
+      "ACTIVE": 216,
+      "DISABLED": 0,
+      "MAINTENANCE": 0
+    }
+  },
+  "base_date": "2026-12-25",
+  "base_time": "14:00",
+  "before": {
+    "counts": {
+      "audit_logs": 0,
+      "reservations": 0,
+      "room_closures": 0,
+      "room_schedules": 35,
+      "seats": 216,
+      "sessions": 0,
+      "study_rooms": 5,
+      "users": 302,
+      "violations": 0
+    },
+    "non_active_seats": [],
+    "restricted_users": [],
+    "seat_status": {
+      "ACTIVE": 216,
+      "DISABLED": 0,
+      "MAINTENANCE": 0
+    }
+  },
+  "checks": {
+    "after_maintenance_seats": 0,
+    "after_restricted_users": 0,
+    "before_equals_after": true,
+    "staged_changed": true,
+    "staged_maintenance_seats": 4,
+    "staged_reservations": 10000,
+    "staged_restricted_users": 60,
+    "staged_violations": 800
+  },
+  "injected_failure": true,
+  "mode": "rollback-check",
+  "restored": true,
+  "seed": 20261225,
+  "stage": "reservations",
+  "staged": {
+    "counts": {
+      "audit_logs": 0,
+      "reservations": 10000,
+      "room_closures": 0,
+      "room_schedules": 35,
+      "seats": 216,
+      "sessions": 0,
+      "study_rooms": 5,
+      "users": 302,
+      "violations": 800
+    },
+    "non_active_seats": [
+      {
+        "room": "阅览自习室",
+        "seat_number": "A37",
+        "status": "MAINTENANCE"
+      },
+      {
+        "room": "阅览自习室",
+        "seat_number": "A38",
+        "status": "MAINTENANCE"
+      },
+      {
+        "room": "阅览自习室",
+        "seat_number": "A39",
+        "status": "MAINTENANCE"
+      },
+      {
+        "room": "阅览自习室",
+        "seat_number": "A40",
+        "status": "MAINTENANCE"
+      }
+    ],
+    "restricted_users": [
+      [
+        "student001",
+        "2026-12-27T06:45:00+00:00"
+      ],
+      [
+        "student010",
+        "2026-12-31T09:45:00+00:00"
+      ],
+      [
+        "student013",
+        "2026-12-30T04:15:00+00:00"
+      ],
+      [
+        "student017",
+        "2026-12-31T13:15:00+00:00"
+      ],
+      [
+        "student032",
+        "2026-12-28T08:15:00+00:00"
+      ],
+      [
+        "student042",
+        "2026-12-26T10:45:00+00:00"
+      ],
+      [
+        "student046",
+        "2026-12-31T08:15:00+00:00"
+      ],
+      [
+        "student048",
+        "2026-12-25T06:45:00+00:00"
+      ],
+      [
+        "student050",
+        "2026-12-27T01:15:00+00:00"
+      ],
+      [
+        "student056",
+        "2026-12-25T10:15:00+00:00"
+      ],
+      [
+        "student057",
+        "2026-12-24T05:15:00+00:00"
+      ],
+      [
+        "student059",
+        "2026-12-30T00:45:00+00:00"
+      ],
+      [
+        "student066",
+        "2026-12-29T13:45:00+00:00"
+      ],
+      [
+        "student072",
+        "2026-12-26T02:45:00+00:00"
+      ],
+      [
+        "student084",
+        "2026-12-31T05:45:00+00:00"
+      ],
+      [
+        "student089",
+        "2026-12-25T07:15:00+00:00"
+      ],
+      [
+        "student090",
+        "2026-12-29T03:45:00+00:00"
+      ],
+      [
+        "student091",
+        "2026-12-25T01:15:00+00:00"
+      ],
+      [
+        "student094",
+        "2026-12-31T13:15:00+00:00"
+      ],
+      [
+        "student097",
+        "2026-12-27T04:15:00+00:00"
+      ],
+      [
+        "student102",
+        "2026-12-26T01:45:00+00:00"
+      ],
+      [
+        "student113",
+        "2026-12-30T05:45:00+00:00"
+      ],
+      [
+        "student116",
+        "2026-12-26T08:15:00+00:00"
+      ],
+      [
+        "student117",
+        "2026-12-25T12:15:00+00:00"
+      ],
+      [
+        "student119",
+        "2026-12-28T11:45:00+00:00"
+      ],
+      [
+        "student126",
+        "2026-12-31T08:45:00+00:00"
+      ],
+      [
+        "student127",
+        "2026-12-25T13:15:00+00:00"
+      ],
+      [
+        "student128",
+        "2026-12-26T08:45:00+00:00"
+      ],
+      [
+        "student129",
+        "2026-12-25T03:15:00+00:00"
+      ],
+      [
+        "student147",
+        "2026-12-31T01:45:00+00:00"
+      ],
+      [
+        "student148",
+        "2026-12-29T10:15:00+00:00"
+      ],
+      [
+        "student149",
+        "2026-12-25T04:45:00+00:00"
+      ],
+      [
+        "student152",
+        "2026-12-30T10:45:00+00:00"
+      ],
+      [
+        "student154",
+        "2026-12-27T02:45:00+00:00"
+      ],
+      [
+        "student155",
+        "2026-12-26T08:45:00+00:00"
+      ],
+      [
+        "student156",
+        "2026-12-25T00:15:00+00:00"
+      ],
+      [
+        "student157",
+        "2026-12-31T13:15:00+00:00"
+      ],
+      [
+        "student169",
+        "2026-12-28T01:45:00+00:00"
+      ],
+      [
+        "student182",
+        "2026-12-31T05:45:00+00:00"
+      ],
+      [
+        "student183",
+        "2026-12-26T00:45:00+00:00"
+      ],
+      [
+        "student187",
+        "2026-12-30T01:15:00+00:00"
+      ],
+      [
+        "student192",
+        "2026-12-31T12:15:00+00:00"
+      ],
+      [
+        "student196",
+        "2026-12-26T10:45:00+00:00"
+      ],
+      [
+        "student202",
+        "2026-12-29T00:45:00+00:00"
+      ],
+      [
+        "student203",
+        "2026-12-28T10:45:00+00:00"
+      ],
+      [
+        "student209",
+        "2026-12-30T06:15:00+00:00"
+      ],
+      [
+        "student218",
+        "2026-12-29T10:15:00+00:00"
+      ],
+      [
+        "student224",
+        "2026-12-28T00:15:00+00:00"
+      ],
+      [
+        "student230",
+        "2026-12-31T09:15:00+00:00"
+      ],
+      [
+        "student242",
+        "2026-12-30T00:45:00+00:00"
+      ],
+      [
+        "student248",
+        "2026-12-29T08:15:00+00:00"
+      ],
+      [
+        "student251",
+        "2026-12-29T05:15:00+00:00"
+      ],
+      [
+        "student253",
+        "2026-12-29T01:15:00+00:00"
+      ],
+      [
+        "student264",
+        "2026-12-30T13:15:00+00:00"
+      ],
+      [
+        "student266",
+        "2026-12-27T00:45:00+00:00"
+      ],
+      [
+        "student269",
+        "2026-12-26T13:45:00+00:00"
+      ],
+      [
+        "student275",
+        "2026-12-29T01:15:00+00:00"
+      ],
+      [
+        "student291",
+        "2026-12-28T02:15:00+00:00"
+      ],
+      [
+        "student296",
+        "2026-12-27T03:15:00+00:00"
+      ],
+      [
+        "student299",
+        "2026-12-27T09:15:00+00:00"
+      ]
+    ],
+    "seat_status": {
+      "ACTIVE": 212,
+      "DISABLED": 0,
+      "MAINTENANCE": 4
+    }
+  }
+}
+exit=1
+
+-- state after injected failure rollback
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT (SELECT count(*) FROM reservations) AS reservations, (SELECT count(*) FROM violations) AS violations, (SELECT count(*) FROM seats WHERE status='MAINTENANCE') AS maintenance_seats, (SELECT count(*) FROM users WHERE restricted_until IS NOT NULL) AS restricted_users, (SELECT count(*) FROM users) AS users;
+0|0|0|0|302
+exit=0
+
+$ PGPASSWORD=<redacted> PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --seed 20261225 --base-date 2026-12-25 --stage reservations --base-time 14:00 --apply --database quietseat_test
+{
+  "base_date": "2026-12-25",
+  "base_time": "14:00",
+  "checks": {
+    "overlaps": 0,
+    "r05_over_limit": 0,
+    "r06_violations": 0
+  },
+  "counts": {
+    "BOOKED": 300,
+    "CANCELLED": 800,
+    "CHECKED_IN": 100,
+    "COMPLETED": 8000,
+    "NO_SHOW": 800,
+    "maintenance_seats": 4,
+    "reservations": 10000,
+    "restricted_active_at_base_time": 55,
+    "restricted_users": 60,
+    "violations": 800
+  },
+  "database": {
+    "name": "quietseat_test",
+    "snapshot": {
+      "counts": {
+        "audit_logs": 0,
+        "reservations": 10000,
+        "room_closures": 0,
+        "room_schedules": 35,
+        "seats": 216,
+        "sessions": 0,
+        "study_rooms": 5,
+        "users": 302,
+        "violations": 800
+      },
+      "non_active_seats": [
+        {
+          "room": "阅览自习室",
+          "seat_number": "A37",
+          "status": "MAINTENANCE"
+        },
+        {
+          "room": "阅览自习室",
+          "seat_number": "A38",
+          "status": "MAINTENANCE"
+        },
+        {
+          "room": "阅览自习室",
+          "seat_number": "A39",
+          "status": "MAINTENANCE"
+        },
+        {
+          "room": "阅览自习室",
+          "seat_number": "A40",
+          "status": "MAINTENANCE"
+        }
+      ],
+      "restricted_users": [
+        [
+          "student001",
+          "2026-12-27T06:45:00+00:00"
+        ],
+        [
+          "student010",
+          "2026-12-31T09:45:00+00:00"
+        ],
+        [
+          "student013",
+          "2026-12-30T04:15:00+00:00"
+        ],
+        [
+          "student017",
+          "2026-12-31T13:15:00+00:00"
+        ],
+        [
+          "student032",
+          "2026-12-28T08:15:00+00:00"
+        ],
+        [
+          "student042",
+          "2026-12-26T10:45:00+00:00"
+        ],
+        [
+          "student046",
+          "2026-12-31T08:15:00+00:00"
+        ],
+        [
+          "student048",
+          "2026-12-25T06:45:00+00:00"
+        ],
+        [
+          "student050",
+          "2026-12-27T01:15:00+00:00"
+        ],
+        [
+          "student056",
+          "2026-12-25T10:15:00+00:00"
+        ],
+        [
+          "student057",
+          "2026-12-24T05:15:00+00:00"
+        ],
+        [
+          "student059",
+          "2026-12-30T00:45:00+00:00"
+        ],
+        [
+          "student066",
+          "2026-12-29T13:45:00+00:00"
+        ],
+        [
+          "student072",
+          "2026-12-26T02:45:00+00:00"
+        ],
+        [
+          "student084",
+          "2026-12-31T05:45:00+00:00"
+        ],
+        [
+          "student089",
+          "2026-12-25T07:15:00+00:00"
+        ],
+        [
+          "student090",
+          "2026-12-29T03:45:00+00:00"
+        ],
+        [
+          "student091",
+          "2026-12-25T01:15:00+00:00"
+        ],
+        [
+          "student094",
+          "2026-12-31T13:15:00+00:00"
+        ],
+        [
+          "student097",
+          "2026-12-27T04:15:00+00:00"
+        ],
+        [
+          "student102",
+          "2026-12-26T01:45:00+00:00"
+        ],
+        [
+          "student113",
+          "2026-12-30T05:45:00+00:00"
+        ],
+        [
+          "student116",
+          "2026-12-26T08:15:00+00:00"
+        ],
+        [
+          "student117",
+          "2026-12-25T12:15:00+00:00"
+        ],
+        [
+          "student119",
+          "2026-12-28T11:45:00+00:00"
+        ],
+        [
+          "student126",
+          "2026-12-31T08:45:00+00:00"
+        ],
+        [
+          "student127",
+          "2026-12-25T13:15:00+00:00"
+        ],
+        [
+          "student128",
+          "2026-12-26T08:45:00+00:00"
+        ],
+        [
+          "student129",
+          "2026-12-25T03:15:00+00:00"
+        ],
+        [
+          "student147",
+          "2026-12-31T01:45:00+00:00"
+        ],
+        [
+          "student148",
+          "2026-12-29T10:15:00+00:00"
+        ],
+        [
+          "student149",
+          "2026-12-25T04:45:00+00:00"
+        ],
+        [
+          "student152",
+          "2026-12-30T10:45:00+00:00"
+        ],
+        [
+          "student154",
+          "2026-12-27T02:45:00+00:00"
+        ],
+        [
+          "student155",
+          "2026-12-26T08:45:00+00:00"
+        ],
+        [
+          "student156",
+          "2026-12-25T00:15:00+00:00"
+        ],
+        [
+          "student157",
+          "2026-12-31T13:15:00+00:00"
+        ],
+        [
+          "student169",
+          "2026-12-28T01:45:00+00:00"
+        ],
+        [
+          "student182",
+          "2026-12-31T05:45:00+00:00"
+        ],
+        [
+          "student183",
+          "2026-12-26T00:45:00+00:00"
+        ],
+        [
+          "student187",
+          "2026-12-30T01:15:00+00:00"
+        ],
+        [
+          "student192",
+          "2026-12-31T12:15:00+00:00"
+        ],
+        [
+          "student196",
+          "2026-12-26T10:45:00+00:00"
+        ],
+        [
+          "student202",
+          "2026-12-29T00:45:00+00:00"
+        ],
+        [
+          "student203",
+          "2026-12-28T10:45:00+00:00"
+        ],
+        [
+          "student209",
+          "2026-12-30T06:15:00+00:00"
+        ],
+        [
+          "student218",
+          "2026-12-29T10:15:00+00:00"
+        ],
+        [
+          "student224",
+          "2026-12-28T00:15:00+00:00"
+        ],
+        [
+          "student230",
+          "2026-12-31T09:15:00+00:00"
+        ],
+        [
+          "student242",
+          "2026-12-30T00:45:00+00:00"
+        ],
+        [
+          "student248",
+          "2026-12-29T08:15:00+00:00"
+        ],
+        [
+          "student251",
+          "2026-12-29T05:15:00+00:00"
+        ],
+        [
+          "student253",
+          "2026-12-29T01:15:00+00:00"
+        ],
+        [
+          "student264",
+          "2026-12-30T13:15:00+00:00"
+        ],
+        [
+          "student266",
+          "2026-12-27T00:45:00+00:00"
+        ],
+        [
+          "student269",
+          "2026-12-26T13:45:00+00:00"
+        ],
+        [
+          "student275",
+          "2026-12-29T01:15:00+00:00"
+        ],
+        [
+          "student291",
+          "2026-12-28T02:15:00+00:00"
+        ],
+        [
+          "student296",
+          "2026-12-27T03:15:00+00:00"
+        ],
+        [
+          "student299",
+          "2026-12-27T09:15:00+00:00"
+        ]
+      ],
+      "seat_status": {
+        "ACTIVE": 212,
+        "DISABLED": 0,
+        "MAINTENANCE": 4
+      }
+    }
+  },
+  "max_daily_minutes": 480,
+  "mode": "apply",
+  "restrictions": {
+    "active_at_base_time": 55,
+    "expired": 5,
+    "max_until": "2026-12-31T21:15:00+08:00",
+    "min_until": "2026-12-24T13:15:00+08:00",
+    "users_with_restriction": 60
+  },
+  "samples": {
+    "checkable": {
+      "cancelled_at": null,
+      "check_in_time": null,
+      "check_in_window": [
+        "2026-12-25T13:50:00+08:00",
+        "2026-12-25T14:15:00+08:00"
+      ],
+      "check_out_time": null,
+      "created_at": "2026-12-25T13:00:00+08:00",
+      "end": "2026-12-25T17:00:00+08:00",
+      "seat": {
+        "id": 77,
+        "room": "求知自习室",
+        "seat_number": "A21"
+      },
+      "seat_index": 68,
+      "seat_label": "求知自习室/A21",
+      "start": "2026-12-25T14:00:00+08:00",
+      "status": "BOOKED",
+      "username": "student180"
+    },
+    "checked_in": {
+      "cancelled_at": null,
+      "check_in_time": "2026-12-25T13:55:00+08:00",
+      "check_in_window": [
+        "2026-12-25T13:50:00+08:00",
+        "2026-12-25T14:15:00+08:00"
+      ],
+      "check_out_time": null,
+      "created_at": "2026-12-25T13:00:00+08:00",
+      "end": "2026-12-25T17:00:00+08:00",
+      "seat": {
+        "id": 200,
+        "room": "阅览自习室",
+        "seat_number": "A16"
+      },
+      "seat_index": 191,
+      "seat_label": "阅览自习室/A16",
+      "start": "2026-12-25T14:00:00+08:00",
+      "status": "CHECKED_IN",
+      "username": "student065"
+    },
+    "idle_seat": {
+      "label": "静思自习室/A01",
+      "seat_index": 0
+    },
+    "maintenance_seats": [
+      {
+        "id": 221,
+        "label": "阅览自习室/A37",
+        "room": "阅览自习室",
+        "seat_index": 212,
+        "seat_number": "A37"
+      },
+      {
+        "id": 222,
+        "label": "阅览自习室/A38",
+        "room": "阅览自习室",
+        "seat_index": 213,
+        "seat_number": "A38"
+      },
+      {
+        "id": 223,
+        "label": "阅览自习室/A39",
+        "room": "阅览自习室",
+        "seat_index": 214,
+        "seat_number": "A39"
+      },
+      {
+        "id": 224,
+        "label": "阅览自习室/A40",
+        "room": "阅览自习室",
+        "seat_index": 215,
+        "seat_number": "A40"
+      }
+    ],
+    "pending_no_show": {
+      "cancelled_at": null,
+      "check_in_time": null,
+      "check_in_window": [
+        "2026-12-25T07:50:00+08:00",
+        "2026-12-25T08:15:00+08:00"
+      ],
+      "check_out_time": null,
+      "created_at": "2026-12-25T07:00:00+08:00",
+      "end": "2026-12-25T09:00:00+08:00",
+      "seat": {
+        "id": 146,
+        "room": "晨光自习室",
+        "seat_number": "A02"
+      },
+      "seat_index": 137,
+      "seat_label": "晨光自习室/A02",
+      "start": "2026-12-25T08:00:00+08:00",
+      "status": "BOOKED",
+      "username": "student020"
+    }
+  },
+  "seed": 20261225,
+  "stage": "reservations",
+  "window": {
+    "end_date": "2026-12-25",
+    "start_date": "2026-09-27"
+  }
+}
+exit=0
+
+$ PGPASSWORD=<redacted> PYTHONUTF8=1 .venv/Scripts/python.exe scripts/generate_demo_data.py --seed 20261225 --base-date 2026-12-25 --stage reservations --base-time 14:00 --apply --database quietseat_test (repeat)
+拒绝执行：基础数据不完整：reservations 应为 0 行，实际 10000 行
+exit=2
+
+-- Q1 table counts and base preservation
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT 'users', count(*) FROM users UNION ALL SELECT 'students_active', count(*) FROM users WHERE role='STUDENT' AND status='ACTIVE' UNION ALL SELECT 'admins_active', count(*) FROM users WHERE role='ADMIN' AND status='ACTIVE' UNION ALL SELECT 'study_rooms', count(*) FROM study_rooms UNION ALL SELECT 'seats', count(*) FROM seats UNION ALL SELECT 'seats_active', count(*) FROM seats WHERE status='ACTIVE' UNION ALL SELECT 'seats_maintenance', count(*) FROM seats WHERE status='MAINTENANCE' UNION ALL SELECT 'room_schedules', count(*) FROM room_schedules UNION ALL SELECT 'room_closures', count(*) FROM room_closures UNION ALL SELECT 'reservations', count(*) FROM reservations UNION ALL SELECT 'violations', count(*) FROM violations UNION ALL SELECT 'audit_logs', count(*) FROM audit_logs UNION ALL SELECT 'sessions', count(*) FROM sessions UNION ALL SELECT 'restricted_users', count(*) FROM users WHERE restricted_until IS NOT NULL UNION ALL SELECT 'scrypt_hashes', count(*) FROM users WHERE password_hash LIKE 'scrypt$%';
+users|302
+students_active|300
+admins_active|2
+study_rooms|5
+seats|216
+seats_active|212
+seats_maintenance|4
+room_schedules|35
+room_closures|0
+reservations|10000
+violations|800
+audit_logs|0
+sessions|0
+restricted_users|60
+scrypt_hashes|302
+exit=0
+
+-- Q2 reservation status distribution
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT status, count(*) FROM reservations GROUP BY status ORDER BY status;
+BOOKED|300
+CANCELLED|800
+CHECKED_IN|100
+COMPLETED|8000
+NO_SHOW|800
+exit=0
+
+-- Q3 base day vs history by status
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT CASE WHEN (start_time AT TIME ZONE 'Asia/Shanghai')::date = DATE '2026-12-25' THEN 'base_day' ELSE 'history' END AS part, status, count(*) FROM reservations GROUP BY 1, 2 ORDER BY 1, 2;
+base_day|BOOKED|300
+base_day|CHECKED_IN|100
+history|CANCELLED|800
+history|COMPLETED|8000
+history|NO_SHOW|800
+exit=0
+
+-- Q4 90-day window span
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT min((start_time AT TIME ZONE 'Asia/Shanghai')::date) AS min_date, max((start_time AT TIME ZONE 'Asia/Shanghai')::date) AS max_date, count(DISTINCT (start_time AT TIME ZONE 'Asia/Shanghai')::date) AS distinct_dates, count(DISTINCT (start_time AT TIME ZONE 'Asia/Shanghai')::date) FILTER (WHERE (start_time AT TIME ZONE 'Asia/Shanghai')::date BETWEEN DATE '2026-09-27' AND DATE '2026-12-24') AS history_dates FROM reservations;
+2026-09-27|2026-12-25|90|89
+exit=0
+
+-- Q5 violations integrity and NO_SHOW time
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT count(*) AS violations, count(DISTINCT v.reservation_id) AS unique_reservations, count(*) FILTER (WHERE v.type <> 'NO_SHOW' OR r.status <> 'NO_SHOW') AS bad_type_or_status, count(*) FILTER (WHERE v.created_at <> r.start_time + INTERVAL '15 minutes') AS bad_time, (SELECT count(*) FROM reservations WHERE status='NO_SHOW') AS no_show_reservations, (SELECT count(*) FROM reservations r2 WHERE r2.status='NO_SHOW' AND NOT EXISTS (SELECT 1 FROM violations v2 WHERE v2.reservation_id=r2.id)) AS missing_violations FROM violations v JOIN reservations r ON r.id=v.reservation_id;
+800|800|0|0|800|0
+exit=0
+
+-- Q6 overlaps for any status (seat and user)
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT 'seat_overlaps' AS item, count(*) AS violations FROM (SELECT seat_id, start_time, lag(end_time) OVER (PARTITION BY seat_id ORDER BY start_time) AS prev_end FROM reservations) t WHERE prev_end IS NOT NULL AND start_time < prev_end UNION ALL SELECT 'user_overlaps', count(*) FROM (SELECT user_id, start_time, lag(end_time) OVER (PARTITION BY user_id ORDER BY start_time) AS prev_end FROM reservations) t WHERE prev_end IS NOT NULL AND start_time < prev_end;
+seat_overlaps|0
+user_overlaps|0
+exit=0
+
+-- Q7 orphan references
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT 'reservation_user_orphans' AS item, count(*) FROM reservations r LEFT JOIN users u ON u.id=r.user_id WHERE u.id IS NULL UNION ALL SELECT 'reservation_seat_orphans', count(*) FROM reservations r LEFT JOIN seats s ON s.id=r.seat_id WHERE s.id IS NULL UNION ALL SELECT 'violation_reservation_orphans', count(*) FROM violations v LEFT JOIN reservations r ON r.id=v.reservation_id WHERE r.id IS NULL;
+reservation_user_orphans|0
+reservation_seat_orphans|0
+violation_reservation_orphans|0
+exit=0
+
+-- Q8 R05 daily quota recomputation
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: WITH usage AS (SELECT r.user_id, (r.start_time AT TIME ZONE 'Asia/Shanghai')::date AS day, CASE r.status WHEN 'BOOKED' THEN EXTRACT(EPOCH FROM (r.end_time - r.start_time))/60 WHEN 'CHECKED_IN' THEN EXTRACT(EPOCH FROM (r.end_time - r.start_time))/60 WHEN 'COMPLETED' THEN GREATEST(0, EXTRACT(EPOCH FROM (LEAST(r.check_out_time, r.end_time) - GREATEST(r.check_in_time, r.start_time)))/60) ELSE 0 END AS minutes FROM reservations r), daily AS (SELECT user_id, day, SUM(minutes) AS total FROM usage GROUP BY user_id, day) SELECT max(total) AS max_daily_minutes, count(*) FILTER (WHERE total > 480) AS over_limit_rows, count(DISTINCT user_id) AS users, count(*) AS user_days FROM daily;
+480.0000000000000000|0|300|8476
+exit=0
+
+-- Q9 R09 recomputation vs users.restricted_until
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: WITH v AS (SELECT r.user_id, vi.created_at, vi.id, (SELECT count(*) FROM violations v2 JOIN reservations r2 ON r2.id = v2.reservation_id WHERE r2.user_id = r.user_id AND v2.created_at BETWEEN vi.created_at - INTERVAL '30 days' AND vi.created_at) AS cnt, row_number() OVER (PARTITION BY r.user_id ORDER BY vi.created_at, vi.id) AS rn FROM violations vi JOIN reservations r ON r.id = vi.reservation_id), rec AS (SELECT user_id, rn, created_at, cnt, CASE WHEN cnt >= 3 THEN created_at + INTERVAL '7 days' END AS until, (cnt >= 3) AS triggered FROM v WHERE rn = 1 UNION ALL SELECT v.user_id, v.rn, v.created_at, v.cnt, CASE WHEN v.cnt >= 3 AND (rec.until IS NULL OR v.created_at >= rec.until) THEN v.created_at + INTERVAL '7 days' ELSE rec.until END, (v.cnt >= 3 AND (rec.until IS NULL OR v.created_at >= rec.until)) FROM rec JOIN v ON v.user_id = rec.user_id AND v.rn = rec.rn + 1), final AS (SELECT DISTINCT ON (user_id) user_id, until FROM rec ORDER BY user_id, rn DESC) SELECT (SELECT count(*) FROM users WHERE restricted_until IS NOT NULL) AS restricted_users_in_db, (SELECT count(*) FROM final WHERE until IS NOT NULL) AS restricted_users_recomputed, (SELECT count(*) FROM users u LEFT JOIN final f ON f.user_id = u.id WHERE u.restricted_until IS DISTINCT FROM f.until) AS mismatches, (SELECT count(*) FROM rec WHERE triggered) AS trigger_count, (SELECT count(*) FROM final WHERE until > TIMESTAMPTZ '2026-12-25 14:00:00+08') AS active_at_base_time;
+错误:  关系 "rec" 不存在
+LINE 1: ...until IS NULL OR v.created_at >= rec.until)) FROM rec JOIN v...
+                                                             ^
+DETAIL:  这里有一个名称为"rec"的WITH成员，但是不能从查询的这个部分引用它.
+HINT:  使用WITH RECURSIVE或重新排序WITH成员来删除前向引用.
+exit=1
+
+-- Q10 R06 restriction intervals vs created_at
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: WITH v AS (SELECT r.user_id, vi.created_at, vi.id, (SELECT count(*) FROM violations v2 JOIN reservations r2 ON r2.id = v2.reservation_id WHERE r2.user_id = r.user_id AND v2.created_at BETWEEN vi.created_at - INTERVAL '30 days' AND vi.created_at) AS cnt, row_number() OVER (PARTITION BY r.user_id ORDER BY vi.created_at, vi.id) AS rn FROM violations vi JOIN reservations r ON r.id = vi.reservation_id), rec AS (SELECT user_id, rn, created_at, cnt, CASE WHEN cnt >= 3 THEN created_at + INTERVAL '7 days' END AS until, (cnt >= 3) AS triggered FROM v WHERE rn = 1 UNION ALL SELECT v.user_id, v.rn, v.created_at, v.cnt, CASE WHEN v.cnt >= 3 AND (rec.until IS NULL OR v.created_at >= rec.until) THEN v.created_at + INTERVAL '7 days' ELSE rec.until END, (v.cnt >= 3 AND (rec.until IS NULL OR v.created_at >= rec.until)) FROM rec JOIN v ON v.user_id = rec.user_id AND v.rn = rec.rn + 1), intervals AS (SELECT user_id, created_at AS start_time, created_at + INTERVAL '7 days' AS end_time FROM rec WHERE triggered) SELECT (SELECT count(*) FROM intervals) AS restriction_intervals, (SELECT count(*) FROM reservations r WHERE EXISTS (SELECT 1 FROM intervals i WHERE i.user_id = r.user_id AND r.created_at >= i.start_time AND r.created_at < i.end_time)) AS reservations_created_in_restriction, (SELECT count(*) FROM reservations WHERE created_at > TIMESTAMPTZ '2026-12-25 14:00:00+08') AS created_after_base_time, (SELECT count(*) FROM reservations WHERE created_at >= start_time) AS created_not_before_start;
+错误:  关系 "rec" 不存在
+LINE 1: ...until IS NULL OR v.created_at >= rec.until)) FROM rec JOIN v...
+                                                             ^
+DETAIL:  这里有一个名称为"rec"的WITH成员，但是不能从查询的这个部分引用它.
+HINT:  使用WITH RECURSIVE或重新排序WITH成员来删除前向引用.
+exit=1
+
+-- Q11 timestamp rules R07 and state fields
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT count(*) FILTER (WHERE check_in_time IS NOT NULL AND NOT (check_in_time >= start_time - INTERVAL '10 minutes' AND check_in_time < start_time + INTERVAL '15 minutes')) AS check_in_window_bad, count(*) FILTER (WHERE status='CHECKED_IN' AND (check_in_time > TIMESTAMPTZ '2026-12-25 14:00:00+08' OR end_time <= TIMESTAMPTZ '2026-12-25 14:00:00+08')) AS checked_in_readback_bad, count(*) FILTER (WHERE status='COMPLETED' AND (check_out_time < start_time OR check_out_time < check_in_time OR check_out_time > end_time)) AS completed_bad, count(*) FILTER (WHERE cancelled_at IS NOT NULL AND cancelled_at >= start_time) AS cancelled_late FROM reservations;
+0|0|0|0
+exit=0
+
+-- Q12 sample reservations at base date/time
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT 'checkable' AS item, count(*) AS cnt, min(u.username) AS username, min(rm.name) AS room, min(s.seat_number) AS seat FROM reservations r JOIN users u ON u.id=r.user_id JOIN seats s ON s.id=r.seat_id JOIN study_rooms rm ON rm.id=s.room_id WHERE r.status='BOOKED' AND r.start_time = TIMESTAMPTZ '2026-12-25 14:00:00+08' AND r.end_time = TIMESTAMPTZ '2026-12-25 17:00:00+08' UNION ALL SELECT 'pending_no_show', count(*), min(u.username), NULL, NULL FROM reservations r JOIN users u ON u.id=r.user_id WHERE r.status='BOOKED' AND r.start_time = TIMESTAMPTZ '2026-12-25 08:00:00+08' AND r.end_time = TIMESTAMPTZ '2026-12-25 09:00:00+08' AND r.start_time + INTERVAL '15 minutes' <= TIMESTAMPTZ '2026-12-25 14:00:00+08' UNION ALL SELECT 'checked_in_sample', count(*), min(u.username), NULL, NULL FROM reservations r JOIN users u ON u.id=r.user_id WHERE r.status='CHECKED_IN' AND r.start_time = TIMESTAMPTZ '2026-12-25 14:00:00+08' AND r.end_time = TIMESTAMPTZ '2026-12-25 17:00:00+08' AND r.check_in_time = TIMESTAMPTZ '2026-12-25 13:55:00+08';
+checkable|1|student180|求知自习室|A21
+pending_no_show|1|student020||
+checked_in_sample|1|student065||
+exit=0
+
+-- Q13 maintenance seats and base-day effective reservations
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT s.id, rm.name, s.seat_number, s.status FROM seats s JOIN study_rooms rm ON rm.id=s.room_id WHERE s.status='MAINTENANCE' ORDER BY s.id;
+221|阅览自习室|A37|MAINTENANCE
+222|阅览自习室|A38|MAINTENANCE
+223|阅览自习室|A39|MAINTENANCE
+224|阅览自习室|A40|MAINTENANCE
+exit=0
+
+-- Q14 maintenance seats effective reservation count (expect 0)
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT count(*) AS effective_reservations_on_maintenance FROM reservations r JOIN seats s ON s.id=r.seat_id WHERE s.status='MAINTENANCE' AND r.status IN ('BOOKED','CHECKED_IN');
+0
+exit=0
+
+-- Q15 idle seats at base time (expect > 0)
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT count(*) AS idle_seats FROM seats s WHERE s.status='ACTIVE' AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.seat_id=s.id AND r.status IN ('BOOKED','CHECKED_IN') AND r.start_time <= TIMESTAMPTZ '2026-12-25 14:00:00+08' AND r.end_time > TIMESTAMPTZ '2026-12-25 14:00:00+08');
+111
+exit=0
+
+-- Q16 restricted users active vs expired at base time
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT count(*) FILTER (WHERE restricted_until > TIMESTAMPTZ '2026-12-25 14:00:00+08') AS active, count(*) FILTER (WHERE restricted_until <= TIMESTAMPTZ '2026-12-25 14:00:00+08') AS expired FROM users WHERE restricted_until IS NOT NULL;
+55|5
+exit=0
+
+-- Q17 restricted_until sample (5 latest)
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<query>"
+-- SQL: SELECT username, restricted_until AT TIME ZONE 'Asia/Shanghai' AS restricted_until_local FROM users WHERE restricted_until IS NOT NULL ORDER BY restricted_until DESC, username LIMIT 5;
+student017|2026-12-31 21:15:00
+student094|2026-12-31 21:15:00
+student157|2026-12-31 21:15:00
+student192|2026-12-31 20:15:00
+student010|2026-12-31 17:45:00
+exit=0
+
+=== end of M2.2 db verification ===
+
+-- Q9/Q10 corrected rerun after missing WITH RECURSIVE syntax error
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<Q9 with WITH RECURSIVE>"
+-- SQL: WITH RECURSIVE v AS (SELECT r.user_id, vi.created_at, vi.id, (SELECT count(*) FROM violations v2 JOIN reservations r2 ON r2.id = v2.reservation_id WHERE r2.user_id = r.user_id AND v2.created_at BETWEEN vi.created_at - INTERVAL '30 days' AND vi.created_at) AS cnt, row_number() OVER (PARTITION BY r.user_id ORDER BY vi.created_at, vi.id) AS rn FROM violations vi JOIN reservations r ON r.id = vi.reservation_id), rec AS (SELECT user_id, rn, created_at, cnt, CASE WHEN cnt >= 3 THEN created_at + INTERVAL '7 days' END AS until, (cnt >= 3) AS triggered FROM v WHERE rn = 1 UNION ALL SELECT v.user_id, v.rn, v.created_at, v.cnt, CASE WHEN v.cnt >= 3 AND (rec.until IS NULL OR v.created_at >= rec.until) THEN v.created_at + INTERVAL '7 days' ELSE rec.until END, (v.cnt >= 3 AND (rec.until IS NULL OR v.created_at >= rec.until)) FROM rec JOIN v ON v.user_id = rec.user_id AND v.rn = rec.rn + 1), final AS (SELECT DISTINCT ON (user_id) user_id, until FROM rec ORDER BY user_id, rn DESC) SELECT (SELECT count(*) FROM users WHERE restricted_until IS NOT NULL) AS restricted_users_in_db, (SELECT count(*) FROM final WHERE until IS NOT NULL) AS restricted_users_recomputed, (SELECT count(*) FROM users u LEFT JOIN final f ON f.user_id = u.id WHERE u.restricted_until IS DISTINCT FROM f.until) AS mismatches, (SELECT count(*) FROM rec WHERE triggered) AS trigger_count, (SELECT count(*) FROM final WHERE until > TIMESTAMPTZ '2026-12-25 14:00:00+08') AS active_at_base_time;
+60|60|0|601|55
+exit=0
+$ PGPASSWORD=<redacted> psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -Atc "<Q10 with WITH RECURSIVE>"
+-- SQL: WITH RECURSIVE v AS (SELECT r.user_id, vi.created_at, vi.id, (SELECT count(*) FROM violations v2 JOIN reservations r2 ON r2.id = v2.reservation_id WHERE r2.user_id = r.user_id AND v2.created_at BETWEEN vi.created_at - INTERVAL '30 days' AND vi.created_at) AS cnt, row_number() OVER (PARTITION BY r.user_id ORDER BY vi.created_at, vi.id) AS rn FROM violations vi JOIN reservations r ON r.id = vi.reservation_id), rec AS (SELECT user_id, rn, created_at, cnt, CASE WHEN cnt >= 3 THEN created_at + INTERVAL '7 days' END AS until, (cnt >= 3) AS triggered FROM v WHERE rn = 1 UNION ALL SELECT v.user_id, v.rn, v.created_at, v.cnt, CASE WHEN v.cnt >= 3 AND (rec.until IS NULL OR v.created_at >= rec.until) THEN v.created_at + INTERVAL '7 days' ELSE rec.until END, (v.cnt >= 3 AND (rec.until IS NULL OR v.created_at >= rec.until)) FROM rec JOIN v ON v.user_id = rec.user_id AND v.rn = rec.rn + 1), intervals AS (SELECT user_id, created_at AS start_time, created_at + INTERVAL '7 days' AS end_time FROM rec WHERE triggered) SELECT (SELECT count(*) FROM intervals) AS restriction_intervals, (SELECT count(*) FROM reservations r WHERE EXISTS (SELECT 1 FROM intervals i WHERE i.user_id = r.user_id AND r.created_at >= i.start_time AND r.created_at < i.end_time)) AS reservations_created_in_restriction, (SELECT count(*) FROM reservations WHERE created_at > TIMESTAMPTZ '2026-12-25 14:00:00+08') AS created_after_base_time, (SELECT count(*) FROM reservations WHERE created_at >= start_time) AS created_not_before_start;
+601|0|0|0
+exit=0
+
+=== end of M2.2 db verification (with corrected Q9/Q10 rerun) ===

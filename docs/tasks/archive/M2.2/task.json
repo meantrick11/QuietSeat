@@ -1,0 +1,112 @@
+{
+  "id": "M2.2",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m2.2-history-reservations",
+  "base": "b9bc4bd6f0669f4289062d33d5e71fa6fcd18b2f",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1"
+  ],
+  "required": [
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-25T02:57:21+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "启动 M2.2 历史预约与场景数据生成计划"
+    },
+    {
+      "time": "2026-12-25T02:57:36+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-25T04:19:09+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "暂不批准直接删除旧仓库；在原任务分支修订 M2.2 计划，补充 R05、R09、基准日期时刻与签到窗口、事务回滚验证，保持 M2.3 独立范围"
+    },
+    {
+      "time": "2026-12-25T04:19:31+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T06:01:26+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "批准 M2.2 修订后的实施计划。授权本轮仅在本地 quietseat_test 数据库中实施计划约定的演示数据写入和事务回滚测试。实施时补充两个验收细节：1. R06 与 R09 联动，确保历史预约创建行为符合违约限制期规则，对生成结果进行独立核验。2. 事务失败回滚快照增加 users.restricted_until，确认异常后用户限制状态、座位状态及各表数据完整恢复。若上述补充需要修订已封存的计划契约，按 Harness 的 revise 和 plan 流程处理，不绕过门禁。"
+    },
+    {
+      "time": "2026-12-26T06:01:45+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T06:01:58+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M2.2 修订后的实施计划。授权本轮仅在本地 quietseat_test 数据库中实施计划约定的演示数据写入和事务回滚测试。实施时补充两个验收细节：1. R06 与 R09 联动，确保历史预约创建行为符合违约限制期规则，对生成结果进行独立核验。2. 事务失败回滚快照增加 users.restricted_until，确认异常后用户限制状态、座位状态及各表数据完整恢复。若上述补充需要修订已封存的计划契约，按 Harness 的 revise 和 plan 流程处理，不绕过门禁。"
+    },
+    {
+      "time": "2026-12-26T06:06:46+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T06:08:11+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T06:08:18+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T07:35:20+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M2.2（用户原话：验收，其次开始下一轮任务的建设）",
+      "number": 1,
+      "sealed": "d9ca16d7c1c7face9adc8899ea388b05626b675126132e0ecda6f2ed0a7d05f9"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12"
+  ],
+  "plan_schema": 1,
+  "plan_hash": "c52024e865939f2310e301f4a7be8c2fdc27f5890c95c80f1cdc7ca2424b4292",
+  "snapshot": "f63f660e88dae115fe7e2028515c4cd589d920f2e04f459d8615cd82e413e39d"
+}

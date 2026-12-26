@@ -65,7 +65,29 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/tests/inte
 .\.venv\Scripts\python.exe scripts/generate_demo_data.py --seed 20261225 --base-date 2026-12-25 --apply --database quietseat_test
 ```
 
-演示密码使用 Python 标准库 `scrypt`（N=16384、r=8、p=1，盐 16 字节，输出 32 字节）按 `scrypt$N$r$p$salt$hash` 格式存储，`salt` 由种子与用户名确定性派生；数据库与日志均不保存明文。未指定目标库、目标不是 `quietseat_test`、缺少凭据或库内已有数据时脚本拒绝写入并保持数据不变。预约、违约、审计与闭馆数据由 M2.2 生成。
+演示密码使用 Python 标准库 `scrypt`（N=16384、r=8、p=1，盐 16 字节，输出 32 字节）按 `scrypt$N$r$p$salt$hash` 格式存储，`salt` 由种子与用户名确定性派生；数据库与日志均不保存明文。未指定目标库、目标不是 `quietseat_test`、缺少凭据或库内已有数据时脚本拒绝写入并保持数据不变。预约、违约、审计与闭馆数据不由基础阶段生成。
+
+## 历史预约与场景数据
+
+在已写入基础数据的 `quietseat_test` 上使用 `--stage reservations`；默认 `--stage base` 保留基础数据阶段行为。该阶段默认只预览，写入时只需临时环境变量 `PGPASSWORD`，不修改演示口令。固定种子、基准日期与基准时刻（默认 14:00，Asia/Shanghai，08:30–19:00 且对齐整点或半点）决定预览输出；基准日期前 89 天至基准日共 90 天窗口内生成 10,000 条预约：COMPLETED 8000、CANCELLED 800、NO_SHOW 800、BOOKED 300、CHECKED_IN 100。历史日仅含 COMPLETED、CANCELLED 与 NO_SHOW，基准日仅含 BOOKED 与 CHECKED_IN；每条 NO_SHOW 对应唯一 `violations` 记录，`created_at` 为预约开始后 15 分钟。
+
+```powershell
+# 预览：不连接数据库
+.\.venv\Scripts\python.exe scripts\generate_demo_data.py --seed 20261225 --base-date 2026-12-25 --stage reservations --base-time 14:00
+# 写入：需要临时环境变量 PGPASSWORD（不落盘、不打印）
+.\.venv\Scripts\python.exe scripts\generate_demo_data.py --seed 20261225 --base-date 2026-12-25 --stage reservations --base-time 14:00 --apply --database quietseat_test
+# 回滚验证：在事务末尾注入失败，退出码非 0，数据应完整恢复
+.\.venv\Scripts\python.exe scripts\generate_demo_data.py --seed 20261225 --base-date 2026-12-25 --stage reservations --base-time 14:00 --apply --database quietseat_test --inject-failure
+```
+
+- R05：按用户与上海日期累计 BOOKED、CHECKED_IN 的计划时长及 COMPLETED 的实际学习时长（签到与计划开始较晚者至签退与计划结束较早者，最少 0 分钟），每日不超过 480 分钟；CANCELLED 与 NO_SHOW 不占额度。
+- R09：按违约时间升序维护滚动 30 天窗口，每次触发第 3 次违约且违约时间不早于当前限制期时，将 `users.restricted_until` 设为违约时间加 7 天；重复扫描结果一致，未触发用户保持为空。
+- R06：生成时按时间顺序模拟，受限期 `[违约时间, restricted_until)` 内不为该用户创建新预约，所有 `created_at` 早于开始时间且不晚于基准时刻。
+- 场景样例：基准时刻下可签到的 14:00–17:00 BOOKED（签到窗口 13:50–14:15）、08:00–09:00 待违约 BOOKED、13:55 签到 14:00–17:00 的 CHECKED_IN、保留空闲座位，以及 4 个无基准日有效预约的 `MAINTENANCE` 座位。
+- 回滚快照包含全部 9 张表行数、座位状态与 `users.restricted_until`；注入失败后三者须与写入前完全一致。
+- 拒绝规则：仅接受 `--database quietseat_test` 与本机回环地址；基础数据不完整（非 5 房、216 座、35 条周计划、302 账号、全 ACTIVE 座位或已存在受限用户）、已有预约/违约/闭馆记录或参数非法时拒绝写入并保持数据不变。
+
+审计与闭馆数据仍保持为空，`baseline.sql` 与 A05 由 M2.3 单独实现。
 
 ## 后续脚本
 

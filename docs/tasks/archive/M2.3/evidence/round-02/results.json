@@ -1,0 +1,17 @@
+{
+  "db": {
+    "result": "PASS",
+    "actual": "返工后连续两次执行 baseline.sql 退出码 0、diff 与 sha256 一致、a05=PASS；8 类孤儿引用均为 0（含 sessions.user_id 与 audit_logs.operator_id 非空语义），违约一致性 no_show=violations=unique_refs=800、non_no_show/wrong_type/missing/duplicate/orphan_violations 均 0，有效重叠 user/seat 均 0；第 9 节只读 CTE 模拟 normal PASS、violation_count_mismatch/violation_link_error/orphan_reference/effective_overlap 均 FAIL 且 matches_expected 全为 t；无写库语句命中，执行前后与重复生成器 --apply 拒绝后 12 项快照均不变",
+    "evidence": "logs/db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 4210ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 114ms",
+    "evidence": "logs/static.txt"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "id": "M2.3",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m2.3-baseline-sql",
+  "base": "6fa45807c05cc696f21b48e3330442920db85512",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2"
+  ],
+  "required": [
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 2,
+  "history": [
+    {
+      "time": "2026-12-26T08:02:03+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "启动 M2.3 基线汇总查询与 A05 验证计划"
+    },
+    {
+      "time": "2026-12-26T08:02:32+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T12:58:38+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准M2.3"
+    },
+    {
+      "time": "2026-12-26T12:59:56+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T13:00:53+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T13:01:00+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T13:15:30+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "M2.3 暂不验收，进入返工流程。独立复核发现 baseline.sql 最终 A05 判定存在漏检，请在原任务分支按 Harness 规定返工，保留第一轮证据。1. 修复第 8 节 orphans CTE，补齐 sessions.user_id、audit_logs.operator_id，使最终孤儿引用统计与第 6 节全部 8 类检查一致，注意可空外键语义。2. 将第 5 节违约记录一致性纳入最终 PASS 判定：- NO_SHOW 与 violations 数量一致；- 每条 NO_SHOW 恰好对应一条违约记录；- 不存在关联非 NO_SHOW 预约的违约记录；- 违约类型正确；- 不存在遗漏或重复关联。3. 增加异常判定验证，使用只读 CTE 构造模拟数据，验证正常数据 PASS、违约关联错误 FAIL、孤儿引用 FAIL、有效时间冲突 FAIL。禁止为构造异常而修改真实数据库或关闭约束。4. 同步 README 的最终判定口径，保持原有任务范围，不修改 DDL、生成器、Harness 和其他无关文件。5. 重新执行数据库只读验证、重复执行一致性验证、静态检查及回归，生成新一轮证据，完成 preflight、verify、review 后停在 ACCEPTANCE。授权本次范围内的代码返工及只读验证。不授权数据库写入、清库、提交、推送、合并或自行验收。",
+      "number": 1,
+      "sealed": "e361a8c25891718bdbbc8afcca492f987b54e37ca397ca6fa71d455a9d67b8ab"
+    },
+    {
+      "time": "2026-12-26T13:15:36+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T13:15:42+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "独立复核发现 baseline.sql 最终 A05 判定漏检，按用户要求在原任务分支返工并同步计划契约，保留第一轮证据"
+    },
+    {
+      "time": "2026-12-26T13:16:11+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T13:16:22+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "按用户要求返工 M2.3（授权原话：授权本次范围内的代码返工及只读验证）"
+    },
+    {
+      "time": "2026-12-26T13:17:44+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T13:18:53+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T13:18:59+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-26T14:49:18+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收M2.3，并给出下一阶段的建设计划",
+      "number": 2,
+      "sealed": "700c11d3b471f50211702ade177c96a2a2fa29e639f27b14f965fc1f15357fa1"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09"
+  ],
+  "plan_schema": 1,
+  "plan_hash": "459b86dab14896bceaaa0f349a0c86451bff7ffe1e39de5228e44fd53621e7b3",
+  "snapshot": "679d814cdaac7f0af22ee5acc73ea607e6d811402efe64fc27d58c447caa9cea"
+}

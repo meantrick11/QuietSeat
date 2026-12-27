@@ -87,7 +87,21 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/tests/inte
 - 回滚快照包含全部 9 张表行数、座位状态与 `users.restricted_until`；注入失败后三者须与写入前完全一致。
 - 拒绝规则：仅接受 `--database quietseat_test` 与本机回环地址；基础数据不完整（非 5 房、216 座、35 条周计划、302 账号、全 ACTIVE 座位或已存在受限用户）、已有预约/违约/闭馆记录或参数非法时拒绝写入并保持数据不变。
 
-审计与闭馆数据仍保持为空，`baseline.sql` 与 A05 由 M2.3 单独实现。
+## 查询基线与 A05
+
+`database/examples/baseline.sql` 是只读的演示数据汇总与 A05 检查脚本，在已写入 M2.1 基础数据与 M2.2 历史预约的 `quietseat_test` 中执行：
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/examples/baseline.sql
+```
+
+预期输出：按房间统计 5 行（座位数 48、44、44、40、40，合计 216，其中 4 个 `MAINTENANCE`；预约合计 10000）；9 张表行数为 users=302、study_rooms=5、seats=216、room_schedules=35、reservations=10000、violations=800，room_closures、audit_logs、sessions 为 0；账号为 300 名学生与 2 名管理员；预约状态为 COMPLETED 8000、CANCELLED 800、NO_SHOW 800、BOOKED 300、CHECKED_IN 100。
+
+第 5 节输出违约记录一致性：no_show_reservations=violations=unique_reservation_refs=800，non_no_show_links、wrong_type、missing_violations、duplicate_violations、orphan_violations 均为 0。第 6 节检查 8 类孤儿引用（reservations 引用 users/seats、violations 引用 reservations、seats 与 room_schedules 引用 study_rooms、sessions 引用 users、audit_logs.operator_id 非空时引用 users）均为 0；`audit_logs.operator_id` 可为空，空值不计孤儿。第 7 节按 `user_id` 与 `seat_id` 对 BOOKED、CHECKED_IN 预约自连接检查左闭右开区间重叠均为 0。第 8 节最终 A05 判定要求上述计数、违约数量与关联一致性、8 类孤儿总数 0、有效重叠总数 0 全部满足，满足时输出 `a05 = PASS`。
+
+第 9 节使用只读 CTE 构造模拟数据验证判定逻辑，不访问或修改真实表、不关闭约束：`normal` 期望并实际为 PASS；`violation_count_mismatch`（违约数量不一致）、`violation_link_error`（违约关联错误，含遗漏、重复、关联非 NO_SHOW 与类型错误）、`orphan_reference`（含 reservations、sessions、audit_logs 孤儿且可空 operator_id 空值不计孤儿）、`effective_overlap`（有效重叠）期望并实际为 FAIL；全部 `matches_expected = true`。
+
+脚本仅包含只读 SELECT、只读 CTE 模拟与 psql 输出命令，不写入、不清库，可安全重复执行且输出一致。演示数据生成器重复执行 `--apply` 仍以退出码 2 拒绝并保持数据不变。生成参数为种子 20261225、基准日期 2026-12-25、基准时刻 14:00（Asia/Shanghai）。演示身份示例：学生 student001、student002 与管理员 admin01（属于 M2.1 创建的 300 名学生与 2 名管理员）；演示口令由运行 M2.1 写入时的环境变量 `QUIETSEAT_DEMO_PASSWORD` 提供，不写入仓库或日志，本脚本不校验口令。审计与闭馆数据保持为空。
 
 ## 后续脚本
 

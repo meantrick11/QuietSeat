@@ -1,0 +1,72 @@
+{
+  "id": "G07",
+  "protocol": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/g07-goal-first-plans",
+  "base": "8e61796d3a194bb77b77728cf00cde57dae40a11",
+  "dependencies": [],
+  "required": [
+    "regression",
+    "static",
+    "unit"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-27T12:07:44+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-27T12:08:02+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-27T12:08:37+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "可以，就按照这个方案先开始建设 G07，注意不要影响 Qoder 正在开发的 M2.2（Qoder已经没有在建设了，你直接在整个项目上面进行harness建设即可），做好各个 Engine 的解耦和历史兼容性，完成后进行完整的测试和验证，同步更新相关文档，方便后续回流模板项目。"
+    },
+    {
+      "time": "2026-12-27T12:12:58+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-27T12:17:02+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-27T12:17:19+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-27T12:51:45+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 G07，允许提交并推送任务分支。",
+      "number": 1,
+      "sealed": "87bf9a18857a607db39a3030905ce06c674a6b1c36889c33ba69c53ed35675a9"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07"
+  ],
+  "plan_schema": 1,
+  "plan_hash": "64678de5b732ef6ab53fde5947953f2e0b9802e4fcc435f141c0fd3fc3e62aa0",
+  "snapshot": "7c33786620d2a5566d610849c03e56f2b12db3680d55be262a598d19d37e017c"
+}

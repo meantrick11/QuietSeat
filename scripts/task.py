@@ -140,10 +140,11 @@ class Flow:
             kinds.add("api")
         return kinds
 
-    def validate_text(self, path):
+    def validate_text(self, path, headings=None):
         text = read(path)
         check(text.strip() and "待填写" not in text and "- [ ]" not in text, f"未填写 {path.name}")
-        for heading in re.findall("^## .+$", read(self.templates / path.name), re.M):
+        for heading in (["## " + h for h in headings] if headings else
+                        re.findall("^## .+$", read(self.templates / path.name), re.M)):
             parts = text.split(heading + "\n")
             check(len(parts) == 2 and parts[1].split("\n## ")[0].strip(), f"未填写 {heading}")
 
@@ -283,7 +284,7 @@ class Flow:
                 if file == "plan.md":
                     text = plan_adapter.seed(text, self.required(name) | set(kinds))
                 write(folder / file, text)
-        save(folder / "task.json", dict(id=name, protocol=2, status="PLANNING", branch=branch, base=head,
+        save(folder / "task.json", dict(id=name, protocol=2, plan_schema=plan_adapter.SCHEMA, status="PLANNING", branch=branch, base=head,
              dependencies=deps, required=sorted(self.required(name) | set(kinds)), round=0,
              history=[event("create", "PLANNING", reason)]))
 
@@ -303,16 +304,28 @@ class Flow:
         if current_task and state != "PLANNING" and data.get("plan_hash"):
             check(data["plan_hash"] == digest(folder / "plan.md"), "计划已变化，须重新审批")
             if data.get("plan_schema") or plan_adapter.has_matrix(text):
-                parsed = plan_adapter.contract(text, data["required"])
+                parsed = plan_adapter.contract(text, data["required"], data.get("plan_schema", 1))
                 rows += plan_summary.describe(text, parsed, data["required"],
-                                              read(folder / "execution.md"), read(folder / "review.md"))
+                                              read(folder / "execution.md"), read(folder / "review.md"), state)
+        if not current_task:
+            goal = plan_summary.section(text, "建设目标") or plan_summary.section(text, "目标与排除项").split("。")[0]
+            if goal:
+                rows.append("历史目标  " + goal)
         if data["round"]:
             current = folder / "evidence" / f"round-{data['round']:02}"
             results = delivery.load(current / "results.json")
             verified = current_task and state in {"PASS", "ACCEPTANCE"}
             if verified:
                 delivery.validate(self.root, current, data["required"])
+                report = read(current / "report.md")
+                actual = plan_summary.section(report, "实测结果")
+                if actual:
+                    rows.append("实测记录  " + actual)
+                limits = plan_summary.section(report, "回归与风险")
+                if limits:
+                    rows.append("回归与风险  " + limits)
             if current_task:
+                rows.append(f"本轮材料  {current.relative_to(self.root).as_posix()}/report.md")
                 rows += plan_summary.evidence_rows(results, data["required"], verified, parsed)
             else:
                 rows.append("历史记录 · 不推定本机已复核原始输出")
@@ -399,16 +412,18 @@ class Flow:
         if action == "revise":
             write(folder / f"plan-v{len(data['history']):02}.md", read(folder / "plan.md"))
         if action == "plan":
-            self.validate_text(folder / "plan.md")
-            contract = plan_adapter.contract(read(folder / "plan.md"), data["required"])
+            # 已有计划仍按创建时的契约检查，避免新模板追溯改变旧任务。
+            if data.get("plan_schema", 1) == 1:
+                self.validate_text(folder / "plan.md", plan_adapter.LEGACY_HEADINGS)
+            contract = plan_adapter.contract(read(folder / "plan.md"), data["required"], data.get("plan_schema", 1))
             data["steps"] = contract.steps
-            data["plan_schema"] = 1
+            data.setdefault("plan_schema", 1)
             data["plan_hash"] = digest(folder / "plan.md")
         if action in {"start", "testing", "verify", "review", "accept"}:
             check(data["plan_hash"] == digest(folder / "plan.md"), "计划已变更，须重新审批")
             # 已批准的历史文本计划不补写矩阵；G06 自身已使用新表格。
             if data.get("plan_schema") or plan_adapter.has_matrix(read(folder / "plan.md")):
-                parsed = plan_adapter.contract(read(folder / "plan.md"), data["required"])
+                parsed = plan_adapter.contract(read(folder / "plan.md"), data["required"], data.get("plan_schema", 1))
                 check(parsed.steps == data["steps"], "计划步骤不一致")
                 if action in {"verify", "review", "accept"}:
                     plan_adapter.review_refs(parsed, read(folder / "review.md"))

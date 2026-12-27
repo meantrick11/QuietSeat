@@ -1,6 +1,6 @@
 # 测试采集与交付预检
 
-G06 的 unit 必须同时执行 test_delivery.py 和 test_plan.py，任一组零用例均拒绝。regression 运行完整脚本测试、后端 pytest、前端类型检查与生产构建。新计划按[验收矩阵](plan-validation.md)关联所有必测证据。验收摘要在活动任务 PASS 或 ACCEPTANCE 重新核对来源；归档只展示历史状态。
+G06 的 unit 执行 test_delivery.py 和 test_plan.py。G07 第二组扩展到 test_plan*.py，包含决策与摘要用例。两项任务任一组零用例均拒绝。regression 运行完整脚本测试、后端 pytest、前端类型检查与生产构建。新计划按[验收矩阵](plan-validation.md)关联所有必测证据。验收摘要在活动任务 PASS 或 ACCEPTANCE 重新核对来源；归档只展示历史目标与状态，不推定原始输出已复核。
 
 ## 操作顺序
 

@@ -4,7 +4,7 @@
 
 ## 默认交流与交付
 
-遵循 [简短审核约定](docs/communication.md) 和 [自动采集规则](docs/delivery-checks.md)。默认只展示成果、验证、风险与本次唯一决策，详细命令放证据。接手先看 python scripts/task.py summary。固定测试由 run 实际启动，不准手填自动项。原始日志留在项目缓存中，交付副本须在封存前通过 preflight。不得直接修改旧版已封存材料。
+遵循 [简短审核约定](docs/communication.md) 和 [自动采集规则](docs/delivery-checks.md)。计划先写建设目标、现状缺口、预期成果、方案与验收，再列权限风险和唯一决策。标题采用陈述式。实施与验收展示实际进度、验证和风险，详细命令放证据。接手先看 python scripts/task.py summary。固定测试由 run 实际启动，不准手填自动项。原始日志留在项目缓存中，交付副本须在封存前通过 preflight。不得直接修改旧版已封存材料。
 
 ## 强制执行流程（Qoder 与其他 Agent 通用）
 

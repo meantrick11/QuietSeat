@@ -1,6 +1,6 @@
 # 静隅 QuietSeat
 
-新任务请先看[计划校验与审核摘要](docs/plan-validation.md)。实施步骤只写进入测试阶段前可完成的动作。
+新任务请先看[计划校验与审核摘要](docs/plan-validation.md)。新计划先说明建设目标和可观察的成果，再写执行契约。用 [审核示例](docs/communication.md) 快速核对计划和验收差异。
 
 数据库原理实验五 · 第五题 · 校园自习室预约与管理系统
 

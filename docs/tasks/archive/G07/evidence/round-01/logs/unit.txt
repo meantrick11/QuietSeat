@@ -1,0 +1,42 @@
+$ python -B -m unittest discover -s scripts -p test_delivery.py -v
+[stderr]
+test_api_expected_response (test_delivery.Delivery.test_api_expected_response) ... ok
+test_empty_tests_are_not_success (test_delivery.Delivery.test_empty_tests_are_not_success) ... ok
+test_exit_and_tamper (test_delivery.Delivery.test_exit_and_tamper) ... ok
+test_external_log_and_summary (test_delivery.Delivery.test_external_log_and_summary) ... ok
+test_input_change_invalidates_pass (test_delivery.Delivery.test_input_change_invalidates_pass) ... ok
+test_no_manual_pass (test_delivery.Delivery.test_no_manual_pass) ... ok
+test_normalize (test_delivery.Delivery.test_normalize) ... ok
+test_success_and_provenance (test_delivery.Delivery.test_success_and_provenance) ... ok
+test_untracked_and_index_isolation (test_delivery.Delivery.test_untracked_and_index_isolation) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 14.855s
+
+OK
+
+$ python -B -m unittest discover -s scripts -p test_plan*.py -v
+[stderr]
+test_coverage (test_plan.Contracts.test_coverage) ... ok
+test_dependencies (test_plan.Contracts.test_dependencies) ... ok
+test_history (test_plan.Contracts.test_history) ... ok
+test_manual_reference (test_plan.Contracts.test_manual_reference) ... ok
+test_phase (test_plan.Contracts.test_phase) ... ok
+test_policy (test_plan.Contracts.test_policy) ... ok
+test_specialist_count (test_plan.Contracts.test_specialist_count) ... ok
+test_summary_risk_and_evidence (test_plan.Contracts.test_summary_risk_and_evidence) ... ok
+test_business_example (test_plan_summary.DecisionTests.test_business_example) ... ok
+test_complete_decision (test_plan_summary.DecisionTests.test_complete_decision) ... ok
+test_detailed_design_and_evidence_boundary (test_plan_summary.DecisionTests.test_detailed_design_and_evidence_boundary) ... ok
+test_failures_not_accepted (test_plan_summary.DecisionTests.test_failures_not_accepted) ... ok
+test_new_structure (test_plan_summary.DecisionTests.test_new_structure) ... ok
+test_old_plans (test_plan_summary.DecisionTests.test_old_plans) ... ok
+test_policy_without_project_sections (test_plan_summary.DecisionTests.test_policy_without_project_sections) ... ok
+test_rejections (test_plan_summary.DecisionTests.test_rejections) ... ok
+test_warnings (test_plan_summary.DecisionTests.test_warnings) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.034s
+
+OK
+exit=0

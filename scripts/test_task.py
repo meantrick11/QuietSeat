@@ -117,6 +117,15 @@ class Workflow(unittest.TestCase):
             self.call("plan")
         self.assertEqual(before["task.json"], (self.folder / "task.json").read_bytes())
 
+    def test_goal_gate_preserves_draft(self):
+        self.fill("plan.md")
+        path = self.folder / "plan.md"
+        before = (self.folder / "task.json").read_bytes()
+        task.write(path, task.read(path).replace("## 建设目标", "## 临时"))
+        with self.assertRaisesRegex(ValueError, "P401"):
+            self.call("plan")
+        self.assertEqual(before, (self.folder / "task.json").read_bytes())
+
     def test_order_branch_and_approval(self):
         self.denied("create", "M0.1", branch="test/m0.1-next")
         self.denied("accept", reason="测试验收")

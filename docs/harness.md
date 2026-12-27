@@ -1,6 +1,6 @@
 # 单任务生命周期手册
 
-G06 起按[计划校验规则](plan-validation.md)填写新计划。plan 通过后自动显示审批摘要，拒绝时按诊断修订。执行中用 summary 查看当前决策。
+G07 起创建的任务使用第二版计划，旧任务按原版本读取。按[计划校验规则](plan-validation.md)填写新计划。plan 通过后自动显示审批摘要，拒绝时按诊断修订。执行中用 summary 查看当前决策。
 
 从 quietseat 根目录运行，Python 仅用标准库。任务说明见 [索引](tasks/INDEX.md)，分支与推送见 [Git 规范](git.md)。G01 是旧版已发布基线。新任务只使用 scripts/task.py。命令不安装依赖或写产品库。commit、push、integrate 是实际交付入口。create 会新建本地分支并写计划骨架。禁止批量串联命令代替人工审批。
 

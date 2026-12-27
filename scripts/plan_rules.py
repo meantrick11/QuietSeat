@@ -27,6 +27,7 @@ class Issue:
 class Contract:
     steps: list = field(default_factory=list)
     criteria: dict = field(default_factory=dict)
+    sections: dict = field(default_factory=dict)
     errors: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
 

@@ -1,0 +1,90 @@
+{
+  "id": "M3.2",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m3.2-auth-sessions",
+  "base": "cf1630c4b9bf2d3e7e6d60cece837f84bdbdc93a",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1"
+  ],
+  "required": [
+    "api",
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-28T03:26:00+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "M3.1 已验收并归档，启动 M3.2 认证接口与会话计划"
+    },
+    {
+      "time": "2026-12-28T03:26:34+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T03:28:23+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M3.2 实施，完成后直接停在验收，无需中途重复确认。"
+    },
+    {
+      "time": "2026-12-28T03:32:17+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T03:34:06+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T03:34:13+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T04:11:51+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收M3.2 认证接口与数据库会话 ，并给出下一阶段的计划",
+      "number": 1,
+      "sealed": "68cd7bad9d0fd642be29d51bcaa8b7bb8b5ee6bcf6b12f147c83edc2be356e29"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "plan_hash": "83f0420354643173a35189c66aa6dad2eed5eaf433d03313b9932f0d3d1e00bf",
+  "snapshot": "a4e1bd3f2feccd09271c954cd2c837332cfdde1c3c9f63a51e9015983c089e9e"
+}

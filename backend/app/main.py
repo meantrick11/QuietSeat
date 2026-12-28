@@ -1,9 +1,48 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-app = FastAPI(title="静隅 QuietSeat", version="0.1.0")
+from app.api import auth
+from app.services.auth import AuthError
 
 
-@app.get("/api/health", tags=["系统"])
 def health() -> dict[str, str]:
     """仅检查 API 进程，避免把进程存活误报为数据库可用。"""
     return {"service": "quietseat", "status": "ok"}
+
+
+def _status_code_name(status: int) -> str:
+    return {
+        401: "UNAUTHENTICATED",
+        403: "FORBIDDEN",
+        404: "NOT_FOUND",
+        405: "METHOD_NOT_ALLOWED",
+    }.get(status, f"HTTP_{status}")
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(title="静隅 QuietSeat", version="0.1.0")
+    app.include_router(auth.router, prefix="/api")
+    app.add_api_route("/api/health", health, methods=["GET"], tags=["系统"])
+
+    @app.exception_handler(AuthError)
+    async def auth_error_handler(request: Request, exc: AuthError) -> JSONResponse:
+        return JSONResponse(status_code=exc.status_code, content={"code": exc.code, "message": exc.message})
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        message = exc.detail if isinstance(exc.detail, str) else "请求失败"
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"code": _status_code_name(exc.status_code), "message": message},
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+        return JSONResponse(status_code=422, content={"code": "VALIDATION_ERROR", "message": "请求参数不符合要求"})
+
+    return app
+
+
+app = create_app()

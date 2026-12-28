@@ -71,6 +71,10 @@ npm.cmd --cache .cache/npm --prefix frontend run dev
 
 服务层通过 transaction() 上下文使用连接：正常退出提交，异常回滚并原样抛出异常，退出后关闭连接。健康检查仍不依赖数据库。运行真实数据库测试前需在进程环境临时提供 TEST_DATABASE_URL 与 PGPASSWORD；未提供时 pytest 明确失败而不跳过。
 
+## 认证接口
+
+后端提供 POST /api/auth/login、POST /api/auth/logout 与 GET /api/auth/me。登录校验 M2.1 的 scrypt 哈希，并通过 quietseat_session Cookie 维持数据库会话；Cookie 为 HttpOnly、SameSite=Lax，仅 HTTPS 部署加 Secure，会话默认 12 小时，sessions 仅保存令牌摘要。未知账号、错误口令、停用账号与失效会话返回 401，学生访问管理员保护范围返回 403，错误体包含 code 与 message，响应不含密码摘要或令牌摘要。
+
 ## 验证
 
 ```powershell
@@ -81,7 +85,7 @@ Pop-Location
 npm.cmd --cache .cache/npm --prefix frontend run build
 ```
 
-第一条只使用 Python 标准库。第二组验证后端，其中数据库用例按上文临时提供 TEST_DATABASE_URL 与 PGPASSWORD，仅连接 quietseat_test。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表；健康检查不读取数据库配置。
+第一条只使用 Python 标准库。第二组验证后端，其中数据库与认证用例按上文临时提供 TEST_DATABASE_URL 与 PGPASSWORD，仅连接 quietseat_test，认证用例会创建并清理本轮临时测试账号。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表；健康检查不读取数据库配置。
 
 ## 目录
 

@@ -1,0 +1,25 @@
+M3.1 API 复核：未设置 DATABASE_URL、TEST_DATABASE_URL、PGPASSWORD，健康检查不依赖数据库
+
+$ .venv/Scripts/python.exe scripts/probe_health.py  （经 http://127.0.0.1:5173 代理）
+GET /api/health 200 · quietseat ok
+probe_exit=0
+
+$ curl -s -i http://127.0.0.1:5173/api/health
+HTTP/1.1 200 OK
+Vary: Origin
+date: Mon, 28 Dec 2026 03:08:03 GMT
+server: uvicorn
+content-length: 37
+content-type: application/json
+connection: close
+
+{"service":"quietseat","status":"ok"}
+$ curl -s -i http://127.0.0.1:8000/api/health
+HTTP/1.1 200 OK
+date: Mon, 28 Dec 2026 03:08:03 GMT
+server: uvicorn
+content-length: 37
+content-type: application/json
+
+{"service":"quietseat","status":"ok"}
+清理：已停止本次启动的 uvicorn 与 Vite，127.0.0.1:8000 与 5173 已释放

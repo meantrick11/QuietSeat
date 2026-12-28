@@ -32,11 +32,17 @@ erDiagram
 | POST /reservations/{id}/cancel、check-in、check-out | 对指定记录执行动作并返回新状态 |
 | GET /me/statistics、GET /me/violations | 个人学习日历、累计分钟与违约历史 |
 | POST /admin/rooms、PATCH /admin/rooms/{id}、PATCH /admin/seats/{id} | 新建房间、更改开放计划和设施维护状态 |
-| GET /admin/users、PATCH /admin/users/{id} | 用户查询、限制与解除，操作写明原因 |
+| GET /admin/users、PATCH /admin/users&#47;{id} | 用户查询、限制与解除，操作写明原因 |
 | GET /admin/reservations、POST /admin/reservations/{id}/cancel | 按日期、空间、状态查询和管理取消 |
 | GET /admin/dashboard、/admin/heatmap、/admin/audit-logs、/admin/violations | 管理统计和记录 |
 
 错误体包含 code、message。401 未登录，403 权限不足，404 资源不可见，409 预约冲突或非法状态，422 参数不符合规则。不得返回原始 SQL 异常。
+
+## 数据库连接与事务边界
+
+后端通过 app/database.py 读取项目根目录 .env 的 DATABASE_URL 与 TEST_DATABASE_URL，进程环境变量优先。测试连接只接受 TEST_DATABASE_URL 且必须指向回环 127.0.0.1 或 ::1 的 quietseat_test，不回退 DATABASE_URL，并拒绝 service、多主机、非回环 hostaddr 与附加查询参数改写目标；应用连接拒绝指向 quietseat_test。缺失或不合规配置在建立连接前明确报错，报错与日志不包含口令。连接建立后还会核对实际数据库名与服务器地址。
+
+服务层通过 transaction() 上下文控制事务：正常退出提交，异常回滚并原样抛出异常，finally 关闭连接；模块导入与健康检查不建立数据库连接。数据访问层接收连接执行参数化 SQL，不自行提交。
 
 ## 预约事务
 

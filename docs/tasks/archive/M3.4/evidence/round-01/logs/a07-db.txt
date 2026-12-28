@@ -1,0 +1,32 @@
+M3.4 A07 真实数据库验证（quietseat_test；凭据仅经临时进程环境变量提供，不落盘不打印）
+
+$ cd backend && ../.venv/Scripts/python.exe -B -m pytest -p no:cacheprovider --collect-only -q tests/test_rooms.py
+tests/test_rooms.py::test_parse_time_range_validates_offset_pair_and_order
+tests/test_rooms.py::test_real_db_function_available_seats_rules
+tests/test_rooms.py::test_real_db_rooms_api_auth_errors_and_contract
+tests/test_rooms.py::test_real_db_seats_and_availability_match_sql
+tests/test_rooms.py::test_real_db_a07_time_and_facility_matrix
+tests/test_rooms.py::test_real_db_a07_list_and_layout_counts_all_rooms
+tests/test_rooms.py::test_real_db_a07_privacy_and_response_whitelist
+
+7 tests collected in 0.50s
+collect_exit=0
+
+$ cd backend && ../.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider tests/test_rooms.py
+.......                                                                  [100%]
+7 passed in 81.41s (0:01:21)
+pytest_exit=0
+
+$ psql ... 基线与临时数据残留快照
+users=302
+temp_users=0
+study_rooms=5
+temp_rooms=0
+seats=216
+room_schedules=35
+room_closures=0
+reservations=10000
+violations=800
+audit_logs=0
+sessions=0
+psql_exit=0

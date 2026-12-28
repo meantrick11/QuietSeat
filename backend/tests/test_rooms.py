@@ -435,3 +435,234 @@ def test_real_db_seats_and_availability_match_sql(scenario):
             )
 
     asyncio.run(run())
+
+
+SEAT_ATTRIBUTES = {
+    "A01": {"has_power": True, "is_window": True, "is_quiet": False},
+    "A02": {"has_power": False, "is_window": False, "is_quiet": True},
+    "A03": {"has_power": True, "is_window": False, "is_quiet": True},
+    "A04": {"has_power": True, "is_window": True, "is_quiet": True},
+    "A05": {"has_power": False, "is_window": False, "is_quiet": False},
+}
+FORBIDDEN_KEY_PARTS = ("user", "student", "session", "token", "password", "hash", "real_name", "cookie", "owner")
+
+
+def _matching(numbers, filters: dict) -> list[str]:
+    result = []
+    for number in sorted(numbers):
+        attributes = SEAT_ATTRIBUTES[number]
+        if all(attributes[key] == (value == "true") for key, value in filters.items()):
+            result.append(number)
+    return result
+
+
+def _sql_filtered_numbers(room_id: int, start: str, end: str, filters: dict | None = None) -> list[str]:
+    query = "SELECT seat_number FROM get_available_seats(%s, %s, %s) WHERE TRUE"
+    params = [room_id, start, end]
+    for key in ("has_power", "is_window", "is_quiet"):
+        if filters and key in filters:
+            query += f" AND {key} = %s"
+            params.append(filters[key] == "true")
+    query += " ORDER BY seat_number"
+    with database.transaction("test") as conn:
+        return [row[0] for row in conn.execute(query, tuple(params)).fetchall()]
+
+
+def _sql_matching_seat_total(room_id: int, filters: dict | None = None) -> int:
+    query = "SELECT count(*) FROM seats WHERE room_id = %s"
+    params = [room_id]
+    for key in ("has_power", "is_window", "is_quiet"):
+        if filters and key in filters:
+            query += f" AND {key} = %s"
+            params.append(filters[key] == "true")
+    with database.transaction("test") as conn:
+        return conn.execute(query, tuple(params)).fetchone()[0]
+
+
+def _walk_keys(value):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield key
+            yield from _walk_keys(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _walk_keys(item)
+
+
+def _assert_whitelist(payload) -> None:
+    for key in _walk_keys(payload):
+        lowered = key.lower()
+        assert not any(part in lowered for part in FORBIDDEN_KEY_PARTS), key
+
+
+def test_real_db_a07_time_and_facility_matrix(scenario):
+    room_id = scenario["room_id"]
+    sunday = MONDAY + timedelta(days=6)
+    scenarios = [
+        ("reserved_slot", _at(MONDAY, 14), _at(MONDAY, 15), {"A03"}),
+        ("adjacent_slot", _at(MONDAY, 15), _at(MONDAY, 16), {"A01", "A02", "A03"}),
+        ("open_morning", _at(MONDAY, 9), _at(MONDAY, 10), {"A01", "A02", "A03"}),
+        ("closure_adjacent", _at(MONDAY, 16), _at(MONDAY, 17), {"A01", "A02", "A03"}),
+        ("closure_overlap", _at(MONDAY, 17, 30), _at(MONDAY, 18, 30), set()),
+        ("outside_open", _at(MONDAY, 7), _at(MONDAY, 8), set()),
+        ("unopened_weekend", _at(sunday, 10), _at(sunday, 11), set()),
+    ]
+    filter_cases = [
+        {},
+        {"has_power": "true"},
+        {"has_power": "false"},
+        {"is_window": "true"},
+        {"is_window": "false"},
+        {"is_quiet": "true"},
+        {"is_quiet": "false"},
+        {"has_power": "true", "is_quiet": "true"},
+        {"has_power": "true", "is_window": "true"},
+        {"has_power": "false", "is_quiet": "true"},
+        {"is_window": "false", "is_quiet": "true"},
+        {"has_power": "true", "is_window": "false", "is_quiet": "true"},
+    ]
+
+    async def run():
+        app_instance = _test_app()
+        async with _client(app_instance) as client:
+            await _login(client, scenario["usernames"][0])
+            for name, start, end, base_expected in scenarios:
+                for filters in filter_cases:
+                    params = {"start_time": start, "end_time": end, **filters}
+                    expected = _matching(base_expected, filters)
+                    sql_numbers = _sql_filtered_numbers(room_id, start, end, filters)
+                    assert sql_numbers == expected, (name, filters)
+                    assert _sql_available(room_id, start, end, filters) == len(expected)
+                    seats = (await client.get(f"/api/rooms/{room_id}/seats", params=params)).json()
+                    available_numbers = [item["seat_number"] for item in seats["items"] if item["available"]]
+                    assert available_numbers == expected, (name, filters)
+                    assert seats["available_count"] == len(expected)
+                    assert seats["total"] == _sql_matching_seat_total(room_id, filters)
+                    for item in seats["items"]:
+                        if item["seat_number"] in {"A04", "A05"}:
+                            assert item["available"] is False
+                        if item["available"]:
+                            assert item["status"] == "ACTIVE"
+                    availability = (await client.get(f"/api/rooms/{room_id}/availability", params=params)).json()
+                    assert availability["available_count"] == len(expected)
+                    listing = (await client.get("/api/rooms", params=params)).json()
+                    temp_item = next(entry for entry in listing["items"] if entry["id"] == room_id)
+                    assert temp_item["available_count"] == len(expected), (name, filters)
+
+    asyncio.run(run())
+
+
+def test_real_db_a07_list_and_layout_counts_all_rooms(scenario):
+    times = {"start_time": _at(MONDAY, 14), "end_time": _at(MONDAY, 15)}
+    with database.transaction("test") as conn:
+        active_ids = [
+            row[0]
+            for row in conn.execute("SELECT id FROM study_rooms WHERE status = 'ACTIVE' ORDER BY id").fetchall()
+        ]
+
+    async def run():
+        app_instance = _test_app()
+        async with _client(app_instance) as client:
+            await _login(client, scenario["usernames"][0])
+            for filters in ({}, {"has_power": "true"}, {"is_window": "true", "is_quiet": "true"}):
+                params = {**times, **filters}
+                listing = (await client.get("/api/rooms", params={**params, "page_size": 100})).json()
+                assert listing["total"] == len(active_ids)
+                assert [item["id"] for item in listing["items"]] == active_ids
+                for item in listing["items"]:
+                    room_id = item["id"]
+                    expected_count = _sql_available(room_id, times["start_time"], times["end_time"], filters)
+                    expected_numbers = _sql_filtered_numbers(
+                        room_id, times["start_time"], times["end_time"], filters
+                    )
+                    assert item["available_count"] == expected_count, (room_id, filters)
+                    seats = (await client.get(f"/api/rooms/{room_id}/seats", params=params)).json()
+                    available_numbers = [seat["seat_number"] for seat in seats["items"] if seat["available"]]
+                    assert seats["available_count"] == expected_count == len(available_numbers)
+                    assert available_numbers == expected_numbers, (room_id, filters)
+                    assert seats["total"] == len(seats["items"]) == _sql_matching_seat_total(room_id, filters)
+                    availability = (await client.get(f"/api/rooms/{room_id}/availability", params=params)).json()
+                    assert availability["available_count"] == expected_count
+            for page, size in ((1, 2), (2, 2), (3, 2), (1, 100)):
+                paged = (await client.get(
+                    "/api/rooms", params={**times, "page": page, "page_size": size}
+                )).json()
+                assert paged["total"] == len(active_ids)
+                start_index = (page - 1) * size
+                expected_slice = active_ids[start_index:start_index + size]
+                assert [item["id"] for item in paged["items"]] == expected_slice
+
+    asyncio.run(run())
+
+
+def test_real_db_a07_privacy_and_response_whitelist(scenario):
+    room_id = scenario["room_id"]
+    times = {"start_time": _at(MONDAY, 14), "end_time": _at(MONDAY, 15)}
+
+    async def run():
+        app_instance = _test_app()
+        async with _client(app_instance) as client:
+            await _login(client, scenario["usernames"][0])
+            token = client.cookies.get("quietseat_session")
+            assert token
+            responses = {
+                "list": await client.get("/api/rooms", params={**times, "page_size": 100}),
+                "detail": await client.get(f"/api/rooms/{room_id}", params=times),
+                "schedule": await client.get(f"/api/rooms/{room_id}/schedule"),
+                "seats": await client.get(f"/api/rooms/{room_id}/seats", params=times),
+                "availability": await client.get(f"/api/rooms/{room_id}/availability", params=times),
+            }
+            expected_top = {
+                "list": {"items", "total"},
+                "detail": {
+                    "id", "name", "building", "floor", "description", "image_url",
+                    "layout_config", "schedule", "available_count",
+                },
+                "schedule": {"room_id", "items", "total"},
+                "seats": {"room_id", "start_time", "end_time", "items", "total", "available_count"},
+                "availability": {"room_id", "start_time", "end_time", "available_count"},
+            }
+            for label, response in responses.items():
+                assert response.status_code == 200
+                payload = response.json()
+                assert set(payload) == expected_top[label]
+                _assert_whitelist(payload)
+                for username in scenario["usernames"]:
+                    assert username not in response.text
+                assert "M3.3临时学生" not in response.text
+                assert token not in response.text
+                for forbidden_text in ("password_hash", "token_hash", "Traceback", "psycopg"):
+                    assert forbidden_text not in response.text
+            detail = responses["detail"].json()
+            assert detail["layout_config"] == {"door": "top"}
+            assert detail["available_count"] == _sql_available(
+                room_id, times["start_time"], times["end_time"]
+            )
+            list_item = next(
+                item for item in responses["list"].json()["items"] if item["id"] == room_id
+            )
+            assert set(list_item) == {
+                "id", "name", "building", "floor", "description",
+                "image_url", "schedule", "available_count",
+            }
+            for entry in list_item["schedule"] + responses["schedule"].json()["items"]:
+                assert set(entry) == {"weekday", "open_time", "close_time"}
+            for item in responses["seats"].json()["items"]:
+                assert set(item) == {
+                    "id", "seat_number", "position_x", "position_y", "rotation",
+                    "has_power", "is_window", "is_quiet", "status", "available",
+                }
+            error_responses = [
+                await client.get(f"/api/rooms/{scenario['disabled_room_id']}"),
+                await client.get(f"/api/rooms/{room_id}/seats"),
+            ]
+            for response in error_responses:
+                assert response.status_code in {404, 422}
+                payload = response.json()
+                assert set(payload) == {"code", "message"}
+                assert "Traceback" not in response.text
+                assert "psycopg" not in response.text
+                for username in scenario["usernames"]:
+                    assert username not in response.text
+
+    asyncio.run(run())

@@ -1,0 +1,23 @@
+M3.4 A07 房间接口回环复核：uvicorn 127.0.0.1:8000（test 配置档）经 Vite 127.0.0.1:5173 代理，临时账号口令不记录
+
+POST /api/auth/login -> 200
+GET /api/rooms -> 200 total=5 sql_active_rooms=5
+有效时段 14:00-15:00 / 无筛选: list=48 layout=48 availability=48 sql=48 layout_total=48
+有效时段 14:00-15:00 / 电源: list=23 layout=23 availability=23 sql=23 layout_total=23
+有效时段 14:00-15:00 / 靠窗: list=7 layout=7 availability=7 sql=7 layout_total=7
+有效时段 14:00-15:00 / 安静: list=16 layout=16 availability=16 sql=16 layout_total=16
+有效时段 14:00-15:00 / 电源+安静: list=8 layout=8 availability=8 sql=8 layout_total=8
+相邻时段 15:00-16:00 / 无筛选: list=48 layout=48 availability=48 sql=48 layout_total=48
+相邻时段 15:00-16:00 / 电源: list=23 layout=23 availability=23 sql=23 layout_total=23
+相邻时段 15:00-16:00 / 靠窗: list=7 layout=7 availability=7 sql=7 layout_total=7
+相邻时段 15:00-16:00 / 安静: list=16 layout=16 availability=16 sql=16 layout_total=16
+相邻时段 15:00-16:00 / 电源+安静: list=8 layout=8 availability=8 sql=8 layout_total=8
+开放外 23:00-23:30 / 无筛选: list=0 layout=0 availability=0 sql=0 layout_total=48
+开放外 23:00-23:30 / 电源: list=0 layout=0 availability=0 sql=0 layout_total=23
+开放外 23:00-23:30 / 靠窗: list=0 layout=0 availability=0 sql=0 layout_total=7
+开放外 23:00-23:30 / 安静: list=0 layout=0 availability=0 sql=0 layout_total=16
+开放外 23:00-23:30 / 电源+安静: list=0 layout=0 availability=0 sql=0 layout_total=8
+不存在房间 GET /api/rooms/999999999 -> 404 {'code': 'NOT_FOUND', 'message': '房间不存在'}
+清理：已删除本轮临时账号与会话
+verify_exit=0
+清理：已停止本次启动的 uvicorn 与 Vite，127.0.0.1:8000 与 5173 已释放

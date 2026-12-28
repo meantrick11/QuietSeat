@@ -1,6 +1,6 @@
 # 系统设计与接口约定
 
-已实现的 API 为 GET /api/health 与认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me。其余为后续开发契约。
+已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，以及房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability。其余为后续开发契约。
 
 ## 数据流
 
@@ -53,6 +53,18 @@ erDiagram
 后端通过 app/database.py 读取项目根目录 .env 的 DATABASE_URL 与 TEST_DATABASE_URL，进程环境变量优先。测试连接只接受 TEST_DATABASE_URL 且必须指向回环 127.0.0.1 或 ::1 的 quietseat_test，不回退 DATABASE_URL，并拒绝 service、多主机、非回环 hostaddr 与附加查询参数改写目标；应用连接拒绝指向 quietseat_test。缺失或不合规配置在建立连接前明确报错，报错与日志不包含口令。连接建立后还会核对实际数据库名与服务器地址。
 
 服务层通过 transaction() 上下文控制事务：正常退出提交，异常回滚并原样抛出异常，finally 关闭连接；模块导入与健康检查不建立数据库连接。数据访问层接收连接执行参数化 SQL，不自行提交。
+
+## 房间与可用座位
+
+database/05_functions.sql 定义 STABLE SQL 函数 get_available_seats(p_room_id bigint, p_start_time timestamptz, p_end_time timestamptz)，由 init.sql 在 02_constraints.sql 后引入。函数返回 seat_id、seat_number、position_x、position_y、rotation、has_power、is_window、is_quiet 并按 seat_number 排序；仅当起止时间有效、换算 Asia/Shanghai 后属同一本地日期、完整落在对应 ISO 星期开放区间、房间启用且无闭馆重叠时，返回房间内 ACTIVE 且不与 BOOKED、CHECKED_IN 预约左闭右开区间重叠的座位。无效、跨日、未开放、闭馆与停用房间返回空集，相邻时段自然释放。
+
+房间只读接口均要求已登录会话，未登录返回 401；房间不存在或停用返回 404，时间参数缺少、不成对、非带偏移 ISO 8601 或起点不早于终点返回 422，错误体为 code 与 message。时间参数 start_time、end_time 与设施筛选 has_power、is_window、is_quiet 可组合使用，响应不包含预约人、会话或其他学生身份。
+
+- GET /api/rooms：支持可选成对 start_time、end_time 与设施筛选，以及 page、page_size，返回 items 与 total；每项含房间资料、周开放计划与 available_count，未提供时间时 available_count 为空。
+- GET /api/rooms/{id}：返回房间详情、layout_config、周开放计划与可选时间下的 available_count。
+- GET /api/rooms/{id}/schedule：返回 room_id、items 与 total，每项含 weekday、open_time、close_time。
+- GET /api/rooms/{id}/seats：要求 start_time、end_time 与可选设施筛选，按 position_y、position_x、seat_number 返回座位布局字段、status、available 布尔值、total 与 available_count；维修与停用座位在无筛选时保留展示但不可选，设施筛选只列出匹配座位。
+- GET /api/rooms/{id}/availability：返回与 get_available_seats 及相同设施筛选口径一致的 available_count，与列表和布局接口在同一时间与筛选下数量一致。
 
 ## 预约事务
 

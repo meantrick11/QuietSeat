@@ -75,6 +75,10 @@ npm.cmd --cache .cache/npm --prefix frontend run dev
 
 后端提供 POST /api/auth/login、POST /api/auth/logout 与 GET /api/auth/me。登录校验 M2.1 的 scrypt 哈希，并通过 quietseat_session Cookie 维持数据库会话；Cookie 为 HttpOnly、SameSite=Lax，仅 HTTPS 部署加 Secure，会话默认 12 小时，sessions 仅保存令牌摘要。未知账号、错误口令、停用账号与失效会话返回 401，学生访问管理员保护范围返回 403，错误体包含 code 与 message，响应不含密码摘要或令牌摘要。
 
+## 房间与可用座位
+
+房间只读接口需要已登录会话：GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats 与 GET /api/rooms/{id}/availability，返回房间资料、周开放计划、布局配置、座位可用状态与可用数量。可用座位由 database/05_functions.sql 的 get_available_seats 统一计算，依据房间与座位启用、周开放区间、临时闭馆及 BOOKED、CHECKED_IN 预约的左闭右开区间重叠，维修与停用座位不可选，邻接时段自动释放，响应不包含其他学生身份。
+
 ## 验证
 
 ```powershell
@@ -85,7 +89,7 @@ Pop-Location
 npm.cmd --cache .cache/npm --prefix frontend run build
 ```
 
-第一条只使用 Python 标准库。第二组验证后端，其中数据库与认证用例按上文临时提供 TEST_DATABASE_URL 与 PGPASSWORD，仅连接 quietseat_test，认证用例会创建并清理本轮临时测试账号。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表；健康检查不读取数据库配置。
+第一条只使用 Python 标准库。第二组验证后端，其中数据库、认证与房间用例按上文临时提供 TEST_DATABASE_URL 与 PGPASSWORD，仅连接 quietseat_test，认证与房间用例会创建并清理本轮临时测试账号与房间数据。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表；健康检查不读取数据库配置。
 
 ## 目录
 

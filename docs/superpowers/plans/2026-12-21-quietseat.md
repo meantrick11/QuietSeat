@@ -46,7 +46,7 @@ M0.1～M0.4 已归档，进入 M1 前先确认 [M0 阶段验收](../../milestone
 
 - [x] M3.1 在 backend/app/database.py 加入连接和事务边界，读取根目录 .env，缺失配置时明确报错。tests/test_database.py 验证测试库隔离、异常回滚与连接释放。
 - [x] M3.2 编写 app/api/auth.py、services/auth.py、repositories/users.py，实现 login、me、logout、密码校验、会话过期和角色校验。tests/test_auth.py 覆盖 A06。
-- [ ] M3.3 在 database/05_functions.sql 实现 get_available_seats，输入房间与起止时间，返回可用座位集合。加入初始化顺序，结合 app/api/rooms.py 返回列表、详情、布局、开放时间及可用数量。
+- [x] M3.3 在 database/05_functions.sql 实现 get_available_seats，输入房间与起止时间，返回可用座位集合。加入初始化顺序，结合 app/api/rooms.py 返回列表、详情、布局、开放时间及可用数量。
 - [ ] M3.4 用 tests/test_rooms.py 验证 A07，核对列表数量和布局数量，确认不会泄露其他用户信息。
 
 **退出条件**　A06、A07 通过，保存脱敏请求响应与可用座位 SQL 对账结果。健康检查继续不依赖数据库。

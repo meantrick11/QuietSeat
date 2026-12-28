@@ -103,6 +103,16 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/examples/b
 
 脚本仅包含只读 SELECT、只读 CTE 模拟与 psql 输出命令，不写入、不清库，可安全重复执行且输出一致。演示数据生成器重复执行 `--apply` 仍以退出码 2 拒绝并保持数据不变。生成参数为种子 20261225、基准日期 2026-12-25、基准时刻 14:00（Asia/Shanghai）。演示身份示例：学生 student001、student002 与管理员 admin01（属于 M2.1 创建的 300 名学生与 2 名管理员）；演示口令由运行 M2.1 写入时的环境变量 `QUIETSEAT_DEMO_PASSWORD` 提供，不写入仓库或日志，本脚本不校验口令。审计与闭馆数据保持为空。
 
+## 可用座位函数
+
+database/05_functions.sql 定义 get_available_seats(p_room_id bigint, p_start_time timestamptz, p_end_time timestamptz)，init.sql 在 02_constraints.sql 后以 \ir 引入。新空库随 init.sql 一次创建；已有 quietseat_test 仅需单独应用该函数定义，不重建表与数据：
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/05_functions.sql
+```
+
+函数为 STABLE SQL，返回 seat_id、seat_number、position_x、position_y、rotation、has_power、is_window、is_quiet 并按 seat_number 排序。仅当起止时间有效、换算 Asia/Shanghai 后属同一本地日期、完整落在对应 ISO 星期开放区间、房间启用且不与 room_closures 重叠时，返回房间内 ACTIVE 且未与 BOOKED、CHECKED_IN 预约左闭右开区间重叠的座位；无效输入、跨日、未开放、闭馆与停用房间返回空集，相邻时段因半开区间自动释放。后端通过参数化 SQL 调用该函数，接口不返回预约人身份。
+
 ## 后续脚本
 
-按依赖顺序追加 03_indexes.sql、04_views.sql、05_functions.sql、06_triggers.sql，实际创建后才纳入 init.sql。视图如需调用函数，先调整加载顺序。演示数据和性能数据独立加载，禁止在初始化时自动导入。
+05_functions.sql 已纳入 init.sql。后续按依赖顺序追加 03_indexes.sql、04_views.sql、06_triggers.sql，实际创建后才纳入 init.sql。视图如需调用函数，先调整加载顺序。演示数据和性能数据独立加载，禁止在初始化时自动导入。

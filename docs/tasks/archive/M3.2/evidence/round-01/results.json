@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "回环 uvicorn（test 配置档）经 Vite 代理完成认证流程：学生正确登录 200 返回本人且 Set-Cookie 为 HttpOnly、Max-Age=43200、Path=/、SameSite=lax（令牌脱敏），错误口令 401 INVALID_CREDENTIALS，me 200，学生访问管理员保护范围 403 FORBIDDEN，管理员登录与保护检查 200，登出 200 后复用旧会话 401 UNAUTHENTICATED；已停止本次进程并清理临时账号，users=302 sessions=0",
+    "evidence": "logs/auth-api.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "认证测试 15 passed：真实数据库用例覆盖正误密码、未知与停用账号统一 401、me、过期与伪造会话 401、登出删除会话后复用 401、学生 403 与管理员 200、HTTPS 登录 Secure Cookie；执行后 users=302（300 学生、2 管理员、受限 60）、temp_users=0、sessions=0 及 9 表行数与 M2 基线一致，users_id_seq=340 与 sessions_id_seq=22 正常增长且未重置",
+    "evidence": "logs/auth-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 8697ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 135ms",
+    "evidence": "logs/static.txt"
+  }
+}

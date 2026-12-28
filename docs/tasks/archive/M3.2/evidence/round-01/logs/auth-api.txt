@@ -1,0 +1,23 @@
+M3.2 认证 API 回环复核：uvicorn 127.0.0.1:8000（test 配置档）经 Vite 127.0.0.1:5173 代理，临时账号口令与会话令牌不记录
+
+POST /api/auth/login（学生正确口令） -> 200
+响应: {"id":343,"username":"m32s7eb67d0870","real_name":"M3.2回环复核","role":"STUDENT"}
+Set-Cookie 属性: set-cookie: quietseat_session=<redacted>; HttpOnly; Max-Age=43200; Path=/; SameSite=lax
+
+POST /api/auth/login（学生错误口令） -> 401
+响应: {"code":"INVALID_CREDENTIALS","message":"账号或密码错误"}
+
+GET /api/auth/me（携带学生会话） -> 200
+响应: {"id":343,"username":"m32s7eb67d0870","real_name":"M3.2回环复核","role":"STUDENT"}
+
+GET /api/admin/_verify（学生访问管理员保护范围） -> 403
+响应: {"code":"FORBIDDEN","message":"权限不足"}
+
+POST /api/auth/login（管理员） -> 200
+GET /api/admin/_verify（管理员） -> 200
+响应: {"id":344,"role":"ADMIN"}
+
+POST /api/auth/logout（学生） -> 200
+响应: {"status":"ok"}
+复用登出前旧会话 GET /api/auth/me -> 401 响应: {"code":"UNAUTHENTICATED","message":"请先登录"}
+清理：已停止本次启动的 uvicorn 与 Vite，127.0.0.1:8000 与 5173 已释放；临时账号删除 2 行，清理后 users=302 sessions=0

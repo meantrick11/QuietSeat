@@ -1,6 +1,6 @@
 # 系统设计与接口约定
 
-已实现的 API 仅有 GET /api/health。其余为后续开发契约。
+已实现的 API 为 GET /api/health 与认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me。其余为后续开发契约。
 
 ## 数据流
 
@@ -37,6 +37,16 @@ erDiagram
 | GET /admin/dashboard、/admin/heatmap、/admin/audit-logs、/admin/violations | 管理统计和记录 |
 
 错误体包含 code、message。401 未登录，403 权限不足，404 资源不可见，409 预约冲突或非法状态，422 参数不符合规则。不得返回原始 SQL 异常。
+
+## 认证与会话
+
+展开上方认证契约的已实现细节：
+
+- POST /api/auth/login 接收 username 与 password 的 JSON，按 scrypt$N$r$p$salt$hash 格式校验 M2.1 哈希，参数限定 N=16384、r=8、p=1、16 字节盐与 32 字节摘要；成功返回 id、username、real_name、role 并设置 quietseat_session Cookie。未知账号、错误口令与停用账号统一 401（INVALID_CREDENTIALS）且不创建会话。
+- GET /api/auth/me 依据 Cookie 会话返回当前用户 id、username、real_name、role；无 Cookie、伪造令牌、过期会话与登出后复用的旧令牌均返回 401（UNAUTHENTICATED）。
+- POST /api/auth/logout 删除当前会话摘要记录并清除 Cookie，无会话时也安全返回。
+- 会话令牌使用 secrets 随机生成，sessions 只保存其 SHA-256 摘要，有效期 12 小时，过期或用户停用视为未登录；Cookie 为 HttpOnly、SameSite=Lax、Path=/，仅 HTTPS 部署加 Secure。
+- 提供管理员角色校验依赖，学生访问管理员受保护范围返回 403（FORBIDDEN），管理员通过；错误体统一为 code 与 message，不返回原始 SQL 异常、密码摘要或会话令牌。
 
 ## 数据库连接与事务边界
 

@@ -77,9 +77,7 @@ def daily_occupied_minutes(conn, user_id: int, local_date) -> float:
         SELECT COALESCE(SUM(
             CASE
                 WHEN status = 'COMPLETED' THEN
-                    GREATEST(0, EXTRACT(EPOCH FROM (
-                        LEAST(check_out_time, end_time) - GREATEST(check_in_time, start_time)
-                    )) / 60)
+                    calculate_study_minutes(check_in_time, check_out_time, start_time, end_time)
                 ELSE EXTRACT(EPOCH FROM (end_time - start_time)) / 60
             END
         ), 0)

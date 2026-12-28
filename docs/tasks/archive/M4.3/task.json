@@ -1,0 +1,95 @@
+{
+  "id": "M4.3",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m4.3-expiry-functions",
+  "base": "d928244d868bccd45a3a8b56055396f86882f85d",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2"
+  ],
+  "required": [
+    "api",
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-28T12:48:58+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "M4.2 已验收并归档，启动 M4.3 过期结算与学习时长函数计划"
+    },
+    {
+      "time": "2026-12-28T12:49:43+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T12:58:58+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M4.3 实施，按计划口径执行，完成后直接停在验收。"
+    },
+    {
+      "time": "2026-12-28T13:05:13+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T13:08:52+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T13:09:02+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T13:26:28+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "我验收M4.3，然后开始下一阶段的计划。",
+      "number": 1,
+      "sealed": "1dbccf755cceec99077c3b8628ac37e023bc14acb4971098a6b4b1028c7987b9"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "plan_hash": "c6a538dba7b444e0a914c3d50dfe52a8dd2dd39c747ff2e589c0dc67f930f8b1",
+  "snapshot": "25b64e73f2d6ff6c52a6da96c579950d843275fccd220bebb816af696f83facb"
+}

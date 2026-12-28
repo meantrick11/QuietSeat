@@ -1,9 +1,13 @@
+from contextlib import asynccontextmanager
+import asyncio
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api import auth, reservations, rooms
+from app.services import expiry as expiry_service
 from app.services.auth import AuthError
 from app.services.reservations import ReservationError
 from app.services.rooms import RoomQueryError
@@ -24,7 +28,25 @@ def _status_code_name(status: int) -> str:
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="静隅 QuietSeat", version="0.1.0")
+    @asynccontextmanager
+    async def lifespan(app_instance: FastAPI):
+        stop_event = asyncio.Event()
+        task = None
+        interval = expiry_service.configured_interval()
+        if interval is not None:
+            profile = getattr(app_instance.state, "db_profile", "app")
+            task = asyncio.create_task(
+                expiry_service.periodic_expiry(interval, stop_event, profile=profile)
+            )
+            app_instance.state.expiry_task = task
+        try:
+            yield
+        finally:
+            if task is not None:
+                stop_event.set()
+                await task
+
+    app = FastAPI(title="静隅 QuietSeat", version="0.1.0", lifespan=lifespan)
     app.include_router(auth.router, prefix="/api")
     app.include_router(rooms.router, prefix="/api")
     app.include_router(reservations.router, prefix="/api")

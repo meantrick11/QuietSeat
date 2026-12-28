@@ -113,6 +113,18 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/05_functio
 
 函数为 STABLE SQL，返回 seat_id、seat_number、position_x、position_y、rotation、has_power、is_window、is_quiet 并按 seat_number 排序。仅当起止时间有效、换算 Asia/Shanghai 后属同一本地日期、完整落在对应 ISO 星期开放区间、房间启用且不与 room_closures 重叠时，返回房间内 ACTIVE 且未与 BOOKED、CHECKED_IN 预约左闭右开区间重叠的座位；无效输入、跨日、未开放、闭馆与停用房间返回空集，相邻时段因半开区间自动释放。后端通过参数化 SQL 调用该函数，接口不返回预约人身份。
 
+## 过期处理与学习分钟函数
+
+database/05_functions.sql 同时定义 calculate_study_minutes 与 process_expired_reservations，更新已有 quietseat_test 时执行同一脚本即可创建或替换函数，不重建表与数据：
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/05_functions.sql
+```
+
+calculate_study_minutes(p_check_in_time, p_check_out_time, p_start_time, p_end_time) 为 IMMUTABLE SQL 函数：任一参数为空返回 0，否则取签到与计划开始较晚者到签退与计划结束较早者，按向下取整分钟返回整数且最小为 0。R05 已完成时长与后续统计统一调用该函数。
+
+process_expired_reservations(p_now timestamptz, p_user_id bigint DEFAULT NULL) 为 PL/pgSQL 函数，返回 no_show_count、completed_count、restricted_count。BOOKED 且开始后 15 分钟不晚于 p_now 的预约置为 NO_SHOW 并写入唯一违约记录，违约 created_at 取开始后 15 分钟截止时刻；按违约时间统计 (违约时间减 30 天, 违约时间] 内第 3 次违约且 restricted_until 为空或不晚于该违约时间时，设置 restricted_until 为违约时间加 7 天；CHECKED_IN 且计划结束时间不晚于 p_now 的预约结算为 COMPLETED 且 check_out_time 取计划结束时间。函数在调用方事务内原子执行，重复扫描不重复写入或处罚。p_user_id 为空时处理全部用户（周期任务使用），提供时仅处理该用户（创建预约前按需处理）。演示数据日期固定，若对演示快照执行全量扫描会按当前时间改写 BOOKED 或 CHECKED_IN 演示记录，只有明确需要时才执行。
+
 ## 后续脚本
 
-05_functions.sql 已纳入 init.sql。后续按依赖顺序追加 03_indexes.sql、04_views.sql、06_triggers.sql，实际创建后才纳入 init.sql。视图如需调用函数，先调整加载顺序。演示数据和性能数据独立加载，禁止在初始化时自动导入。
+05_functions.sql 已纳入 init.sql（含可用座位、学习分钟与过期处理函数）。后续按依赖顺序追加 03_indexes.sql、04_views.sql、06_triggers.sql，实际创建后才纳入 init.sql。视图如需调用函数，先调整加载顺序。演示数据和性能数据独立加载，禁止在初始化时自动导入。

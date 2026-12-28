@@ -1,0 +1,10 @@
+{
+  "reservations-db.txt": {
+    "raw": "205832509a5f09f7685682d9011e484fd66ab23790e542e2a3c436bf051c452a",
+    "delivery": "96bd111b588016ee4febb56f677599ecf8179a2507f570907d4d2cebe5297af2"
+  },
+  "api-regression.txt": {
+    "raw": "23e19e020ff6a072ebc0488a3d4563fd93d539c9dbabf1a7a62b24ccd2ce2771",
+    "delivery": "d808c7320da4ec6361c88be6c7d9816debe07b70f432d7cd462532b6678124e3"
+  }
+}

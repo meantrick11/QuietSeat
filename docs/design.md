@@ -73,6 +73,8 @@ database/05_functions.sql 定义 STABLE SQL 函数 get_available_seats(p_room_id
 3. 签到、取消、超时使用带状态和时间条件的 UPDATE … RETURNING。超时更新、违约写入和限制更新必须同事务。定时扫描与按需处理共用逻辑。
 4. 审计只允许业务字段，用事务内操作人上下文区分学生、管理员与后台任务。不得写登录密钥或会话令牌。
 
+已实现的服务层约定：app/services/reservations.py 提供 create_reservation、list_reservations、get_reservation、cancel_reservation、check_in_reservation 与 finish_reservation，接收可注入当前时间并按 Asia/Shanghai 计算日期；数据访问位于 app/repositories/reservations.py，全部经 transaction() 事务边界。创建按用户 FOR UPDATE、房间 FOR SHARE、座位 FOR SHARE 的固定顺序加锁并重检 R01～R06；R05 当日额度按 BOOKED、CHECKED_IN 预约时长与 COMPLETED 实际时长累计且不超过 480 分钟。规则不符返回 422 INVALID_RESERVATION，停用或受限返回 403 ACCOUNT_DISABLED 或 ACCOUNT_RESTRICTED，冲突与额度返回 409 SEAT_TIME_CONFLICT、USER_TIME_CONFLICT 或 DAILY_QUOTA_EXCEEDED。取消仅限本人 BOOKED 且当前早于开始时间；签到窗口为开始前 10 分钟至开始后 15 分钟含左不含右；提前结束限已签到且当前不早于开始不晚于计划结束。重复签到、取消或结束返回当前记录且不改变终态与首次时间戳，跨状态动作返回 409 RESERVATION_STATE_CONFLICT；他人预约统一返回 404 NOT_FOUND。预约 HTTP 路由由 M4.2 提供，到期结算与限制触发由 M4.3 提供，终态回退触发器由 M4.4 提供。
+
 ## 界面验收基线
 
 以 #176B52 松绿、#F6F8F6 暖白、#172B25 正文为基础。学生端按登录、首页、空间探索、选座、我的预约、个人统计组织，管理端使用侧栏加工作区。Vue Router、Tailwind CSS、Lucide 和 ECharts 在对应阶段确认后引入。

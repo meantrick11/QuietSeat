@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "回环 uvicorn（test 配置档）经 Vite 代理：GET /api/health 返回 200 与约定 JSON，POST /api/auth/login 200，GET /api/auth/me 200 role=STUDENT，GET /api/rooms 200 total=5，GET /api/reservations 仍返回 404 确认 M4.2 路由未提前提供；临时账号与会话已清理，本次进程已停止并释放端口",
+    "evidence": "logs/api-regression.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "tests/test_reservations.py 6 passed：A08 时间与资格正反用例、A09 额度 4+4 小时后加半小时拒绝且取消后重试成功与座位/用户冲突映射并回滚、R05 按已完成实际时长与排除取消违约口径、A10 签到窗口 13:49:59 拒/13:50 成/14:14:59 成/14:15 拒与重复签到幂等、A11 提前结束 60 分钟与余段重订及终态不变、本人可见与越权 NOT_FOUND 全部通过；执行后 users=302、temp_users=0、study_rooms=5、temp_rooms=0、seats=216、room_schedules=35、room_closures=0、reservations=10000、violations=800、audit_logs=0、sessions=0 与基线一致且序列未重置",
+    "evidence": "logs/reservations-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 96131ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 126ms",
+    "evidence": "logs/static.txt"
+  }
+}

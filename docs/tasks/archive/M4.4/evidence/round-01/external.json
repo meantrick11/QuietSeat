@@ -1,0 +1,10 @@
+{
+  "triggers-db.txt": {
+    "raw": "30437f81f75c58224f54f13d536c55cf001a71c0dbd0c42a2f5ced4e89c962b3",
+    "delivery": "8ca475d24053340287f6a3289f9622c364b5c3ca2291146995f62bcb1cbd625a"
+  },
+  "trigger-api.txt": {
+    "raw": "0785adc9b89fe501f47288433acced904ef6f3545477058e771e066815aec191",
+    "delivery": "3a238eb41a1cb54cf7d29b92f246dedfc9c30c13554679fca6ccf08175e0e625"
+  }
+}

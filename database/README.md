@@ -125,6 +125,16 @@ calculate_study_minutes(p_check_in_time, p_check_out_time, p_start_time, p_end_t
 
 process_expired_reservations(p_now timestamptz, p_user_id bigint DEFAULT NULL) 为 PL/pgSQL 函数，返回 no_show_count、completed_count、restricted_count。BOOKED 且开始后 15 分钟不晚于 p_now 的预约置为 NO_SHOW 并写入唯一违约记录，违约 created_at 取开始后 15 分钟截止时刻；按违约时间统计 (违约时间减 30 天, 违约时间] 内第 3 次违约且 restricted_until 为空或不晚于该违约时间时，设置 restricted_until 为违约时间加 7 天；CHECKED_IN 且计划结束时间不晚于 p_now 的预约结算为 COMPLETED 且 check_out_time 取计划结束时间。函数在调用方事务内原子执行，重复扫描不重复写入或处罚。p_user_id 为空时处理全部用户（周期任务使用），提供时仅处理该用户（创建预约前按需处理）。演示数据日期固定，若对演示快照执行全量扫描会按当前时间改写 BOOKED 或 CHECKED_IN 演示记录，只有明确需要时才执行。
 
+## 状态机与更新时间触发器
+
+database/06_triggers.sql 定义状态守卫与更新时间维护触发器，init.sql 在 05_functions.sql 后引入；已有 quietseat_test 可单独执行且可重复应用：
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/06_triggers.sql
+```
+
+reservations 上的 reservations_state_guard 触发器只允许 BOOKED→CHECKED_IN、BOOKED→CANCELLED、BOOKED→NO_SHOW、CHECKED_IN→COMPLETED 及非终态同状态更新；COMPLETED、CANCELLED、NO_SHOW 终态行拒绝任何 UPDATE，非法转换与终态回退抛出 SQLSTATE check_violation 且不改变原行。users 与 reservations 上的更新时间触发器在 UPDATE 未显式改变 updated_at 时将其设为 now()，显式指定 updated_at 时保留该值，以兼容服务注入时钟与受控时钟处理。
+
 ## 后续脚本
 
-05_functions.sql 已纳入 init.sql（含可用座位、学习分钟与过期处理函数）。后续按依赖顺序追加 03_indexes.sql、04_views.sql、06_triggers.sql，实际创建后才纳入 init.sql。视图如需调用函数，先调整加载顺序。演示数据和性能数据独立加载，禁止在初始化时自动导入。
+05_functions.sql 与 06_triggers.sql 已纳入 init.sql（含可用座位、学习分钟、过期处理函数与状态及更新时间触发器）。后续按依赖顺序追加 03_indexes.sql、04_views.sql，实际创建后才纳入 init.sql。视图如需调用函数，先调整加载顺序。演示数据和性能数据独立加载，禁止在初始化时自动导入。

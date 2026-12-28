@@ -1,0 +1,94 @@
+{
+  "id": "M4.2",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m4.2-reservation-api",
+  "base": "d654542af8171f282f935d1917aa3cffac800ded",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1"
+  ],
+  "required": [
+    "api",
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-28T10:42:32+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "M4.1 已验收并归档，启动 M4.2 预约接口与幂等状态响应计划"
+    },
+    {
+      "time": "2026-12-28T10:43:15+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T10:44:00+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M4.2 实施，按计划口径执行，完成后直接停在验收。"
+    },
+    {
+      "time": "2026-12-28T10:48:33+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T10:52:22+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T10:52:32+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T12:42:04+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "我验收M4.2，然后开始下一阶段的计划。",
+      "number": 1,
+      "sealed": "2e38f8f2d3c0022075f8b2a08f8aa0bf0ffde15d913317a58b4a47d8c613fe4c"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "plan_hash": "8b26e03cf4ef90adf8396d036defa2a88789530769a2703e28d657b6cf1ec66c",
+  "snapshot": "f584a03c1fae8dd62deb2dbacd2c539362d8253d137692b3c8cf4256d661e51b"
+}

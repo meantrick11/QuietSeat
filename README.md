@@ -79,6 +79,10 @@ npm.cmd --cache .cache/npm --prefix frontend run dev
 
 房间只读接口需要已登录会话：GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats 与 GET /api/rooms/{id}/availability，返回房间资料、周开放计划、布局配置、座位可用状态与可用数量。可用座位由 database/05_functions.sql 的 get_available_seats 统一计算，依据房间与座位启用、周开放区间、临时闭馆及 BOOKED、CHECKED_IN 预约的左闭右开区间重叠，维修与停用座位不可选，邻接时段自动释放，响应不包含其他学生身份。
 
+## 预约接口
+
+认证用户可通过 POST /api/reservations 创建预约，GET /api/reservations 分页查看本人预约（page、page_size，返回 items 与 total），GET /api/reservations/{id} 查看本人详情，POST /api/reservations/{id}/cancel、check-in、check-out 执行取消、签到与签退。创建成功返回 201 与预约表示且不含内部归属字段；规则错误 422，停用或受限 403，座位与用户冲突及额度 409，未登录 401，他人记录或不存在 404；重复取消、签到、签退返回 200 当前记录且不改变终态与首次时间戳，跨状态动作 409。预约接口的当前时间由服务端提供，客户端不能指定。
+
 ## 验证
 
 ```powershell
@@ -89,7 +93,7 @@ Pop-Location
 npm.cmd --cache .cache/npm --prefix frontend run build
 ```
 
-第一条只使用 Python 标准库。第二组验证后端，其中数据库、认证与房间用例按上文临时提供 TEST_DATABASE_URL 与 PGPASSWORD，仅连接 quietseat_test，认证与房间用例会创建并清理本轮临时测试账号与房间数据。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表；健康检查不读取数据库配置。
+第一条只使用 Python 标准库。第二组验证后端，其中数据库、认证、房间与预约用例按上文临时提供 TEST_DATABASE_URL 与 PGPASSWORD，仅连接 quietseat_test，认证与预约用例会创建并清理本轮临时测试账号、房间与预约数据。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表；健康检查不读取数据库配置。
 
 ## 目录
 

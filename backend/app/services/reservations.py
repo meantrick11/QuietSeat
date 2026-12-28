@@ -154,6 +154,17 @@ def list_reservations(user_id: int, *, profile: str = "app") -> list[dict]:
         return repository.list_own_reservations(conn, user_id)
 
 
+def list_reservations_page(
+    user_id: int, *, page: int = 1, page_size: int = 20, profile: str = "app",
+) -> dict:
+    if page < 1 or not 1 <= page_size <= 100:
+        raise ReservationValidationError("分页参数超出范围")
+    with database.transaction(profile) as conn:
+        total = repository.count_own_reservations(conn, user_id)
+        items = repository.list_own_reservations_page(conn, user_id, page_size, (page - 1) * page_size)
+    return {"items": items, "total": total}
+
+
 def cancel_reservation(
     user_id: int, reservation_id: int, *, now=None, profile: str = "app",
 ) -> dict:

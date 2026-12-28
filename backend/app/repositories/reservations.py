@@ -122,6 +122,22 @@ def list_own_reservations(conn, user_id: int) -> list[dict]:
     return [_as_reservation(row) for row in rows]
 
 
+def count_own_reservations(conn, user_id: int) -> int:
+    return conn.execute(
+        "SELECT count(*) FROM reservations WHERE user_id = %s",
+        (user_id,),
+    ).fetchone()[0]
+
+
+def list_own_reservations_page(conn, user_id: int, limit: int, offset: int) -> list[dict]:
+    rows = conn.execute(
+        f"SELECT {_RETURNING} FROM reservations WHERE user_id = %s"
+        " ORDER BY start_time DESC, id DESC LIMIT %s OFFSET %s",
+        (user_id, limit, offset),
+    ).fetchall()
+    return [_as_reservation(row) for row in rows]
+
+
 def cancel_booked(conn, user_id: int, reservation_id: int, now):
     row = conn.execute(
         "UPDATE reservations"

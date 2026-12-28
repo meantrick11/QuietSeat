@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "未设置数据库环境变量时回环 uvicorn 与 Vite 代理运行，probe_health.py 经 127.0.0.1:5173/api/health 返回 200，直连与代理响应体均为约定 JSON，已停止本次进程并释放端口",
+    "evidence": "logs/api-health.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "真实数据库用例 32 passed：仅连接回环 quietseat_test；连接 A 提交后连接 B 独立可见并由独立事务清理，残留 0；异常回滚保留原异常且新连接不可见；连接关闭并从 pg_stat_activity 消失；测试后 9 表计数与 M2 基线一致（users=302、study_rooms=5、seats=216、room_schedules=35、reservations=10000、violations=800、audit_logs=0、sessions=0），m3_1_test_rows=0，audit_logs 序列增长至 6 未重置",
+    "evidence": "logs/database.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 5171ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 120ms",
+    "evidence": "logs/static.txt"
+  }
+}

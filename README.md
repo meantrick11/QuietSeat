@@ -30,7 +30,7 @@ python -m unittest discover -s scripts -p "test_*.py" -v
 | 目的 | 文档 |
 |---|---|
 | 选择下一项任务、核对阶段门槛 | [实施计划与任务清单](docs/superpowers/plans/2026-12-21-quietseat.md) |
-| 核对工程基线、联调截图与数据库阶段入口 | [M0 验收单](docs/milestones/M0.md) |
+| 核对工程基线、联调截图与数据库阶段入口 | [M0 验收单](docs/milestones/M0.md) · [M2 验收单](docs/milestones/M2.md) |
 | 查看文档索引与验收流程 | [docs](docs/README.md) |
 | 确定业务边界 | [需求与业务规则](docs/requirements.md) |
 | 核对接口、事务和页面设计 | [技术设计](docs/design.md) |
@@ -65,6 +65,12 @@ npm.cmd --cache .cache/npm --prefix frontend run dev
 
 访问 [联调页](http://127.0.0.1:5173)、[API 文档](http://127.0.0.1:8000/docs) 或 [健康检查](http://127.0.0.1:8000/api/health)。联调页由 Vite 代理 /api 到 8000，停止后端后点击重新检测应显示连接失败。按 Ctrl+C 停止对应服务。
 
+## 数据库配置
+
+后端连接由 backend/app/database.py 统一读取根目录 .env 的 DATABASE_URL 与 TEST_DATABASE_URL，进程环境变量优先。TEST_DATABASE_URL 仅允许回环地址 127.0.0.1 或 ::1 的 quietseat_test，缺失时不回退 DATABASE_URL 并拒绝 service、多主机、非回环 hostaddr 与附加查询参数；DATABASE_URL 不得指向 quietseat_test。缺失或不合规配置会明确报错且不泄露口令。口令不写入 .env 或仓库，运行时通过临时环境变量 PGPASSWORD 提供，.env 已被忽略。
+
+服务层通过 transaction() 上下文使用连接：正常退出提交，异常回滚并原样抛出异常，退出后关闭连接。健康检查仍不依赖数据库。运行真实数据库测试前需在进程环境临时提供 TEST_DATABASE_URL 与 PGPASSWORD；未提供时 pytest 明确失败而不跳过。
+
 ## 验证
 
 ```powershell
@@ -75,7 +81,7 @@ Pop-Location
 npm.cmd --cache .cache/npm --prefix frontend run build
 ```
 
-第一条只使用 Python 标准库。第二组验证后端。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表。根目录 .env.example 仅预留未来连接配置，当前程序不读取它。
+第一条只使用 Python 标准库。第二组验证后端，其中数据库用例按上文临时提供 TEST_DATABASE_URL 与 PGPASSWORD，仅连接 quietseat_test。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表；健康检查不读取数据库配置。
 
 ## 目录
 

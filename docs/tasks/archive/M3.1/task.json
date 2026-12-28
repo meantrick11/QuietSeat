@@ -1,0 +1,113 @@
+{
+  "id": "M3.1",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m3.1-database-transactions",
+  "base": "7d09a161d6baae10bf58c309fe61e133736eaa1e",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3"
+  ],
+  "required": [
+    "api",
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-28T02:46:10+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "验收 M2 阶段，允许启动 M3.1 计划建设"
+    },
+    {
+      "time": "2026-12-28T02:46:45+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T03:01:36+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "按用户批准意见修订提交验证、基线与序列口径及连接串最终目标隔离细节后重新进行计划门禁"
+    },
+    {
+      "time": "2026-12-28T03:02:04+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T03:02:24+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "认可 M3.1 的建设目标、技术方案和配置隔离策略。批准 M3.1 实施计划，修订后通过计划门禁即可按 Harness 正常进入实施，无需重复申请本次计划审批。允许连接本地 quietseat_test 测试数据库，允许在 audit_logs 中写入本轮专用临时测试记录用于验证提交、回滚、连接释放并清理，允许通过临时进程环境变量提供数据库凭据。"
+    },
+    {
+      "time": "2026-12-28T03:05:28+00:00",
+      "action": "block",
+      "status": "BLOCKED",
+      "reason": "本地 quietseat_test 需要数据库口令，当前进程环境未提供 PGPASSWORD 与 TEST_DATABASE_URL，无法执行真实数据库用例与采集证据；等待用户通过临时环境变量提供后恢复"
+    },
+    {
+      "time": "2026-12-28T03:06:27+00:00",
+      "action": "resume",
+      "status": "IN_PROGRESS",
+      "reason": "用户已通过临时进程环境变量提供本地 quietseat_test 凭据，恢复验证"
+    },
+    {
+      "time": "2026-12-28T03:07:12+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T03:09:16+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T03:09:22+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T03:10:20+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M3.1，允许提交并推送任务分支。并计划M3.2",
+      "number": 1,
+      "sealed": "4a5eda45c56e5145074452f6f89d834669115ebb4e2c59a5be36394c71b17370"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "plan_hash": "06710f48f345443de919ef0d3f846dff8c1baefad13066f7b39be8a93bcc028f",
+  "snapshot": "da3a8b6f7af8da4f0fc81063602d7c470a93b3e26895afe67cc1c355afd3aa71"
+}

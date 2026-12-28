@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "回环 uvicorn（test 配置档）经 Vite 代理：登录 200，GET /api/rooms total=5 与 SQL 启用房间数一致；3 个时段与 5 组设施组合下列表、布局、可用数量与 SQL 计数全部一致（有效与相邻时段 48，电源 23、靠窗 7、安静 16、电源+安静 8；开放外均为 0 且布局保留全部筛选座位 48/23/7/16/8）；不存在房间 404 NOT_FOUND，临时账号清理",
+    "evidence": "logs/a07-api.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "tests/test_rooms.py 7 passed：A07 矩阵覆盖 7 个时间场景与 12 组设施筛选交叉的可用座位号与数量及 SQL 对账，列表 total 与分页、全部启用房间的列表/布局/可用数量三接口与 SQL 计数一致，字段白名单与预约学生身份/令牌/SQL 异常不泄露断言通过；执行后 users=302、temp_users=0、study_rooms=5、temp_rooms=0、seats=216、room_schedules=35、room_closures=0、reservations=10000、violations=800、audit_logs=0、sessions=0 与基线一致且序列未重置",
+    "evidence": "logs/a07-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 85369ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 138ms",
+    "evidence": "logs/static.txt"
+  }
+}

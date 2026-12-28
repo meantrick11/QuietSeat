@@ -1,0 +1,96 @@
+{
+  "static": {
+    "started_at": "2026-12-28T10:03:18.283329+00:00",
+    "duration_ms": 138,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "scripts/check_project.py"
+        ],
+        "exit_code": 0,
+        "prefix": "static",
+        "stdout_sha256": "9d25c6cd5aeef31b6a72480c4173c48a1734def8cd284a99bb1154453497fc1d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_sha256": "3ff31f887f6ea5cb6c39b6d2a52aa58715069e370ef7fac0c373b990aea8c4d6",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "27aff115294f4bc2a83cbc78a139ac0691f11484097cbb0bc2bdf1f72f4f99e1"
+  },
+  "regression": {
+    "started_at": "2026-12-28T10:03:29.094403+00:00",
+    "duration_ms": 85369,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "scripts/check_project.py"
+        ],
+        "exit_code": 0,
+        "prefix": "regression",
+        "stdout_sha256": "5c835dcff95b5bff9d20fcadac0c15a3c1699d86aa03eb2d944c98ee36ff8923",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "cwd": "backend",
+        "argv": [
+          "../.venv/Scripts/python.exe",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider"
+        ],
+        "exit_code": 0,
+        "prefix": "regression-2",
+        "stdout_sha256": "ef5b403131911babc04fbb0140528efb65a074abe3c157a70cd161ae9b7dcfa0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "cwd": "frontend",
+        "argv": [
+          "node",
+          "node_modules/vue-tsc/bin/vue-tsc.js",
+          "--noEmit"
+        ],
+        "exit_code": 0,
+        "prefix": "regression-3",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "cwd": "frontend",
+        "argv": [
+          "node",
+          "node_modules/vite/bin/vite.js",
+          "build"
+        ],
+        "exit_code": 0,
+        "prefix": "regression-4",
+        "stdout_sha256": "9ad0b3b0ed7a98750f5334b6b891cdeb389443c2fbdd267b66a73e0cad9c6ffa",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_sha256": "3ff31f887f6ea5cb6c39b6d2a52aa58715069e370ef7fac0c373b990aea8c4d6",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "b384c869d92f43b038689e98979009924820b825569319f610102f59185d2700"
+  }
+}

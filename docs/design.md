@@ -89,6 +89,10 @@ database/05_functions.sql 提供 calculate_study_minutes 与 process_expired_res
 
 process_expired_reservations(p_now, p_user_id DEFAULT NULL) 返回 no_show_count、completed_count、restricted_count：BOOKED 预约在开始后 15 分钟截止时刻仍无签到时置 NO_SHOW、updated_at 为 p_now，并写入 created_at 为截止时刻的唯一违约；按违约时间在 (违约时间减 30 天, 违约时间] 内达到第 3 次且 restricted_until 为空或不晚于该违约时间时设置 restricted_until 为违约时间加 7 天；CHECKED_IN 预约到计划结束时间结算为 COMPLETED 且 check_out_time 为计划结束时间。函数在调用方事务内执行，重复扫描幂等。p_user_id 为空时处理全部用户，用于周期任务；提供时只处理该用户，用于创建预约前的按需处理。应用层默认不启动周期任务，仅当 QUIETSEAT_EXPIRY_INTERVAL_SECONDS 为正整数时随生命周期周期调用，避免对演示或测试库按真实时间自动改写数据。A12 的管理员解除限制与原因审计由 M6 提供。
 
+## 状态机与更新时间触发器
+
+database/06_triggers.sql 在数据库层守卫预约状态机：reservations_state_guard 只允许 BOOKED→CHECKED_IN、BOOKED→CANCELLED、BOOKED→NO_SHOW、CHECKED_IN→COMPLETED 以及非终态同状态更新；COMPLETED、CANCELLED、NO_SHOW 终态行拒绝任何 UPDATE，非法转换与终态回退抛出 check_violation 且不改变原行。reservations_updated_at 与 users_updated_at 触发器在 UPDATE 未显式改变 updated_at 时赋值为 now()，显式指定 updated_at 时保留该值，确保服务注入时钟、过期处理受控时钟与既有测试断言一致。M6.2 的审计触发器将在同一文件扩展。
+
 ## 界面验收基线
 
 以 #176B52 松绿、#F6F8F6 暖白、#172B25 正文为基础。学生端按登录、首页、空间探索、选座、我的预约、个人统计组织，管理端使用侧栏加工作区。Vue Router、Tailwind CSS、Lucide 和 ECharts 在对应阶段确认后引入。

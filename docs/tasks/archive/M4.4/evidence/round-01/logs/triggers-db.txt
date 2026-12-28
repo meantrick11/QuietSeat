@@ -1,0 +1,41 @@
+M4.4 状态机与更新时间触发器真实数据库验证（quietseat_test；凭据仅经临时进程环境变量提供，不落盘不打印）
+
+$ cd backend && ../.venv/Scripts/python.exe -B -m pytest -p no:cacheprovider --collect-only -q tests/test_triggers.py
+tests/test_triggers.py::test_trigger_script_and_init_order
+tests/test_triggers.py::test_real_db_trigger_definitions_exist
+tests/test_triggers.py::test_real_db_legal_transitions_and_updated_at
+tests/test_triggers.py::test_real_db_illegal_transitions_and_terminal_immutability_rejected
+
+4 tests collected in 0.12s
+collect_exit=0
+
+$ cd backend && ../.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider tests/test_triggers.py
+....                                                                     [100%]
+4 passed in 4.42s
+pytest_exit=0
+
+$ psql ... 触发器清单与定义
+reservations_state_guard on reservations : CREATE TRIGGER reservations_state_guard BEFORE UPDATE ON public.reservations FOR EACH ROW EXECUTE FUNCTION guard_reservation_transition()
+reservations_updated_at on reservations : CREATE TRIGGER reservations_updated_at BEFORE UPDATE ON public.reservations FOR EACH ROW EXECUTE FUNCTION set_updated_at()
+users_updated_at on users : CREATE TRIGGER users_updated_at BEFORE UPDATE ON public.users FOR EACH ROW EXECUTE FUNCTION set_updated_at()
+psql_exit=0
+
+$ psql ... 基线与临时数据残留快照
+sessions=0
+room_closures=0
+study_rooms=5
+temp_rooms=0
+room_schedules=35
+seats=216
+audit_logs=0
+restricted_users=60
+users=302
+temp_users=0
+violations=800
+checked_in=100
+booked=300
+reservations=10000
+no_show=800
+cancelled=800
+completed=8000
+psql_exit=0

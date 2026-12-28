@@ -1,0 +1,15 @@
+M4.4 触发器启用后预约接口回环复核：uvicorn 127.0.0.1:8000（test 配置档与时间依赖覆盖，周期任务未启用）经 Vite 127.0.0.1:5173 代理，临时账号口令与会话令牌不记录
+
+GET /api/health -> 200 {'service': 'quietseat', 'status': 'ok'}
+POST /api/auth/login -> 200
+POST /api/reservations -> 201 status=BOOKED
+POST cancel -> 200 status=CANCELLED
+重复 cancel -> 200 响应不变=True
+POST /api/reservations（第二张） -> 201 status=BOOKED
+13:50 check-in -> 200 status=CHECKED_IN
+14:30 check-out -> 200 status=COMPLETED
+已完成 cancel -> 409 code=RESERVATION_STATE_CONFLICT
+数据库预约状态: [(20867, 'CANCELLED'), (20868, 'COMPLETED')]
+清理：已删除本轮临时数据，清理后 users=302 reservations=10000
+verify_exit=0
+清理：已停止本次启动的 uvicorn 与 Vite，127.0.0.1:8000 与 5173 已释放

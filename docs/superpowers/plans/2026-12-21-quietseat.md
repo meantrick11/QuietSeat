@@ -56,7 +56,7 @@ M0.1～M0.4 已归档，进入 M1 前先确认 [M0 阶段验收](../../milestone
 - [x] M4.1 建立 tests/test_reservations.py，覆盖 A08～A11。实现 app/services/reservations.py 与 repositories/reservations.py，按技术设计加锁、核算额度、映射冲突并回滚。
 - [x] M4.2 在 app/api/reservations.py 提供创建、本人列表、详情、取消、签到、签退。以条件更新保证重复请求不改变终态。
 - [x] M4.3 在 database/05_functions.sql 增加 process_expired_reservations 和 calculate_study_minutes，配合 app/services/expiry.py 周期与按需调用。tests/test_expiry.py 使用受控时钟验证 A10、A12。
-- [ ] M4.4 新建 database/06_triggers.sql，阻止非法回退并维护 updated_at。测试直接 SQL 修改终态被拒绝，补充初始化入口。
+- [x] M4.4 新建 database/06_triggers.sql，阻止非法回退并维护 updated_at。测试直接 SQL 修改终态被拒绝，补充初始化入口。
 
 **退出条件**　A08～A12 通过。每次失败前后对比预约、违约、限制记录，确认不发生部分提交。保存边界测试输出。
 

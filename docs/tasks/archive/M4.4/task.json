@@ -1,0 +1,96 @@
+{
+  "id": "M4.4",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m4.4-state-triggers",
+  "base": "299a6d0cdedae3e5cd5707f731847e595689bad1",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2",
+    "M4.3"
+  ],
+  "required": [
+    "api",
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-28T13:35:34+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "M4.3 已验收并归档，启动 M4.4 状态机与更新时间触发器计划"
+    },
+    {
+      "time": "2026-12-28T13:36:19+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T13:37:10+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M4.4 实施，按计划口径执行，完成后直接停在验收。"
+    },
+    {
+      "time": "2026-12-28T13:40:57+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T13:44:48+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T13:45:00+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T14:08:45+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M4.4，允许提交并推送任务分支",
+      "number": 1,
+      "sealed": "851c3cc2484e3d047d96d7ae1f87f160aaa2df89d16bd0e409238d3085209120"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "plan_hash": "8de4a7ccdea56ad79a675b74a9390b22ed82cb11a17383d89bfe1667c9029c45",
+  "snapshot": "fcafe264d7a1548410886b6adce2e33b197a2faaa4012fc537b26d9a0e58b10f"
+}

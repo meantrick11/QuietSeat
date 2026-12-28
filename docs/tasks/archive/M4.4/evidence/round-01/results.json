@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "回环 uvicorn（test 配置档与时间依赖覆盖，周期任务未启用）经 Vite 代理：健康 200，登录 200，创建 201 BOOKED，取消 200 CANCELLED 且重复取消 200 响应不变，第二张创建 201，13:50 签到 200 CHECKED_IN，14:30 签退 200 COMPLETED，已完成取消 409 RESERVATION_STATE_CONFLICT；数据库终态为 CANCELLED 与 COMPLETED，清理后 users=302、reservations=10000，进程停止且端口释放",
+    "evidence": "logs/trigger-api.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "tests/test_triggers.py 4 passed：脚本与初始化顺序断言通过，reservations_state_guard、reservations_updated_at、users_updated_at 触发器存在且定义正确；直接 SQL 合法转换 BOOKED→CHECKED_IN/CANCELLED/NO_SHOW、CHECKED_IN→COMPLETED 与同状态更新成功，BOOKED→COMPLETED、CHECKED_IN→BOOKED/CANCELLED/NO_SHOW、COMPLETED/CANCELLED/NO_SHOW 终态回退与终态字段及 updated_at 修改均被 check_violation 拒绝且原行不变；updated_at 未显式指定时更新为当前时间、显式值（含受控时间）保留；执行后 users=302、temp_users=0、study_rooms=5、temp_rooms=0、seats=216、room_schedules=35、room_closures=0、reservations=10000（BOOKED 300、CHECKED_IN 100、COMPLETED 8000、CANCELLED 800、NO_SHOW 800）、violations=800、restricted_users=60、audit_logs=0、sessions=0 与基线一致且序列未重置",
+    "evidence": "logs/triggers-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 127535ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 140ms",
+    "evidence": "logs/static.txt"
+  }
+}

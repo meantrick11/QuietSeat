@@ -1,0 +1,10 @@
+M4.1 既有 API 回环复核：uvicorn 127.0.0.1:8000（test 配置档）经 Vite 127.0.0.1:5173 代理，本项不新增预约路由，临时账号口令不记录
+
+GET /api/health -> 200 {'service': 'quietseat', 'status': 'ok'}
+POST /api/auth/login -> 200
+GET /api/auth/me -> 200 role=STUDENT
+GET /api/rooms -> 200 total=5
+GET /api/reservations（M4.2 尚未提供） -> 404 {'code': 'NOT_FOUND', 'message': 'Not Found'}
+清理：已删除本轮临时账号与会话
+verify_exit=0
+清理：已停止本次启动的 uvicorn 与 Vite，127.0.0.1:8000 与 5173 已释放

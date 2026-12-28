@@ -1,0 +1,91 @@
+{
+  "id": "M3.3",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m3.3-rooms-availability",
+  "base": "9f81e9dfd1d88dd2319293192bf1701c78879809",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2"
+  ],
+  "required": [
+    "api",
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-28T04:15:59+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "M3.2 已验收并归档，启动 M3.3 可用座位函数与房间查询接口计划"
+    },
+    {
+      "time": "2026-12-28T04:16:31+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T07:57:06+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M3.3 实施，房间只读接口要求已登录会话，完成后直接停在验收，无需中途重复确认。"
+    },
+    {
+      "time": "2026-12-28T08:00:27+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T08:02:25+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T08:02:33+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T09:42:16+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收M3.3，并开始下一个阶段的计划",
+      "number": 1,
+      "sealed": "58c20e2da879dd95c5110c797ce8b2a38117bde360bfdc84da40b2a60417c2ae"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "plan_hash": "7c926a19b8a0c63b612f1f15f304c7241230ef97103b52f9a9dc4629489ee069",
+  "snapshot": "5be79431761552e810c2d654c0ffc0a248f1b0b92c327f28dd54cdd7b43c920b"
+}

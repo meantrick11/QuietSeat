@@ -1,0 +1,18 @@
+M3.3 房间接口回环复核：uvicorn 127.0.0.1:8000（test 配置档）经 Vite 127.0.0.1:5173 代理，临时账号口令不记录
+
+未登录 GET /api/rooms -> 401 {'code': 'UNAUTHENTICATED', 'message': '请先登录'}
+POST /api/auth/login -> 200
+已登录 GET /api/rooms -> 200 total=5 items=5
+GET /api/rooms/3/schedule -> 200 total=7 first={'weekday': 1, 'open_time': '08:00', 'close_time': '22:00'}
+GET /api/rooms/3 -> 200 has_layout=True schedule=7
+GET /api/rooms/3/availability -> 200 available_count=48 sql=48
+GET /api/rooms/3/seats -> 200 total=48 available_count=48 available_true=48 sql=48
+GET /api/rooms?times -> 200 room_available_count=48 sql=48
+筛选 {'has_power': 'true'} -> availability=23 seats_available=23 seats_total=23 sql=23
+筛选 {'is_window': 'true'} -> availability=7 seats_available=7 seats_total=7 sql=7
+筛选 {'is_quiet': 'true'} -> availability=16 seats_available=16 seats_total=16 sql=16
+缺少偏移 GET availability -> 422 {'code': 'VALIDATION_ERROR', 'message': 'start_time 必须为带偏移量的 ISO 8601 时间'}
+不存在房间 GET /api/rooms/999999999 -> 404 {'code': 'NOT_FOUND', 'message': '房间不存在'}
+清理：已删除本轮临时账号与会话
+verify_exit=0
+清理：已停止本次启动的 uvicorn 与 Vite，127.0.0.1:8000 与 5173 已释放

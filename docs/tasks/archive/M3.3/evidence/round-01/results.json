@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "回环 uvicorn（test 配置档）经 Vite 代理：未登录 GET /api/rooms 返回 401 UNAUTHENTICATED，登录后列表 200 total=5，房间 3 的开放计划 200 total=7、详情含 layout_config 与 7 天计划，availability=48、seats available_count=48 available_true=48、列表 available_count=48 均与 SQL 函数 48 一致；设施筛选 has_power/is_window/is_quiet 分别 23、7、16 与 SQL 一致；无偏移时间 422 VALIDATION_ERROR，不存在房间 404 NOT_FOUND；已停止本次进程并清理临时账号",
+    "evidence": "logs/rooms-api.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "tests/test_rooms.py 4 passed：函数签名与返回列正确，临时场景中 BOOKED 与 CHECKED_IN 预约座位、维修、停用、闭馆、未开放、跨日与逆序区间均不可选，相邻时段释放；演示房间 2026-12-28 14:00-15:00 可用 48（电源 23、靠窗 7），开放外、跨日与逆序均 0；执行后 users=302、temp_users=0、study_rooms=5、temp_rooms=0、seats=216、room_schedules=35、room_closures=0、reservations=10000、violations=800、audit_logs=0、sessions=0 与基线一致，自增序列正常增长未重置",
+    "evidence": "logs/rooms-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 16508ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 128ms",
+    "evidence": "logs/static.txt"
+  }
+}

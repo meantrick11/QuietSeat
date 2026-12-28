@@ -1,0 +1,33 @@
+M3.3 可用座位函数与房间接口真实数据库验证（quietseat_test；凭据仅经临时进程环境变量提供，不落盘不打印）
+
+$ cd backend && ../.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider tests/test_rooms.py
+....                                                                     [100%]
+4 passed in 6.67s
+pytest_exit=0
+
+$ psql ... get_available_seats 存在性与签名
+get_available_seats TABLE(seat_id bigint, seat_number character varying, position_x integer, position_y integer, rotation smallint, has_power boolean, is_window boolean, is_quiet boolean)
+psql_exit=0
+
+$ psql ... 演示房间有效时段与边界查询（2026-12-28 为周一，房间 08:00-22:00 开放）
+valid_14_15=48
+has_power_14_15=23
+is_window_14_15=7
+outside_hours=0
+cross_day=0
+reversed_range=0
+psql_exit=0
+
+$ psql ... 基线与临时数据残留快照
+users=302
+temp_users=0
+study_rooms=5
+temp_rooms=0
+seats=216
+room_schedules=35
+room_closures=0
+reservations=10000
+violations=800
+audit_logs=0
+sessions=0
+psql_exit=0

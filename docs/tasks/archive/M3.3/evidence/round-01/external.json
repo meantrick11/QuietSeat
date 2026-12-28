@@ -1,0 +1,10 @@
+{
+  "rooms-db.txt": {
+    "raw": "70c00c400237a93bca723f706cdf4cc6406730a18f856006dec23204d16f9ffe",
+    "delivery": "9ba72e1492c5696a18aeb079e6cca0479086757e1b84f404c60b7c72fbc30b01"
+  },
+  "rooms-api.txt": {
+    "raw": "012ace8bc35cd07aa4a6c30485e304fc8019979994cc7e2740e8ddbd48903e58",
+    "delivery": "613986a892606d1f5b2c427ec10c2b645e6981c37a544d320d1ea528a9833212"
+  }
+}

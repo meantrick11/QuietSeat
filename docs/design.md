@@ -1,6 +1,6 @@
 # 系统设计与接口约定
 
-已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，以及房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability。其余为后续开发契约。
+已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability，以及预约接口 POST /api/reservations、GET /api/reservations、GET /api/reservations/{id}、POST /api/reservations/{id}/cancel、POST /api/reservations/{id}/check-in、POST /api/reservations/{id}/check-out。其余为后续开发契约。
 
 ## 数据流
 
@@ -74,6 +74,14 @@ database/05_functions.sql 定义 STABLE SQL 函数 get_available_seats(p_room_id
 4. 审计只允许业务字段，用事务内操作人上下文区分学生、管理员与后台任务。不得写登录密钥或会话令牌。
 
 已实现的服务层约定：app/services/reservations.py 提供 create_reservation、list_reservations、get_reservation、cancel_reservation、check_in_reservation 与 finish_reservation，接收可注入当前时间并按 Asia/Shanghai 计算日期；数据访问位于 app/repositories/reservations.py，全部经 transaction() 事务边界。创建按用户 FOR UPDATE、房间 FOR SHARE、座位 FOR SHARE 的固定顺序加锁并重检 R01～R06；R05 当日额度按 BOOKED、CHECKED_IN 预约时长与 COMPLETED 实际时长累计且不超过 480 分钟。规则不符返回 422 INVALID_RESERVATION，停用或受限返回 403 ACCOUNT_DISABLED 或 ACCOUNT_RESTRICTED，冲突与额度返回 409 SEAT_TIME_CONFLICT、USER_TIME_CONFLICT 或 DAILY_QUOTA_EXCEEDED。取消仅限本人 BOOKED 且当前早于开始时间；签到窗口为开始前 10 分钟至开始后 15 分钟含左不含右；提前结束限已签到且当前不早于开始不晚于计划结束。重复签到、取消或结束返回当前记录且不改变终态与首次时间戳，跨状态动作返回 409 RESERVATION_STATE_CONFLICT；他人预约统一返回 404 NOT_FOUND。预约 HTTP 路由由 M4.2 提供，到期结算与限制触发由 M4.3 提供，终态回退触发器由 M4.4 提供。
+
+## 预约接口
+
+预约接口均要求已登录会话，操作人取自当前用户，未登录返回 401；请求体禁止额外字段，客户端不能传入用户标识或服务端时间。服务端当前时间由可覆盖依赖提供，默认取真实 UTC 时间，测试与回环证据可覆盖。
+
+- POST /api/reservations 接收 seat_id、start_time、end_time（带偏移 ISO 8601），成功返回 201 与预约表示：id、seat_id、start_time、end_time、status、check_in_time、check_out_time、cancelled_at、cancel_reason、created_at、updated_at，不返回 user_id 等内部字段；规则错误 422 INVALID_RESERVATION，停用或受限 403 ACCOUNT_DISABLED 或 ACCOUNT_RESTRICTED，座位冲突、用户冲突与额度 409 SEAT_TIME_CONFLICT、USER_TIME_CONFLICT、DAILY_QUOTA_EXCEEDED。
+- GET /api/reservations 支持 page、page_size，默认第 1 页每页 20 条且上限 100，返回 items 与 total，仅含当前用户记录并按开始时间倒序；GET /api/reservations/{id} 仅本人可见，他人或不存在统一返回 404 NOT_FOUND。
+- POST /api/reservations/{id}/cancel、check-in、check-out 复用 M4.1 条件更新服务，成功返回 200 与更新后的预约表示；同一动作重复调用返回 200 当前记录且不改变终态与首次时间戳，跨状态动作返回 409 RESERVATION_STATE_CONFLICT，他人记录返回 404；管理取消、到期结算与限制触发分别属于后续任务。
 
 ## 界面验收基线
 

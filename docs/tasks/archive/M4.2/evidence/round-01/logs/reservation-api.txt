@@ -1,0 +1,24 @@
+M4.2 预约接口回环复核：uvicorn 127.0.0.1:8000（test 配置档与时间依赖覆盖）经 Vite 127.0.0.1:5173 代理，临时账号口令与会话令牌不记录
+
+未登录 POST /api/reservations -> 401 {'code': 'UNAUTHENTICATED', 'message': '请先登录'}
+POST /api/auth/login（actor） -> 200
+POST /api/auth/login（other） -> 200
+POST /api/reservations -> 201 id=20451 status=BOOKED keys_ok=True
+GET /api/reservations -> 200 total=1
+GET /api/reservations/20451 -> 200 status=BOOKED
+POST cancel -> 200 status=CANCELLED
+重复 cancel -> 200 响应不变=True
+已取消记录 check-in -> 409 code=RESERVATION_STATE_CONFLICT
+他人 GET detail -> 404 code=NOT_FOUND
+POST /api/reservations（第二张） -> 201 id=20452
+13:49:59 check-in -> 409 code=RESERVATION_STATE_CONFLICT
+13:50:00 check-in -> 200 status=CHECKED_IN
+重复 check-in -> 200 响应不变=True
+14:30:00 check-out -> 200 status=COMPLETED
+重复 check-out -> 200 响应不变=True
+已完成记录 cancel -> 409 code=RESERVATION_STATE_CONFLICT
+他人重订余段 15:30-16:30 -> 201 status=BOOKED
+最终列表 actor total=2 other total=1
+清理：已删除本轮临时房间、预约、账号与会话，清理后 users=302 sessions=0
+verify_exit=0
+清理：已停止本次启动的 uvicorn 与 Vite，127.0.0.1:8000 与 5173 已释放

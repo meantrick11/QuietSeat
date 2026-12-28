@@ -3,8 +3,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import auth, rooms
+from app.api import auth, reservations, rooms
 from app.services.auth import AuthError
+from app.services.reservations import ReservationError
 from app.services.rooms import RoomQueryError
 
 
@@ -26,6 +27,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="静隅 QuietSeat", version="0.1.0")
     app.include_router(auth.router, prefix="/api")
     app.include_router(rooms.router, prefix="/api")
+    app.include_router(reservations.router, prefix="/api")
     app.add_api_route("/api/health", health, methods=["GET"], tags=["系统"])
 
     @app.exception_handler(AuthError)
@@ -34,6 +36,10 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(RoomQueryError)
     async def room_error_handler(request: Request, exc: RoomQueryError) -> JSONResponse:
+        return JSONResponse(status_code=exc.status_code, content={"code": exc.code, "message": exc.message})
+
+    @app.exception_handler(ReservationError)
+    async def reservation_error_handler(request: Request, exc: ReservationError) -> JSONResponse:
         return JSONResponse(status_code=exc.status_code, content={"code": exc.code, "message": exc.message})
 
     @app.exception_handler(StarletteHTTPException)

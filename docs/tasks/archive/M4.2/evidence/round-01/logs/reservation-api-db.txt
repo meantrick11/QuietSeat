@@ -1,0 +1,35 @@
+M4.2 预约接口真实数据库验证（quietseat_test；凭据仅经临时进程环境变量提供，不落盘不打印）
+
+$ cd backend && ../.venv/Scripts/python.exe -B -m pytest -p no:cacheprovider --collect-only -q tests/test_reservations.py tests/test_reservations_api.py
+tests/test_reservations.py::test_real_db_a08_time_and_eligibility_rules
+tests/test_reservations.py::test_real_db_a09_quota_and_conflict_mapping
+tests/test_reservations.py::test_real_db_r05_quota_counts_statuses
+tests/test_reservations.py::test_real_db_a10_check_in_window_and_idempotent
+tests/test_reservations.py::test_real_db_a11_early_finish_rebook_and_state
+tests/test_reservations.py::test_real_db_ownership_and_state_conflicts
+tests/test_reservations_api.py::test_real_db_api_auth_and_create_validation
+tests/test_reservations_api.py::test_real_db_api_list_detail_pagination_and_ownership
+tests/test_reservations_api.py::test_real_db_api_cancel_checkin_checkout_and_idempotency
+tests/test_reservations_api.py::test_real_db_api_conflict_and_quota_mapping
+
+10 tests collected in 0.47s
+collect_exit=0
+
+$ cd backend && ../.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider tests/test_reservations.py tests/test_reservations_api.py
+..........                                                               [100%]
+10 passed in 19.81s
+pytest_exit=0
+
+$ psql ... 基线与临时数据残留快照
+users=302
+temp_users=0
+study_rooms=5
+temp_rooms=0
+seats=216
+room_schedules=35
+room_closures=0
+reservations=10000
+violations=800
+audit_logs=0
+sessions=0
+psql_exit=0

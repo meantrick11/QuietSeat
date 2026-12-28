@@ -83,6 +83,12 @@ database/05_functions.sql 定义 STABLE SQL 函数 get_available_seats(p_room_id
 - GET /api/reservations 支持 page、page_size，默认第 1 页每页 20 条且上限 100，返回 items 与 total，仅含当前用户记录并按开始时间倒序；GET /api/reservations/{id} 仅本人可见，他人或不存在统一返回 404 NOT_FOUND。
 - POST /api/reservations/{id}/cancel、check-in、check-out 复用 M4.1 条件更新服务，成功返回 200 与更新后的预约表示；同一动作重复调用返回 200 当前记录且不改变终态与首次时间戳，跨状态动作返回 409 RESERVATION_STATE_CONFLICT，他人记录返回 404；管理取消、到期结算与限制触发分别属于后续任务。
 
+## 过期结算与学习时长
+
+database/05_functions.sql 提供 calculate_study_minutes 与 process_expired_reservations。calculate_study_minutes 对空值返回 0，其余按签到与计划开始较晚者至签退与计划结束较早者的区间向下取整分钟并最小为 0；R05 已完成分钟与后续统计共用该函数。
+
+process_expired_reservations(p_now, p_user_id DEFAULT NULL) 返回 no_show_count、completed_count、restricted_count：BOOKED 预约在开始后 15 分钟截止时刻仍无签到时置 NO_SHOW、updated_at 为 p_now，并写入 created_at 为截止时刻的唯一违约；按违约时间在 (违约时间减 30 天, 违约时间] 内达到第 3 次且 restricted_until 为空或不晚于该违约时间时设置 restricted_until 为违约时间加 7 天；CHECKED_IN 预约到计划结束时间结算为 COMPLETED 且 check_out_time 为计划结束时间。函数在调用方事务内执行，重复扫描幂等。p_user_id 为空时处理全部用户，用于周期任务；提供时只处理该用户，用于创建预约前的按需处理。应用层默认不启动周期任务，仅当 QUIETSEAT_EXPIRY_INTERVAL_SECONDS 为正整数时随生命周期周期调用，避免对演示或测试库按真实时间自动改写数据。A12 的管理员解除限制与原因审计由 M6 提供。
+
 ## 界面验收基线
 
 以 #176B52 松绿、#F6F8F6 暖白、#172B25 正文为基础。学生端按登录、首页、空间探索、选座、我的预约、个人统计组织，管理端使用侧栏加工作区。Vue Router、Tailwind CSS、Lucide 和 ECharts 在对应阶段确认后引入。

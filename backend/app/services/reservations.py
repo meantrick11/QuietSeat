@@ -7,6 +7,7 @@ import psycopg
 
 from app import database
 from app.repositories import reservations as repository
+from app.services import expiry as expiry_service
 
 SHANGHAI = timezone(timedelta(hours=8))
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -106,6 +107,7 @@ def create_reservation(
     local_start = start_time.astimezone(SHANGHAI)
     local_end = end_time.astimezone(SHANGHAI)
     duration_minutes = (end_time - start_time).total_seconds() / 60
+    expiry_service.process_expired_reservations(now=current, user_id=user_id, profile=profile)
     with database.transaction(profile) as conn:
         user = repository.lock_user(conn, user_id)
         _require_eligible(user, current)

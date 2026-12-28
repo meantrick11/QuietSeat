@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "回环 uvicorn（test 配置档与时间依赖覆盖，周期任务未启用）经 Vite 代理：GET /api/health 200，登录 200，受控时钟 10:00 创建预约 201 并触发当前用户按需过期处理，原 08:00-09:00 预约详情变为 NO_SHOW 且 updated_at=10:00、违约 created_at=08:15，列表 total=2（BOOKED 与 NO_SHOW）；清理后 users=302、reservations=10000、violations=800，进程已停止并释放端口",
+    "evidence": "logs/expiry-api.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "tests/test_expiry.py 7 passed：学习分钟空值与夹取与向下取整及 13:55-15:00 得 60；A10 14:14:59 仍 BOOKED、14:15 置 NO_SHOW updated_at=当前时间且违约 created_at=截止时刻、重复扫描计数 0 且违约仅 1 条；CHECKED_IN 16:59:59 不变、17:00 结算 COMPLETED 且 check_out=17:00 与学习分钟 180、重复扫描无新增；A12 窗口外 35 天旧违约不计、30 天内第 3 次违约设置 7 天限制、限制期内不提前重置、重复扫描幂等、限制期创建被拒且过期后预约成功；创建前按需处理当前用户过期记录、周期循环停止与异常记录、环境变量解析通过；执行后 users=302、temp_users=0、study_rooms=5、temp_rooms=0、seats=216、room_schedules=35、room_closures=0、reservations=10000（BOOKED 300、CHECKED_IN 100、COMPLETED 8000、CANCELLED 800、NO_SHOW 800）、violations=800、restricted_users=60、audit_logs=0、sessions=0 与基线一致且序列未重置",
+    "evidence": "logs/expiry-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 111675ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 138ms",
+    "evidence": "logs/static.txt"
+  }
+}

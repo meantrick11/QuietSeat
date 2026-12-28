@@ -83,6 +83,10 @@ npm.cmd --cache .cache/npm --prefix frontend run dev
 
 认证用户可通过 POST /api/reservations 创建预约，GET /api/reservations 分页查看本人预约（page、page_size，返回 items 与 total），GET /api/reservations/{id} 查看本人详情，POST /api/reservations/{id}/cancel、check-in、check-out 执行取消、签到与签退。创建成功返回 201 与预约表示且不含内部归属字段；规则错误 422，停用或受限 403，座位与用户冲突及额度 409，未登录 401，他人记录或不存在 404；重复取消、签到、签退返回 200 当前记录且不改变终态与首次时间戳，跨状态动作 409。预约接口的当前时间由服务端提供，客户端不能指定。
 
+## 过期处理与学习时长
+
+database/05_functions.sql 提供 calculate_study_minutes 与 process_expired_reservations。未签到预约在开始后 15 分钟截止时刻记违约并释放，滚动 30 天内第 3 次违约设置 7 天限制；已签到预约到期按计划结束时间结算，重复扫描幂等。创建预约前会按当前用户按需处理过期记录；周期任务默认关闭，仅当进程环境变量 `QUIETSEAT_EXPIRY_INTERVAL_SECONDS` 为正整数时随应用生命周期按间隔全量扫描，避免对演示或测试数据按真实时间自动改写。R05 已完成时长统一调用 calculate_study_minutes；管理员解除限制与审计属于后续管理功能。
+
 ## 验证
 
 ```powershell
@@ -93,7 +97,7 @@ Pop-Location
 npm.cmd --cache .cache/npm --prefix frontend run build
 ```
 
-第一条只使用 Python 标准库。第二组验证后端，其中数据库、认证、房间与预约用例按上文临时提供 TEST_DATABASE_URL 与 PGPASSWORD，仅连接 quietseat_test，认证与预约用例会创建并清理本轮临时测试账号、房间与预约数据。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表；健康检查不读取数据库配置。
+第一条只使用 Python 标准库。第二组验证后端，其中数据库、认证、房间、预约与过期用例按上文临时提供 TEST_DATABASE_URL 与 PGPASSWORD，仅连接 quietseat_test，认证与预约用例会创建并清理本轮临时测试账号、房间与预约数据。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表；健康检查不读取数据库配置。
 
 ## 目录
 

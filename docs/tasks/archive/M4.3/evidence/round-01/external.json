@@ -1,0 +1,10 @@
+{
+  "expiry-db.txt": {
+    "raw": "75707a20b3713cafc98a762a5dd4da3fa69a39a9630dff262cb92e07931ddfc6",
+    "delivery": "e781d10726fdf6d7694e5f5961ca017ae1548ad4f21a86d13952bea14a2bfb74"
+  },
+  "expiry-api.txt": {
+    "raw": "f176c828cc7f6c1c1a8b8e57e9790d62e52bf3102125cd77e61a3c9859b9a458",
+    "delivery": "893c0500f9e48a1b766f3e3834e440aa3290caf3b17bf06815c172769fed7067"
+  }
+}

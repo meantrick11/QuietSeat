@@ -51,6 +51,13 @@ const exploreTarget = computed(() => ({
   query: serializeTimeQuery(state.value),
 }))
 
+function roomTarget(roomId: number) {
+  return {
+    path: `/rooms/${roomId}`,
+    query: { ...serializeTimeQuery(state.value), from: 'home' },
+  }
+}
+
 const { rooms, total, loading, errorMessage, reload } = useRoomQuery(() => ({
   ...state.value,
   power: false,
@@ -105,7 +112,7 @@ const displayName = computed(() => user.value?.real_name || '同学')
         </template>
       </StatePanel>
       <div v-else class="roomList">
-        <RoomCard v-for="room in visibleRooms" :key="room.id" :room="room" />
+        <RoomCard v-for="room in visibleRooms" :key="room.id" :room="room" :to="roomTarget(room.id)" />
       </div>
     </div>
   </StudentLayout>

@@ -1,0 +1,22 @@
+$ node node_modules/vue-tsc/bin/vue-tsc.js --noEmit
+$ node node_modules/vite/bin/vite.js build
+[stdout]
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 89 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                                0.57 kB │ gzip:  0.36 kB
+dist/assets/index-CKvautWI.css                                                26.74 kB │ gzip:  6.20 kB
+dist/assets/FacilityFilters.vue_vue_type_script_setup_true_lang-ATBM63UH.js    0.86 kB │ gzip:  0.55 kB
+dist/assets/useRoomQuery-DddGlHEJ.js                                           1.64 kB │ gzip:  1.02 kB
+dist/assets/Pending-BSOFWXKs.js                                                1.68 kB │ gzip:  1.01 kB
+dist/assets/Home-UsjMSjmf.js                                                   2.86 kB │ gzip:  1.59 kB
+dist/assets/Login-DYzp6UCp.js                                                  3.45 kB │ gzip:  1.80 kB
+dist/assets/Explore-MWRKu0LV.js                                                3.56 kB │ gzip:  1.78 kB
+dist/assets/illustrations-GSzy8zNJ.js                                          4.45 kB │ gzip:  2.30 kB
+dist/assets/rooms-BsfxdSG_.js                                                 12.67 kB │ gzip:  5.11 kB
+dist/assets/SeatMapView-CjzHzCH2.js                                           29.61 kB │ gzip: 10.89 kB
+dist/assets/index-BjYz0Tbn.js                                                102.29 kB │ gzip: 40.06 kB
+✓ built in 899ms
+exit=0

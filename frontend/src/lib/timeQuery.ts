@@ -267,3 +267,116 @@ export function filterRooms<T extends RoomQueryLike>(rooms: T[], state: ExploreQ
     return haystack.includes(keyword)
   })
 }
+
+export type MapOrigin = 'home' | 'explore'
+
+export interface MapQueryState extends ExploreQueryState {
+  from: MapOrigin
+}
+
+export function parseMapQuery(raw: Record<string, unknown>, now: Date): MapQueryState {
+  const base = parseExploreQuery(raw, now)
+  return { ...base, from: pickString(raw.from) === 'home' ? 'home' : 'explore' }
+}
+
+export function serializeMapQuery(state: MapQueryState): Record<string, string> {
+  return { ...serializeExploreQuery(state), from: state.from }
+}
+
+export function buildMapReturnRoute(state: MapQueryState): { path: string; query: Record<string, string> } {
+  if (state.from === 'home') {
+    return { path: '/home', query: serializeTimeQuery(state) }
+  }
+  return { path: '/explore', query: serializeExploreQuery(state) }
+}
+
+export function parseDateKey(dateKey: string): { year: number; month: number; day: number } | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null
+  const [year, month, day] = dateKey.split('-').map(Number)
+  const check = new Date(Date.UTC(year, month - 1, day))
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null
+  return { year, month, day }
+}
+
+export function isoWeekday(dateKey: string): number | null {
+  const parts = parseDateKey(dateKey)
+  if (!parts) return null
+  const weekday = new Date(Date.UTC(parts.year, parts.month - 1, parts.day)).getUTCDay()
+  return weekday === 0 ? 7 : weekday
+}
+
+export type SelectionInvalidReason = 'outside-window' | 'invalid-duration' | 'past'
+
+export interface SelectionValidity {
+  valid: boolean
+  reason: 'ok' | SelectionInvalidReason
+}
+
+export function selectionValidity(now: Date, selection: TimeSelection): SelectionValidity {
+  const current = shanghaiParts(now)
+  const validDates = dayOptions(now).map((option) => option.value)
+  if (!validDates.includes(selection.date)) return { valid: false, reason: 'outside-window' }
+  const startMinute = parseTime(selection.start)
+  const endMinute = parseTime(selection.end)
+  if (startMinute === null || endMinute === null) return { valid: false, reason: 'invalid-duration' }
+  const duration = endMinute - startMinute
+  if (duration < MIN_DURATION_MINUTES || duration > MAX_DURATION_MINUTES) {
+    return { valid: false, reason: 'invalid-duration' }
+  }
+  if (selection.date === current.date) {
+    const nowSeconds = current.hour * 3600 + current.minute * 60 + current.second
+    if (startMinute * 60 < nowSeconds) return { valid: false, reason: 'past' }
+  }
+  return { valid: true, reason: 'ok' }
+}
+
+export function formatCheckInWindow(start: string): { from: string; to: string } | null {
+  const startMinute = parseTime(start)
+  if (startMinute === null) return null
+  const from = (startMinute - 10 + 1440) % 1440
+  const to = (startMinute + 15) % 1440
+  return { from: formatTime(from), to: formatTime(to) }
+}
+
+export function formatCheckInNote(start: string): string {
+  const window = formatCheckInWindow(start)
+  if (!window) return ''
+  return `预约成功后请于 ${window.from} 起、${window.to} 前签到。`
+}
+
+export function formatDateLabel(now: Date, dateKey: string): string {
+  const option = dayOptions(now).find((item) => item.value === dateKey)
+  if (option) return option.label
+  return parseDateKey(dateKey) ? formatMonthDayCn(dateKey) : dateKey
+}
+
+export interface RoomScheduleLike {
+  weekday: number
+  open_time: string
+  close_time: string
+}
+
+function parseClock(text: string): number | null {
+  if (!/^([01]\d|2[0-3]):([0-5]\d)$/.test(text)) return null
+  const [hour, minute] = text.split(':').map(Number)
+  return hour * 60 + minute
+}
+
+export function isWithinRoomSchedule(
+  schedule: RoomScheduleLike[] | null | undefined,
+  dateKey: string,
+  start: string,
+  end: string,
+): boolean | null {
+  if (!Array.isArray(schedule) || schedule.length === 0) return null
+  const weekday = isoWeekday(dateKey)
+  if (weekday === null) return null
+  const rule = schedule.find((item) => item.weekday === weekday)
+  if (!rule) return false
+  const openMinute = parseClock(rule.open_time)
+  const closeMinute = parseClock(rule.close_time)
+  const startMinute = parseTime(start)
+  const endMinute = parseTime(end)
+  if (openMinute === null || closeMinute === null || startMinute === null || endMinute === null) return null
+  return startMinute >= openMinute && endMinute <= closeMinute && startMinute < endMinute
+}

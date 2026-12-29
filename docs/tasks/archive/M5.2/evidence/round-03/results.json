@@ -1,0 +1,27 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "真实 PostgreSQL quietseat_test 与回环服务验证：匿名 me 与错误口令 401；临时学生登录 200 STUDENT 且响应无令牌；临时单座验证室存在时 /api/rooms total=6（含临时夹具），其 /seats 在本人 BOOKED/CHECKED_IN 预约重叠时段返回 seat_available=false、/availability=0、本人预约列表返回 CHECKED_IN；非重叠时段 /seats 返回 available=true、/availability=1 且本人预约记录仍存在；缺少时间 422 VALIDATION_ERROR；退出 200 后 me 401；清理临时房间、座位、周计划、预约、账号与会话后 users=302（学生 300、管理员 2、受限 60）、rooms=5、seats=216、schedules=35、closures=0、reservations=10000、booked=300、violations=800、audit_logs=0、sessions=0、maintenance=4 与基线一致（见 logs/m52-api.txt）",
+    "evidence": "logs/m52-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 2923ms",
+    "evidence": "logs/build.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 104334ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 165ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "真实会话控制器反例：修复前测试 6 项中 2 项通过、4 项失败（BOOKED 冲突、CHECKED_IN 冲突、首次冲突恢复、持续冲突）；修复后全套前端 14 套件 65 项通过（fail 0、exit=0）。真实 PostgreSQL 浏览器验证：无本人预约时 1 座可选且 A18 可选；本人 BOOKED 预约后切换筛选显示 0 座可选、A18 为本人预约不可选、选择清除且无错误；本人 CHECKED_IN 预约显示相同一致状态；查询改到不重叠时段 16:00–18:00 后恢复 1 座可选且 A18 可选、不误判冲突；接口 seat.available、availability 与本人预约列表状态逐项一致；清理后基线恢复。未进行额外 UI 调整（见 logs/browser-flow.txt、logs/rework-prefix-fail.txt、logs/frontend-logic.txt）",
+    "evidence": "own-consistency-booked-1440.png"
+  }
+}

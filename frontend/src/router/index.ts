@@ -25,6 +25,12 @@ const router = createRouter({
       meta: { requiresAuth: true, roles: ['STUDENT'] },
     },
     {
+      path: '/rooms/:id',
+      name: 'room',
+      component: () => import('../views/student/SeatMapView.vue'),
+      meta: { requiresAuth: true, roles: ['STUDENT'] },
+    },
+    {
       path: '/pending',
       name: 'pending',
       component: () => import('../views/Pending.vue'),

@@ -1,0 +1,176 @@
+{
+  "id": "M5.2",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m5.2-seat-map",
+  "base": "e72fd2708f20d4b9fd72a0c61b20924126752eec",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2",
+    "M4.3",
+    "M4.4",
+    "M5.1"
+  ],
+  "required": [
+    "api",
+    "build",
+    "regression",
+    "static",
+    "ui"
+  ],
+  "round": 3,
+  "history": [
+    {
+      "time": "2026-12-29T08:56:41+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "M5.1 已验收并归档，开始 M5.2 座位地图计划建设"
+    },
+    {
+      "time": "2026-12-29T09:00:41+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T09:01:16+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "修正验收标准中的 AC 编号引用为 AC01 至 AC10"
+    },
+    {
+      "time": "2026-12-29T09:01:42+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T10:52:10+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准M5.2的执行"
+    },
+    {
+      "time": "2026-12-29T11:03:02+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T11:10:15+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T11:10:27+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T11:19:44+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "驳回 M5.2 本轮验收，进入局部返工：修复筛选后完整座位状态、本人预约与当前选择未同步的 P1 状态一致性问题，并补充自动化反例",
+      "number": 1,
+      "sealed": "3352471dbed0c0766f3815eeb7075779893aa61f110ecde9f73b34a50a99569b"
+    },
+    {
+      "time": "2026-12-29T11:19:54+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": "按驳回意见在已批准 M5.2 范围内局部返工，保留 round-01 证据并新建 round-02"
+    },
+    {
+      "time": "2026-12-29T11:23:29+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T11:30:50+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T11:31:03+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T13:16:29+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "Codex 复核通过可见问题但本轮暂不验收：seatMapSession 在本人预约集合计算前做一致性检查，本人有效预约与 available=true 冲突时可能以 success 展示矛盾数据，要求局部一致性返工并新增 round-03",
+      "number": 2,
+      "sealed": "33847dca27189b54a150b22c72cba07e2923af9f5f499f8abd31a87c80761b6c"
+    },
+    {
+      "time": "2026-12-29T13:16:39+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": "按复核意见在 M5.2 范围内进行本人预约一致性局部返工，保留 round-01 与 round-02 证据并新增 round-03"
+    },
+    {
+      "time": "2026-12-29T13:18:35+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T13:25:03+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T13:25:14+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T13:42:56+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M5.2，允许提交并推送任务分支。",
+      "number": 3,
+      "sealed": "a21f3bde155935911b4aef18eb7c5ee8a3bf18efbd65fa2cd22640e0a6c4c55f"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+  ],
+  "plan_hash": "cb070236e4ca8eb7320478cc9d0ed2dceeeb7d9c1fcc338eaa19485b2e37b361",
+  "snapshot": "e0382cbe455b8b0a4f1876eaf84ce54cfbbf156f79d0a8d6dcdf898596284a4d"
+}

@@ -1,0 +1,34 @@
+# 本轮验收
+
+## 环境与变更
+分支 feat/m5.2-seat-map，基线为已同步 develop e72fd27。前端复用既有 vue 3.5.43、vue-router 4.6.5、vite 7.3.6、typescript 5.9.3 与 vue-tsc 3.3.11，未新增或升级依赖，frontend/package-lock.json 未变化，frontend/package.json 仅更新 test 脚本文件列表。修改 frontend/src/api/types.ts、api/rooms.ts、components/AppHeader.vue、BottomNav.vue、RoomCard.vue、TimeQueryBar.vue、lib/timeQuery.ts、router/index.ts、styles/components.css、views/student/Home.vue 与 Explore.vue、docs/design.md 与 README.md；新增 api/reservations.ts、components/MapLegend.vue、MapTicket.vue、MapZoomControls.vue、SeatMap.vue、composables/useRoomMapQuery.ts、lib 下纯逻辑文件 seatLayout.ts、seatState.ts、viewport.ts、keyboardNav.ts、views/student/SeatMapView.vue 与 5 个纯逻辑测试文件。未修改后端、数据库结构、scripts、Harness、Git 配置或历史封存证据。
+
+真实联调仅使用 127.0.0.1:5432 的 quietseat_test、127.0.0.1:8000 测试档案 uvicorn 与 127.0.0.1:5173 Vite，均只监听回环地址。经用户批准的临时联调夹具包括带唯一标记的临时学生账号（查看者与另一预约人）以及临时房间、周计划、座位、预约与空教室，仅用于验证非零坐标与四向旋转、维修/停用、本人预约、当前不可选、入口标记与空布局；临时房间、座位、预约、临时账号与会话均已删除，演示数据未修改、序列未重置。联调结束后 Vite、API 与 PostgreSQL 已停止，8000、5173、5432 无 LISTENING 端口。临时口令只通过运行时进程环境变量传入，未落盘、未写入日志或截图。
+
+## 实测结果
+- AC01：复用 M5.1 设计变量、组件、认证状态与 401 处理、API 客户端、时间与查询逻辑，新增 /rooms/:id 路由与可点击房间卡片入口，地图页按 SeatMapView 数据编排、SeatMap SVG 渲染、MapTicket 预览、MapLegend/MapZoomControls 与纯逻辑模块分层；未修改后端、数据库、Harness、依赖或历史证据（见 logs/static.txt 与浏览器日志）。
+- AC02：vue-tsc 与 Vite 生产构建通过；package-lock.json 未变化，package.json 仅更新 test 脚本文件列表，未安装或升级依赖；工程检查通过（见 logs/build.txt、logs/static.txt）。
+- AC03：五间真实自习室静态与动态数据完全一致：静思 48、求知 44、研读 44、晨光 40、阅览 40，DOM 座位顺序、编号与 rotation 与 /seats 接口逐项匹配，阅览 A37-A40 为维修且不可选；临时夹具验证非零坐标 x=2..5、y=3..4 的 viewBox 0 0 402 172 与 0/90/180/270 四向桌椅旋转；纯测试覆盖五房规模、非零最小坐标、稀疏排布、旋转归一化与四向方向（见 logs/browser-flow.txt、logs/m52-api.txt、logs/frontend-logic.txt）。
+- AC04：设施筛选前后全部座位坐标与顺序稳定（positionsStable=true），未匹配座位保留原位并弱化不可选；状态包含可选、已选、当前不可选、维修、停用、本人预约与不符筛选，图案/纹理/徽记/文字与 aria-label 共同表达；临时夹具中本人预约优先显示“我”且不可选，另一用户预约座位仅显示当前不可选且本人预约接口只返回查看者记录，维修与停用点击无选择；页面可选数量与 availability 一致（静思电源筛选 23=接口 23，夹具零筛选显示 0 座并恢复 3 座；完整布局计算数 23 与接口一致）。
+- AC05：探索页进入地图携带日期时段、设施与搜索上下文，返回后恢复搜索关键字、筛选、卡片与时段；首页进入与返回保持首页时段；切换日期/时段清空旧选择，已选座位变为不符筛选时自动清除选择与票面；快速切换、加载骨架、空布局、筛选零结果、房间 404、离线错误与重试恢复均通过；模拟时钟聚焦后所选明天时段跨日失效，弹出“所选时段已失效”并禁用全部座位，点击“调整为最近可用时段”后恢复有效时段与 48 座布局。
+- AC06：鼠标点击选中、取消选择与取消按钮可用；键盘通过唯 roving tabindex 进入 A01，焦点环 opacity=1，方向键移动后空格选中 A02、Enter 取消；桌面 150% 缩放后拖拽平移并恢复 100% 与偏移归零；手机 150% 缩放后容器内滚动（scrollWidth 518 > clientWidth 345，scrollHeight 391 > clientHeight 261），按钮高度 44px，恢复视图回到 100% 且滚动归零；两视口均无页面水平溢出，手机地图面板底边 641px、缩放控件底边 632px、确认区顶边 651px、确认区底边 764px、导航顶边 784px 互不遮挡。
+- AC07：桌面右侧与手机底部确认区只显示真实选择信息（座位编号、设施标签、空间、日期、时段、时长、按开始前 10 分钟至开始后 15 分钟计算的签到规则），无确认预约按钮、模拟成功或模拟冲突；仅提供取消选择；未调用任何预约写入接口；本人预约仅只读复用 GET /api/reservations 分页接口匹配当前用户 BOOKED/CHECKED_IN 与时间重叠记录，页面与日志不含他人身份、令牌或凭据。
+- AC08：已提供 1440×900 的 map-default-1440.png、map-selected-1440.png、map-filter-1440.png、map-repair-1440.png、map-zoom-1440.png 与 390×844 的 map-default-390.png、map-selected-390.png、map-filter-390.png、map-repair-390.png、map-zoom-390.png 共十张核心截图；另附 fixture-states-1440.png（维修/停用/本人预约/当前不可选/四向旋转/入口）、fixture-filter-zero-1440.png、fixture-empty-room-1440.png、map-loading-1440.png、map-notfound-1440.png、map-error-1440.png、map-expired-1440.png。逐页与 Studio-map 及 Studio-map-phone 对照见 UI 联调，差异、原因与改进结果已记录。
+- AC09：frontend/tests 下新增 seatLayout.test.ts、seatState.test.ts、seatViewport.test.ts、seatKeyboard.test.ts、mapTime.test.ts 并更新测试脚本，Node 内置测试运行器实际执行 12 个套件 52 项全部通过（pass 52、fail 0、exit=0），覆盖坐标边界与四向旋转、筛选布局稳定、状态分类与选择清理、本人预约时间重叠、时间与跨日有效性、键盘方向导航、视口缩放与恢复及地图查询上下文；该项未纳入 Harness regression 且未修改 Harness（见 logs/frontend-logic.txt）。
+- AC10：static 通过（433 个文件、10 个阶段、20 组用例），build 通过，regression 通过（工程检查、backend pytest 76 passed in 115.38s、前端类型检查与构建）；回归后与最终清理后核对 users=302（学生 300、管理员 2、受限 60）、rooms=5、seats=216、schedules=35、closures=0、reservations=10000、booked=300、violations=800、audit_logs=0、sessions=0、maintenance=4 与基线一致，序列未重置；变更限于计划允许文件且凭据未进入证据（见 logs/static.txt、logs/regression.txt、logs/m52-api.txt）。
+
+## UI 联调
+原型基准均为 Codex 交接目录中的 QuietSeat-Studio.html 与 Studio-map 桌面及手机设计稿；实际截图均为真实工程运行页面。
+
+- 默认地图（map-default-1440.png、map-default-390.png）：原型基准为标题行、右上方时段选择、左侧座位面板（选择座位、数量、筛选、浅色建筑网格、4+4 中轴过道、桌椅形态座位、图例与缩放）与右侧插画确认栏；手机为单列地图与底部确认卡片。实际效果保留相同构图、比例、色彩、松绿松石桌椅描边、网格底纹与确认区层级，真实渲染静思 48 座与真实余座。存在差异：标题为真实房间与描述、日期时段来自真实查询、筛选区与图例额外包含“当前不可选/停用/不符筛选”，确认区不含原型“确认预约”主按钮与抢座冲突开关而显示仅预览说明与取消选择，演示房间 layout_config 为空故不显示原型“窗边/入口”装饰，确认栏顶部为基于房间主题的 SVG 插画。差异原因：真实数据与状态语义、移除虚假提交与模拟数据、不虚构入口位置。已修复问题：桌面占位横线改为较小辅助样式；移动端头部标题与数量同行、缩小地图高度与确认卡片高度，使页面在 390×844 下完整显示且互不遮挡；移动端缩放不再改变面板高度。剩余风险：不同系统字体渲染差异；手机页面级说明文字在初始视口可位于底部导航下方但可滚动查看。
+- 座位选中（map-selected-1440.png、map-selected-390.png）：原型基准为选中座位松绿实底、白色编号、右上勾选徽记与右侧 A18 大字、设施标签、时段与签到提示。实际效果 A18 选中态、电源标签、房间日期时段时长与“预约成功后请于 13:50 起、14:15 前签到”与原型一致，并额外显示“仅预览”标识与取消选择。差异原因：无真实提交按钮，改用可操作取消选择与预览说明；设施标签依据数据库真实布尔列（A18 仅电源，原型为模拟标签）。已修复问题：鼠标点击不再留下金色焦点环，仅键盘焦点显示高对比焦点环；取消选择按钮在手机端移动至确认主行右侧以压缩高度。剩余风险：未实现提交后的防重复与 409 恢复，属于 M5.3。
+- 设施筛选（map-filter-1440.png、map-filter-390.png）：原型基准为筛选按钮高亮、未匹配座位淡化但保持位置、数量徽记变化。实际效果点击电源后按钮激活、25 座淡化保留原位、23 座可选的徽记与 availability 接口 23 一致，布局坐标不变。差异：提示图例新增“不符筛选”项说明弱化状态，未匹配座位不可点击且 aria-label 保持状态说明。原因：满足非颜色辨识与稳定布局要求。已修复问题：所有非匹配状态（含维修、停用、本人预约）在筛选激活且不匹配时统一弱化并附加不符筛选无障碍描述。
+- 维修与不可用（map-repair-1440.png、map-repair-390.png 与 fixture-states-1440.png）：原型基准为维修橙黄斜纹、已预约灰底、本人预约暖黄虚线。实际效果阅览 A37-A40 以斜纹、陶土描边与“!”徽记显示且不可选，数量 36 与接口一致；临时夹具中 A05 维修、A06 停用交叉纹与“×”徽记、A01 本人预约暖金虚线“我”徽记、A02 他人预约仅灰底“当前不可选”、A03/A04/A07 按四向旋转展示桌椅方向，入口标记依据 layout_config 的 door=top 显示。差异：不将不可用显示为“已预约/他人预约”，而按数据依据命名当前不可选；新增停用与本人预约真实数据状态。原因：不泄漏他人身份、不伪造状态依据。已修复问题：状态同时以纹理、徽记、图例与文字表达。剩余风险：演示数据 rotation 全为 0 且无停用座位，四向旋转与停用仅通过临时夹具与纯测试验证。
+- 缩放后地图（map-zoom-1440.png、map-zoom-390.png）：原型基准为缩放控件与放大后的局部地图。实际效果桌面与手机 150% 时地图容器内部滚动（桌面 1274/849、手机 518/345），面板高度不变、页面无水平溢出、图例与缩放控件上方保持可点击，点击恢复视图回到 100% 且滚动偏移归零。差异：增加明确的“恢复视图”按钮与百分比，放大后保留完整地图比例而非重排；手机使用容器内滚动平移，桌面额外支持鼠标拖拽平移。原因：保证可恢复与手势冲突可控。已修复问题：采用固定宽高比地图视口防止缩放撑高面板导致确认区遮挡；移动端确认区固定在底部导航上方 10px 间距。剩余风险：触屏真机手势未单独测试，已通过容器 overflow 与 touch-action 设计与浏览器滚动模拟验证。
+- 关键状态与辅助证据：fixture-states-1440.png 展示本人预约、当前不可选、维修、停用、四向旋转与入口；fixture-filter-zero-1440.png 展示窗口与安静组合零结果提示及清空筛选；fixture-empty-room-1440.png 展示无座位空布局；map-loading-1440.png 展示加载中的地图加载态与保留标题数量；map-notfound-1440.png 展示不存在或停用房间；map-error-1440.png 展示离线错误与重新加载；map-expired-1440.png 展示模拟长时间停留后的时段失效与调整按钮。交互与接口对账详见 logs/browser-flow.txt 与 logs/m52-api.txt。
+
+## 回归与风险
+static 通过（工程检查 433 个文件、10 个阶段、20 组用例、链接与 SQL 引入均通过）；build 通过（vue-tsc 与 Vite 生产构建）；regression 通过（工程检查、backend pytest 76 passed in 115.38s、前端类型检查与构建）；前端纯逻辑测试 52 项通过并单独留证。遗留风险与局限：演示房间 rotation 全为 0、layout_config 为空、无 DISABLED 座位，四向旋转、入口标记与停用状态由临时夹具和纯测试验证，夹具已清理；当前不可选座位不区分他人预约、本人预约、闭馆或未开放原因，只有当前用户合法预约被标为本人预约，其余按当前不可选呈现；产品未提交预约，签到与 409 冲突处理属于 M5.3；手机触屏真机手势未单独录制，容器滚动、缩放复位与页面滚动隔离通过浏览器模拟与样式约束验证；视觉质量由 Codex 独立审查并由用户最终验收。
+
+## 用户复验
+可查看十张双视口核心截图、七张夹具与异常状态截图、logs/browser-flow.txt 与 logs/m52-api.txt 对照原型与接口数据；按计划在临时提供 TEST_DATABASE_URL 与 PGPASSWORD 后可重复运行工程检查、backend pytest、前端 52 项纯逻辑测试与生产构建。所有临时账号、会话、房间、座位与预约已清理，quietseat_test 已恢复 users=302、rooms=5、seats=216、reservations=10000、violations=800、sessions=0 等基线，回环服务均已停止。

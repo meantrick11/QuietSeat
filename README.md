@@ -6,7 +6,7 @@
 
 学生按时段选座，管理员维护空间和查询使用情况。课程重点是 PostgreSQL 时间范围排斥约束、事务并发、审计及查询优化。
 
-**当前集成基线为 develop。** 通过 task.py list 查看归档状态。后续任务从 develop 经 task.py create 创建独立分支。已有 FastAPI 健康检查、Vue 开发联调页、9 张表的初版 DDL 与两条排斥约束；预约、登录和统计功能尚未实现。实际验收状态见 [验收记录](docs/evidence/README.md)。
+**当前集成基线为 develop。** 通过 task.py list 查看归档状态。后续任务从 develop 经 task.py create 创建独立分支。已完成数据库初始化、演示数据、认证会话、房间与可用座位查询、预约与过期处理及触发器；学生端已提供 QuietSeat 静座登录页、首页与空间探索页并接入真实认证和房间接口，选座与预约写入界面及统计功能在后续任务实现。实际验收状态见 [验收记录](docs/evidence/README.md)。
 
 ## 简短审核
 
@@ -63,7 +63,7 @@ python scripts/bootstrap.py --install
 npm.cmd --cache .cache/npm --prefix frontend run dev
 ```
 
-访问 [联调页](http://127.0.0.1:5173)、[API 文档](http://127.0.0.1:8000/docs) 或 [健康检查](http://127.0.0.1:8000/api/health)。联调页由 Vite 代理 /api 到 8000，停止后端后点击重新检测应显示连接失败。按 Ctrl+C 停止对应服务。
+访问[学生端登录页](http://127.0.0.1:5173)、[API 文档](http://127.0.0.1:8000/docs) 或 [健康检查](http://127.0.0.1:8000/api/health)。登录页通过 Vite 代理 /api 到 8000，使用真实账号登录后进入首页与空间探索页；停止后端时接口失败并显示重试提示。按 Ctrl+C 停止对应服务。
 
 ## 数据库配置
 
@@ -99,6 +99,12 @@ Push-Location backend
 ..\.venv\Scripts\python.exe -m pytest -q
 Pop-Location
 npm.cmd --cache .cache/npm --prefix frontend run build
+```
+
+前端纯逻辑用例使用 Node 内置测试运行器，覆盖上海时区与日期时段、查询参数、余座空值、分页完整性、旧响应丢弃、登录返回地址及匿名与过期区分；它独立于 Harness 自动回归，可在构建前单独运行：
+
+```powershell
+npm.cmd --cache .cache/npm --prefix frontend run test
 ```
 
 第一条只使用 Python 标准库。第二组验证后端，其中数据库、认证、房间、预约、过期与触发器用例按上文临时提供 TEST_DATABASE_URL 与 PGPASSWORD，仅连接 quietseat_test，认证与预约用例会创建并清理本轮临时测试账号、房间与预约数据。最后一条执行类型检查与生产构建。数据库独立验收，不随启动自动建表；健康检查不读取数据库配置。

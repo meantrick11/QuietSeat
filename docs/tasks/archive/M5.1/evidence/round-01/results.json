@@ -1,0 +1,27 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "经 Vite 代理访问回环测试档案 API：匿名 /api/auth/me 与 /api/rooms 返回 401；错误口令登录 401 INVALID_CREDENTIALS；临时学生登录 200 STUDENT，响应无令牌且仅见会话 Cookie 名；/api/auth/me 200；基础时段 5 间房余座 48/44/44/40/36；has_power=true 余座 23/26/27/22/18 且首间 availability=23 与列表一致；缺对时间与无偏移时间返回 422；page_size=2 三页覆盖 total=5；退出 200 后 me 返回 401；临时管理员登录 200 ADMIN 且退出 200；删除临时学生会话后 me 与 rooms 均 401；清理 2 个临时账号后 users=302（学生 300、管理员 2、受限 60）、sessions=0、rooms=5、seats=216、schedules=35、reservations=10000、violations=800、audit_logs=0、维修 4、BOOKED 300 与基线一致（见 logs/m51-api.txt）",
+    "evidence": "logs/m51-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 2691ms",
+    "evidence": "logs/build.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 118002ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 167ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "ego-browser 真实运行页面完成 1440×900 与 390×844 双视口联调：登录、首页、探索页至少六张核心截图以及加载、空结果、错误重试、真实设施筛选、管理员分流、登录错误、会话过期与刷新过期证据；无水平溢出、底部导航不遮挡内容、触控目标不小于 44px、键盘焦点环可见；页面余座与接口一致、设施筛选与 availability 一致、快速切换最终状态匹配、匿名首次访问不误报过期；详见 logs/browser-flow.txt 与 report.md 中的逐页原型对照（核心截图 home-1440.png 等）",
+    "evidence": "home-1440.png"
+  }
+}

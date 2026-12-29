@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "vue-tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/authFlow.test.ts tests/availability.test.ts tests/pagination.test.ts tests/query.test.ts tests/redirect.test.ts tests/requestGate.test.ts tests/time.test.ts",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
-    "vue": "3.5.43"
+    "vue": "3.5.43",
+    "vue-router": "4.6.5"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "6.0.9",

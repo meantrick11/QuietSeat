@@ -1,0 +1,88 @@
+▶ 本人预约与可用座位一致性
+  ✖ 本人 BOOKED 与完整座位 available=true 冲突时进入错误状态 (2.3007ms)
+  ✖ 本人 CHECKED_IN 与完整座位 available=true 冲突时进入错误状态 (0.2503ms)
+  ✖ 首次冲突但第二次请求恢复一致时有限重试后成功，且可选数与实际资格一致 (0.226ms)
+  ✖ 持续冲突时最多尝试两次后进入错误状态，不无限重试也不展示矛盾数据 (0.1757ms)
+  ✔ 本人预约与当前查询时段不重叠时不误判且座位可选 (0.2253ms)
+  ✔ 正常座位、设施筛选与合法选择保留无回归 (0.2287ms)
+✖ 本人预约与可用座位一致性 (4.2698ms)
+ℹ tests 6
+ℹ suites 1
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109.2904
+
+✖ failing tests:
+
+test at tests\seatMapOwnConsistency.test.ts:120:3
+✖ 本人 BOOKED 与完整座位 available=true 冲突时进入错误状态 (2.3007ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'success' !== 'error'
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/seatMapOwnConsistency.test.ts:123:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'success',
+    expected: 'error',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\seatMapOwnConsistency.test.ts:132:3
+✖ 本人 CHECKED_IN 与完整座位 available=true 冲突时进入错误状态 (0.2503ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'success' !== 'error'
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/seatMapOwnConsistency.test.ts:135:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'success',
+    expected: 'error',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\seatMapOwnConsistency.test.ts:142:3
+✖ 首次冲突但第二次请求恢复一致时有限重试后成功，且可选数与实际资格一致 (0.226ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/seatMapOwnConsistency.test.ts:149:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\seatMapOwnConsistency.test.ts:162:3
+✖ 持续冲突时最多尝试两次后进入错误状态，不无限重试也不展示矛盾数据 (0.1757ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'success' !== 'error'
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/seatMapOwnConsistency.test.ts:169:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'success',
+    expected: 'error',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

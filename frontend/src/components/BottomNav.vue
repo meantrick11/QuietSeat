@@ -6,6 +6,7 @@ import { lastExploreQuery } from '../stores/lastExplore'
 
 const route = useRoute()
 const exploreLink = computed(() => ({ path: '/explore', query: lastExploreQuery.value ?? {} }))
+const exploreActive = computed(() => route.name === 'explore' || route.name === 'room')
 </script>
 
 <template>
@@ -22,8 +23,8 @@ const exploreLink = computed(() => ({ path: '/explore', query: lastExploreQuery.
     <RouterLink
       :to="exploreLink"
       class="bottom-nav__item"
-      :class="{ 'is-active': route.name === 'explore' }"
-      :aria-current="route.name === 'explore' ? 'page' : undefined"
+      :class="{ 'is-active': exploreActive }"
+      :aria-current="exploreActive ? 'page' : undefined"
     >
       <AppIcon name="compass" :size="19" />
       <span>探索空间</span>

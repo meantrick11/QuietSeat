@@ -17,6 +17,7 @@ const exploreLink = computed(() => ({ path: '/explore', query: lastExploreQuery.
 const avatarText = computed(() => user.value?.real_name?.trim().slice(0, 1) || '静')
 
 function isActive(name: string): boolean {
+  if (name === 'explore') return route.name === 'explore' || route.name === 'room'
   return route.name === name
 }
 

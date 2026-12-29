@@ -1,0 +1,6 @@
+[own-normal-initial] {"count":"1 座可选","seat":{"state":"available","disabled":"false"},"error":false,"ticketBig":"—"}
+[own-normal-selected] {"selected":"A18","ticketBig":"A18","count":"1 座可选"}
+[own-booked-after-filter] {"url":"/rooms/784?date=2026-12-30&start=14:00&end=16:00&power=1&from=explore","count":"0 座可选","apiSeatAvailable":false,"apiAvailability":0,"apiOwnStatuses":["BOOKED"],"pageSeat":{"state":"mine","disabled":"true","label":"座位 A18，本人预约，电源"},"selected":null,"ticketBig":"—","error":false}
+[own-checked-in-after-reload] {"url":"/rooms/784?date=2026-12-30&start=14:00&end=16:00&from=explore","count":"0 座可选","apiOwnStatuses":["CHECKED_IN"],"pageSeat":{"state":"mine","disabled":"true","label":"座位 A18，本人预约，电源"},"error":false,"selected":null}
+[own-nonoverlap-query] {"url":"/rooms/784?date=2026-12-30&start=16:00&end=18:00&from=explore","selects":["2026-12-30","16:00","18:00"],"count":"1 座可选","apiSeatAvailable":true,"apiAvailability":1,"apiOwn":[{"status":"CHECKED_IN","start":"2026-12-30T14:00:00+08:00","end":"2026-12-30T16:00:00+08:00"}],"pageSeat":{"state":"available","disabled":"false"},"error":false}
+[own-nonoverlap-selected] {"selected":"A18","ticketBig":"A18","count":"1 座可选"}

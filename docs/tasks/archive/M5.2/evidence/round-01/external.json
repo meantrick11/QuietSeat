@@ -1,0 +1,14 @@
+{
+  "browser-flow.txt": {
+    "raw": "c6f2edbe3b06012ddc9d77e1eb8292d3cc7c56ab35bd5b1a0af62273f5966b4d",
+    "delivery": "c6f2edbe3b06012ddc9d77e1eb8292d3cc7c56ab35bd5b1a0af62273f5966b4d"
+  },
+  "m52-api.txt": {
+    "raw": "806cd1f77b2d939efdc0b01fb4621997efc51f66ed1678744d971aaeaa0bebda",
+    "delivery": "bded8fd43e72198d895d89fdcb4271c45a91d2d98d03358dec9ef188aeee616b"
+  },
+  "frontend-logic.txt": {
+    "raw": "1cbc35a42ace5de2cd8384c2b156d2dfdf7c09cdea094a9ef9c6fb79bc47619e",
+    "delivery": "1cbc35a42ace5de2cd8384c2b156d2dfdf7c09cdea094a9ef9c6fb79bc47619e"
+  }
+}

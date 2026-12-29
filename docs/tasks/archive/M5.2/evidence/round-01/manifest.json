@@ -1,0 +1,135 @@
+{
+  "static": {
+    "started_at": "2026-12-29T11:06:35.060595+00:00",
+    "duration_ms": 194,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "scripts/check_project.py"
+        ],
+        "exit_code": 0,
+        "prefix": "static",
+        "stdout_sha256": "35e1ea908bb458d5cafe51d4796fd85fac47663c3a802676f4ebb35828a831af",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_sha256": "703fcd935d79edbcdfbf65017e4033687fac9b12c5996b26d1ed04cb9d6e4681",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "ba458ebc88a9b41886b917a3a9f9c7a48c586602dc061263c7dde7d2588037ab"
+  },
+  "build": {
+    "started_at": "2026-12-29T11:06:44.925355+00:00",
+    "duration_ms": 3617,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": "frontend",
+        "argv": [
+          "node",
+          "node_modules/vue-tsc/bin/vue-tsc.js",
+          "--noEmit"
+        ],
+        "exit_code": 0,
+        "prefix": "build",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "cwd": "frontend",
+        "argv": [
+          "node",
+          "node_modules/vite/bin/vite.js",
+          "build"
+        ],
+        "exit_code": 0,
+        "prefix": "build-2",
+        "stdout_sha256": "5240a1079aaf6a4aa0914376f790edf332125bd581fc7f31803c24a32e9f1445",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_sha256": "703fcd935d79edbcdfbf65017e4033687fac9b12c5996b26d1ed04cb9d6e4681",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "84c58afd6a88cbd1332ad28ffb1ddcc50e883330e924703263cfe7976c0dcb44"
+  },
+  "regression": {
+    "started_at": "2026-12-29T11:07:04.432885+00:00",
+    "duration_ms": 119796,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "scripts/check_project.py"
+        ],
+        "exit_code": 0,
+        "prefix": "regression",
+        "stdout_sha256": "fdebb2cf80a72f3ec85004556a871401bfa20e4e0f07ce680b437fe1375c9b9c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "cwd": "backend",
+        "argv": [
+          "../.venv/Scripts/python.exe",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider"
+        ],
+        "exit_code": 0,
+        "prefix": "regression-2",
+        "stdout_sha256": "0620e0432fafa3b2c86256e7f4b2b779aad88394c9d6661a1e08128648184354",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "cwd": "frontend",
+        "argv": [
+          "node",
+          "node_modules/vue-tsc/bin/vue-tsc.js",
+          "--noEmit"
+        ],
+        "exit_code": 0,
+        "prefix": "regression-3",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "cwd": "frontend",
+        "argv": [
+          "node",
+          "node_modules/vite/bin/vite.js",
+          "build"
+        ],
+        "exit_code": 0,
+        "prefix": "regression-4",
+        "stdout_sha256": "1714f2a0afa5234d299a2be350b819e9c9046e02d7b2d0f59f1ce4f98e00f875",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_sha256": "703fcd935d79edbcdfbf65017e4033687fac9b12c5996b26d1ed04cb9d6e4681",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "4974088fd4b836a34bc8a8cbbe5e7370aefcf5ac5f4bb442c43ee33512ee8079"
+  }
+}

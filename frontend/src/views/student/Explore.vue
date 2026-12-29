@@ -60,6 +60,13 @@ const { rooms, total, loading, errorMessage, reload } = useRoomQuery(() => state
 
 const filteredRooms = computed(() => filterRooms(rooms.value, state.value))
 const filtersActive = computed(() => hasActiveFilters(state.value))
+
+function roomTarget(roomId: number) {
+  return {
+    path: `/rooms/${roomId}`,
+    query: { ...serializeExploreQuery(state.value), from: 'explore' },
+  }
+}
 const eyebrowText = computed(() => (
   loading.value || errorMessage.value
     ? '校园空间　/　实时余座'
@@ -171,10 +178,8 @@ function clearFilters() {
         </template>
       </StatePanel>
       <div v-else class="roomList">
-        <RoomCard v-for="room in filteredRooms" :key="room.id" :room="room" />
+        <RoomCard v-for="room in filteredRooms" :key="room.id" :room="room" :to="roomTarget(room.id)" />
       </div>
-
-      <p class="page-note">选座与预约功能暂未开放，当前可查看实时余座并筛选合适的自习室。</p>
     </div>
   </StudentLayout>
 </template>

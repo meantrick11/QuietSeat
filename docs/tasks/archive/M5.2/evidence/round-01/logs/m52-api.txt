@@ -1,0 +1,19 @@
+[anonymous-me] {"status": 401, "code": "UNAUTHENTICATED"}
+[anonymous-seats] {"status": 401, "code": "UNAUTHENTICATED"}
+[wrong-login] {"status": 401, "code": "INVALID_CREDENTIALS"}
+[student-login] {"status": 200, "role": "STUDENT", "has_token_in_body": false}
+[student-me] {"status": 200, "role": "STUDENT"}
+[rooms-list] {"status": 200, "total": 5, "names": ["静思自习室", "求知自习室", "研读自习室", "晨光自习室", "阅览自习室"]}
+[rooms-5-details-seats-availability] [{"id": 3, "name": "静思自习室", "layout_config": {}, "total": 48, "available_count": 48, "availability": 48, "states": {"ACTIVE": 48}, "rotations": [0], "min_xy": [0, 0], "max_xy": [7, 5]}, {"id": 4, "name": "求知自习室", "layout_config": {}, "total": 44, "available_count": 44, "availability": 44, "states": {"ACTIVE": 44}, "rotations": [0], "min_xy": [0, 0], "max_xy": [7, 5]}, {"id": 5, "name": "研读自习室", "layout_config": {}, "total": 44, "available_count": 44, "availability": 44, "states": {"ACTIVE": 44}, "rotations": [0], "min_xy": [0, 0], "max_xy": [7, 5]}, {"id": 6, "name": "晨光自习室", "layout_config": {}, "total": 40, "available_count": 40, "availability": 40, "states": {"ACTIVE": 40}, "rotations": [0], "min_xy": [0, 0], "max_xy": [7, 4]}, {"id": 7, "name": "阅览自习室", "layout_config": {}, "total": 40, "available_count": 36, "availability": 36, "states": {"ACTIVE": 36, "MAINTENANCE": 4}, "rotations": [0], "min_xy": [0, 0], "max_xy": [7, 4]}]
+[filter-semantics] {"full_items": 48, "filtered_seats_items": 23, "filtered_seats_available_count": 23, "availability_power": 23, "client_filter_count_from_full": 23, "matches": true}
+[room7-maintenance] {"maintenance": ["A37", "A38", "A39", "A40"], "available_count": 36}
+[not-found] {"status": 404, "code": "NOT_FOUND"}
+[missing-time] {"status": 422, "code": "VALIDATION_ERROR"}
+[unpaired-time] {"status": 422, "code": "VALIDATION_ERROR"}
+[own-reservations-endpoint] {"status": 200, "total": 0, "scope": "current-user-only response"}
+[student-logout] {"status": 200, "body_status": "ok"}
+[me-after-logout] {"status": 401}
+[session-expiry] {"deleted_temp_sessions": 2, "me_status": 401, "code": "UNAUTHENTICATED"}
+[seats-after-expiry] {"status": 401, "code": "UNAUTHENTICATED"}
+[cleanup-baseline] {"temp_users_deleted": 2, "users": 302, "students": 300, "admins": 2, "restricted": 60, "rooms": 5, "seats": 216, "schedules": 35, "closures": 0, "reservations": 10000, "booked": 300, "violations": 800, "audit_logs": 0, "sessions": 0, "maintenance": 4}
+exit=0

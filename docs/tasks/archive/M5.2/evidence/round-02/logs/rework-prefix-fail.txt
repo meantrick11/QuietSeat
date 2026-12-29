@@ -1,0 +1,120 @@
+▶ 座位地图数据编排状态一致性
+  ✖ 反例1：原座位可用被外部占用后切换设施，余座、地图状态与原选择同步更新 (2.0568ms)
+  ✖ 反例2：原座位不可用被外部释放后切换设施，座位恢复可选 (0.498ms)
+  ✔ 反例3：原有选择仍然合法时，设施切换保留选择 (0.2569ms)
+  ✖ 反例4：可用总数不变但具体可选座位交换，地图与选择仍正确更新 (0.2662ms)
+  ✖ 反例5：本人预约变化后重新识别本人座位与选择状态 (0.3123ms)
+  ✖ 反例6：快速切换设施与时段时旧响应不覆盖新状态，刷新期间阻止选择 (0.343ms)
+  ✖ 反例7：更新失败与接口暂时不一致时进入有限重试或可恢复反馈状态 (0.5354ms)
+✖ 座位地图数据编排状态一致性 (5.8478ms)
+ℹ tests 7
+ℹ suites 1
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.4198
+
+✖ failing tests:
+
+test at tests\seatMapSession.test.ts:184:3
+✖ 反例1：原座位可用被外部占用后切换设施，余座、地图状态与原选择同步更新 (2.0568ms)
+  AssertionError [ERR_ASSERTION]: 设施切换必须重新获取完整座位布局状态
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/seatMapSession.test.ts:200:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\seatMapSession.test.ts:212:3
+✖ 反例2：原座位不可用被外部释放后切换设施，座位恢复可选 (0.498ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/seatMapSession.test.ts:225:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\seatMapSession.test.ts:245:3
+✖ 反例4：可用总数不变但具体可选座位交换，地图与选择仍正确更新 (0.2662ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/seatMapSession.test.ts:262:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\seatMapSession.test.ts:267:3
+✖ 反例5：本人预约变化后重新识别本人座位与选择状态 (0.3123ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/seatMapSession.test.ts:276:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\seatMapSession.test.ts:292:3
+✖ 反例6：快速切换设施与时段时旧响应不覆盖新状态，刷新期间阻止选择 (0.343ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/seatMapSession.test.ts:318:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\seatMapSession.test.ts:344:3
+✖ 反例7：更新失败与接口暂时不一致时进入有限重试或可恢复反馈状态 (0.5354ms)
+  AssertionError [ERR_ASSERTION]: 不一致时应有限重试一次
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/seatMapSession.test.ts:374:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

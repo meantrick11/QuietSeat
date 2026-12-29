@@ -1,0 +1,27 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "经 Vite 代理访问回环测试档案 API：匿名 me 与 seats 返回 401 UNAUTHENTICATED；错误口令登录 401 INVALID_CREDENTIALS；临时学生登录 200 STUDENT 且响应无令牌；me 200；房间列表 total=5；五间房详情与完整座位接口返回 48/44/44/40/40 座、可用 48/44/44/40/36（阅览 A37-A40 为 MAINTENANCE）、rotation 全 0、layout_config 为空对象；过滤语义对账：/seats 不传设施返回 48 座完整布局，传 has_power=true 仅返回 23 座且 available_count=23，availability=23，由完整布局按设施标志计算的可用数同为 23；不存在房间 404 NOT_FOUND，缺少或不成对时间 422 VALIDATION_ERROR；本人预约接口只读返回当前用户数据；退出 200 后 me 401；删除临时会话后 me 与 seats 均 401；清理 2 个临时账号后 users=302（学生 300、管理员 2、受限 60）、rooms=5、seats=216、schedules=35、closures=0、reservations=10000、booked=300、violations=800、audit_logs=0、sessions=0、maintenance=4 与基线一致（见 logs/m52-api.txt）",
+    "evidence": "logs/m52-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 3617ms",
+    "evidence": "logs/build.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 119796ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 194ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "ego-browser 真实运行完成 1440×900 与 390×844 五类核心状态各五张截图（默认、选中、筛选、维修、缩放）及夹具旋转/状态、零结果、空布局、加载、404、错误重试、时段失效等 17 张截图；五间房 DOM 座位顺序与旋转与接口一致，筛选前后位置稳定且页面计数=availability，键盘方向导航/Enter/空格/焦点环、桌面拖拽与手机缩放平移复位、首页探索页进入返回上下文、会话失效与筛选清理选择均通过；两视口无页面水平溢出，手机面板底边 641px、缩放控件底边 632px、确认区顶边 651px、底边 764px、导航顶边 784px 互不遮挡；详见 logs/browser-flow.txt 与 logs/frontend-logic.txt（52 项纯逻辑测试通过）",
+    "evidence": "map-selected-1440.png"
+  }
+}

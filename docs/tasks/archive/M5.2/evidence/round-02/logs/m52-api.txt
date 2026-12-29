@@ -1,0 +1,10 @@
+[anonymous-me] {"status": 401, "code": "UNAUTHENTICATED"}
+[wrong-login] {"status": 401, "code": "INVALID_CREDENTIALS"}
+[student-login] {"status": 200, "role": "STUDENT", "has_token_in_body": false}
+[student-me] {"status": 200}
+[five-rooms] {"list_total": 5, "rooms": [{"name": "静思自习室", "total": 48, "available_count": 48, "availability": 48, "states": {"ACTIVE": 48}, "rotations": [0]}, {"name": "求知自习室", "total": 44, "available_count": 44, "availability": 44, "states": {"ACTIVE": 44}, "rotations": [0]}, {"name": "研读自习室", "total": 44, "available_count": 44, "availability": 44, "states": {"ACTIVE": 44}, "rotations": [0]}, {"name": "晨光自习室", "total": 40, "available_count": 40, "availability": 40, "states": {"ACTIVE": 40}, "rotations": [0]}, {"name": "阅览自习室", "total": 40, "available_count": 36, "availability": 36, "states": {"ACTIVE": 36, "MAINTENANCE": 4}, "rotations": [0]}]}
+[filter-reconcile] {"full_items": 48, "availability_power": 23, "client_filter_count": 23, "match": true}
+[missing-time] {"status": 422, "code": "VALIDATION_ERROR"}
+[logout] {"status": 200, "me_after": 401}
+[cleanup-baseline] {"temp_users_deleted": 2, "users": 302, "students": 300, "admins": 2, "restricted": 60, "rooms": 5, "seats": 216, "schedules": 35, "closures": 0, "reservations": 10000, "booked": 300, "violations": 800, "audit_logs": 0, "sessions": 0, "maintenance": 4}
+exit=0

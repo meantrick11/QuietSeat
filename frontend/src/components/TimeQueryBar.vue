@@ -11,17 +11,18 @@ import {
   type TimeSelection,
 } from '../lib/timeQuery'
 
-const props = defineProps<{ modelValue: TimeSelection }>()
+const props = defineProps<{ modelValue: TimeSelection; now?: Date }>()
 const emit = defineEmits<{ 'update:modelValue': [value: TimeSelection] }>()
 
-const now = new Date()
-const days = computed(() => dayOptions(now))
-const starts = computed(() => startSlots(now, props.modelValue.date).map((minute) => ({
+const fallbackNow = new Date()
+const currentNow = computed(() => props.now ?? fallbackNow)
+const days = computed(() => dayOptions(currentNow.value))
+const starts = computed(() => startSlots(currentNow.value, props.modelValue.date).map((minute) => ({
   value: formatTime(minute),
   label: formatTime(minute),
 })))
 const ends = computed(() => {
-  const start = parseTime(props.modelValue.start) ?? startSlots(now, props.modelValue.date)[0] ?? 8 * 60
+  const start = parseTime(props.modelValue.start) ?? startSlots(currentNow.value, props.modelValue.date)[0] ?? 8 * 60
   return endSlots(start).map((minute) => ({
     value: formatTime(minute),
     label: formatTime(minute),
@@ -29,7 +30,7 @@ const ends = computed(() => {
 })
 
 function update(patch: Partial<TimeSelection>) {
-  emit('update:modelValue', normalizeSelection(now, { ...props.modelValue, ...patch }))
+  emit('update:modelValue', normalizeSelection(currentNow.value, { ...props.modelValue, ...patch }))
 }
 </script>
 

@@ -1,0 +1,9 @@
+[anonymous-me] {"status": 401, "code": "UNAUTHENTICATED"}
+[student-login] {"status": 200, "role": "STUDENT", "has_token_in_body": false}
+[demo-rooms] {"total": 6, "names": ["静思自习室", "求知自习室", "研读自习室", "晨光自习室", "阅览自习室", "M5.2本人预约验证室-7e21"]}
+[own-booked-checked-in] {"seat_available": false, "available_count": 0, "own_seconds": [{"status": "CHECKED_IN", "seat_id": 2327, "start": "2026-12-30T14:00:00+08:00", "end": "2026-12-30T16:00:00+08:00"}]}
+[non-overlap] {"seat_available": true, "available_count": 1, "own_seconds": [{"status": "CHECKED_IN", "seat_id": 2327, "start": "2026-12-30T14:00:00+08:00", "end": "2026-12-30T16:00:00+08:00"}]}
+[missing-time] {"status": 422, "code": "VALIDATION_ERROR"}
+[logout] {"status": 200, "me_after": 401}
+[cleanup-baseline] {"temp_rooms_deleted": 1, "temp_users_deleted": 1, "users": 302, "students": 300, "admins": 2, "restricted": 60, "rooms": 5, "seats": 216, "schedules": 35, "closures": 0, "reservations": 10000, "booked": 300, "violations": 800, "audit_logs": 0, "sessions": 0, "maintenance": 4}
+exit=0

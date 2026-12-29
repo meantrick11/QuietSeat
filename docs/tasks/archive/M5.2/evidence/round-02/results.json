@@ -1,0 +1,27 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "经 Vite 代理访问回环测试档案 API：匿名 me 401，错误口令登录 401 INVALID_CREDENTIALS，临时学生登录 200 STUDENT 且响应无令牌，me 200；五间真实房间 48/44/44/40/40 座、可用 48/44/44/40/36、阅览 A37-A40 为维修、rotation 全 0；静思完整布局 48 座与 has_power=true 客户端筛选数、availability=23 三方一致；缺少时间返回 422 VALIDATION_ERROR；退出 200 后 me 401；清理返工临时账号后 users=302（学生 300、管理员 2、受限 60）、rooms=5、seats=216、schedules=35、closures=0、reservations=10000、booked=300、violations=800、audit_logs=0、sessions=0、maintenance=4 与基线一致（见 logs/m52-api.txt）",
+    "evidence": "logs/m52-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 3433ms",
+    "evidence": "logs/build.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 124069ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 176ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "ego-browser 真实返工复现与双视口联调：单座临时夹具中 A18 可用且余座 1，选中后模拟另一用户预约成功，切换电源筛选后页面重新获取完整座位并显示 0 座可选、A18 当前不可选且不可选、原选择清除、票面—、零结果提示与 availability 0 一致；刷新期间显示正在刷新座位状态并禁用全部座位；外部释放后切换筛选恢复 1 座可选；选择 A18 后切换设施且选择仍合法时保留 A18；五间真实房间 DOM 顺序/旋转与接口一致；1440×900 与 390×844 各五张核心截图复采，两视口无水平溢出，手机无重复页面说明、面板底边 641px、确认区顶边 651px、确认区底边 764px、导航顶边 784px 互不遮挡；同时保存修复前 7 项反例测试 6 项失败与修复后 59 项全部通过日志（见 logs/browser-flow.txt、logs/rework-prefix-fail.txt、logs/frontend-logic.txt）",
+    "evidence": "rework-after-occupy-filter-1440.png"
+  }
+}

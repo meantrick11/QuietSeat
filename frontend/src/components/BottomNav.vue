@@ -1,0 +1,32 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import AppIcon from './AppIcon.vue'
+import { lastExploreQuery } from '../stores/lastExplore'
+
+const route = useRoute()
+const exploreLink = computed(() => ({ path: '/explore', query: lastExploreQuery.value ?? {} }))
+</script>
+
+<template>
+  <nav class="bottom-nav" aria-label="移动端主导航">
+    <RouterLink
+      to="/home"
+      class="bottom-nav__item"
+      :class="{ 'is-active': route.name === 'home' }"
+      :aria-current="route.name === 'home' ? 'page' : undefined"
+    >
+      <AppIcon name="home" :size="19" />
+      <span>首页</span>
+    </RouterLink>
+    <RouterLink
+      :to="exploreLink"
+      class="bottom-nav__item"
+      :class="{ 'is-active': route.name === 'explore' }"
+      :aria-current="route.name === 'explore' ? 'page' : undefined"
+    >
+      <AppIcon name="compass" :size="19" />
+      <span>探索空间</span>
+    </RouterLink>
+  </nav>
+</template>

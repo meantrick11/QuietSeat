@@ -1,0 +1,20 @@
+[anonymous-me] {"status": 401, "code": "UNAUTHENTICATED"}
+[anonymous-rooms] {"status": 401, "code": "UNAUTHENTICATED"}
+[wrong-login] {"status": 401, "code": "INVALID_CREDENTIALS"}
+[student-login] {"status": 200, "role": "STUDENT", "cookie_jar": ["name=quietseat_session"], "has_token_in_body": false}
+[student-me] {"status": 200, "role": "STUDENT"}
+[rooms-base] {"status": 200, "total": 5, "items": [{"name": "静思自习室", "available_count": 48}, {"name": "求知自习室", "available_count": 44}, {"name": "研读自习室", "available_count": 44}, {"name": "晨光自习室", "available_count": 40}, {"name": "阅览自习室", "available_count": 36}]}
+[rooms-power] {"status": 200, "items": [{"name": "静思自习室", "available_count": 23}, {"name": "求知自习室", "available_count": 26}, {"name": "研读自习室", "available_count": 27}, {"name": "晨光自习室", "available_count": 22}, {"name": "阅览自习室", "available_count": 18}]}
+[availability-power] {"status": 200, "available_count": 23, "matches_list_first": true}
+[unpaired-time] {"status": 422, "code": "VALIDATION_ERROR"}
+[bad-offset] {"status": 422, "code": "VALIDATION_ERROR"}
+[pagination] [{"page": 1, "status": 200, "items": 2, "total": 5}, {"page": 2, "status": 200, "items": 2, "total": 5}, {"page": 3, "status": 200, "items": 1, "total": 5}]
+[student-logout] {"status": 200, "body_status": "ok"}
+[me-after-logout] {"status": 401, "code": "UNAUTHENTICATED"}
+[admin-login] {"status": 200, "role": "ADMIN"}
+[admin-logout] {"status": 200, "body_status": "ok"}
+[session-expiry] {"login_status": 200, "deleted_temp_sessions": 1, "me_after_delete": 401, "code": "UNAUTHENTICATED"}
+[rooms-after-expiry] {"status": 401, "code": "UNAUTHENTICATED"}
+[cleanup-baseline] {"users_before_delete": 304, "temp_users_deleted": 2, "users_after": 302, "tuple": [302, 300, 2, 60, 5, 216, 35, 10000, 800, 0, 0, 4, 300]}
+[cleanup-fields] {"users": 302, "students": 300, "admins": 2, "restricted": 60, "rooms": 5, "seats": 216, "schedules": 35, "reservations": 10000, "violations": 800, "audit_logs": 0, "sessions": 0, "maintenance": 4, "booked": 300}
+exit=0

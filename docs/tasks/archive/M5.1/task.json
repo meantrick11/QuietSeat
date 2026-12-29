@@ -1,0 +1,164 @@
+{
+  "id": "M5.1",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m5.1-student-shell",
+  "base": "5e269037f5dfe79b05e9b065e0f2f3e6ba40519f",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2",
+    "M4.3",
+    "M4.4"
+  ],
+  "required": [
+    "api",
+    "build",
+    "regression",
+    "static",
+    "ui"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-28T14:35:50+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "M4.4 已验收并归档，现在准备开始 QuietSeat M5 学生端前端建设，先准备 M5.1 计划"
+    },
+    {
+      "time": "2026-12-28T14:37:12+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T14:46:23+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "按用户修订要求调整 M5.1 计划：明确数据库权限与回归边界、依赖验收标准、前端自动化测试、视觉要求、独立视觉验收交付物与实施边界，不扩大范围"
+    },
+    {
+      "time": "2026-12-28T14:48:06+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T14:48:33+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "修正步骤表述，使未开放入口处理与隐藏的低干扰方案一致"
+    },
+    {
+      "time": "2026-12-28T14:48:48+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T15:12:26+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准修订后的 M5.1 实施计划，开始逐项建设。"
+    },
+    {
+      "time": "2026-12-28T15:23:07+00:00",
+      "action": "block",
+      "status": "BLOCKED",
+      "reason": "前端源码、纯逻辑测试30项、类型检查与构建已完成；真实后端联调、完整回归与双视口视觉自检缺少临时测试库口令与演示账号口令，保留现场等待提供"
+    },
+    {
+      "time": "2026-12-28T15:23:59+00:00",
+      "action": "resume",
+      "status": "IN_PROGRESS",
+      "reason": "用户提供运行时临时口令，恢复 M5.1 实施与真实联调"
+    },
+    {
+      "time": "2026-12-28T15:27:44+00:00",
+      "action": "block",
+      "status": "BLOCKED",
+      "reason": "测试库口令已生效，完整后端回归 76 项通过且基线一致；演示账号使用该口令登录返回 INVALID_CREDENTIALS，缺少真实演示账号口令，保留现场等待提供"
+    },
+    {
+      "time": "2026-12-28T15:36:22+00:00",
+      "action": "resume",
+      "status": "IN_PROGRESS",
+      "reason": "用户选择方案 2：授权在 quietseat_test 内为本次联调创建并清理带唯一标记的临时学生与管理员账号"
+    },
+    {
+      "time": "2026-12-28T15:36:32+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "记录用户批准的临时联调测试账号授权，补充 M5.1 文件权限与清理口径"
+    },
+    {
+      "time": "2026-12-28T15:37:01+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T15:37:21+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "选择方案 2：授权在 quietseat_test 内为 M5.1 联调创建并清理带唯一标记的临时学生与管理员账号，继续实施"
+    },
+    {
+      "time": "2026-12-28T15:42:29+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T15:52:39+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-28T15:52:49+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-29T08:09:46+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M5.1，允许提交并推送任务分支。",
+      "number": 1,
+      "sealed": "d82df19693066f336eccf9b58bc5fe926dcd60b6486943f5bd39aa884d585056"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "plan_hash": "47c563fa4a1741151f11258211ea94349fef7eed6aae95f6c3f41c84445c0c0c",
+  "snapshot": "2ec1fb8042b72de66398d43e1863813f664949f91ce28b865d0967c35a0eff88"
+}

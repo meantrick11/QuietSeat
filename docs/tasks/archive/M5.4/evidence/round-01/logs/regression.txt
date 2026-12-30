@@ -1,0 +1,37 @@
+$ python -B scripts/check_project.py
+[stdout]
+OK: 495 files, 10 stages, 20 cases, local links and SQL includes
+
+$ ../.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider
+[stdout]
+........................................................................ [ 94%]
+....                                                                     [100%]
+76 passed in 128.77s (0:02:08)
+
+$ node node_modules/vue-tsc/bin/vue-tsc.js --noEmit
+$ node node_modules/vite/bin/vite.js build
+[stdout]
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 104 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                                0.57 kB │ gzip:  0.36 kB
+dist/assets/index-Bq1qJQ5L.css                                                46.08 kB │ gzip:  9.04 kB
+dist/assets/RoomScene.vue_vue_type_script_setup_true_lang-BvgeKCNY.js          0.32 kB │ gzip:  0.26 kB
+dist/assets/FacilityFilters.vue_vue_type_script_setup_true_lang-C-qsc3ks.js    0.90 kB │ gzip:  0.59 kB
+dist/assets/useRoomQuery-BKGnpprx.js                                           1.68 kB │ gzip:  1.05 kB
+dist/assets/Pending-DKYLI1f_.js                                                1.68 kB │ gzip:  1.01 kB
+dist/assets/TimeQueryBar.vue_vue_type_script_setup_true_lang-WfgvnU2A.js       1.89 kB │ gzip:  0.85 kB
+dist/assets/AppDialog.vue_vue_type_script_setup_true_lang-C636cduf.js          2.84 kB │ gzip:  1.31 kB
+dist/assets/Login-BIM162QS.js                                                  3.45 kB │ gzip:  1.80 kB
+dist/assets/Explore-khiLv8Jd.js                                                3.84 kB │ gzip:  1.88 kB
+dist/assets/illustrations-GSzy8zNJ.js                                          4.45 kB │ gzip:  2.30 kB
+dist/assets/Home-DFjbhWpR.js                                                   5.06 kB │ gzip:  2.50 kB
+dist/assets/StudentLayout.vue_vue_type_script_setup_true_lang-CmfPg-QU.js      5.12 kB │ gzip:  2.14 kB
+dist/assets/ReservationDetailView-DPB6lc28.js                                 16.75 kB │ gzip:  6.02 kB
+dist/assets/ReservationsView-BzB_Mysm.js                                      19.23 kB │ gzip:  6.69 kB
+dist/assets/SeatMapView-CSLPgMTm.js                                           35.82 kB │ gzip: 12.70 kB
+dist/assets/index-BTpUHZdT.js                                                140.69 kB │ gzip: 52.27 kB
+✓ built in 1.19s
+exit=0

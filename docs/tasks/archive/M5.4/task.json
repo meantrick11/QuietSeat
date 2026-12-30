@@ -1,0 +1,115 @@
+{
+  "id": "M5.4",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m5.4-e2e-polish",
+  "base": "e1fdb6fe31a31c7693e3ebb8bb25dad1aa8b52e8",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2",
+    "M4.3",
+    "M4.4",
+    "M5.1",
+    "M5.2",
+    "M5.3"
+  ],
+  "required": [
+    "api",
+    "build",
+    "regression",
+    "static",
+    "ui"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-30T03:28:26+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "M5.3 已验收并归档，现在开始 M5.4 学生端端到端验收与体验打磨计划"
+    },
+    {
+      "time": "2026-12-30T03:29:38+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T03:58:37+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "按 Codex 审核与用户批准补充约束修订 M5.4 计划：移除无依据 D5 编号，补充双真实浏览器并发证据、归档前后链接兼容、5 分钟答辩演示路线与验证成本边界"
+    },
+    {
+      "time": "2026-12-30T03:59:15+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T03:59:43+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M5.4 实施计划。"
+    },
+    {
+      "time": "2026-12-30T04:13:24+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T04:19:21+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T04:19:36+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T05:52:40+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M5.4，允许提交并推送任务分支。批准 M5.4 合入 develop。批准 M5.4 推送 develop。",
+      "number": 1,
+      "sealed": "ec452e9f1814cc116cbf2a56acc9eecfdea97d647749926299f6a3d229c5392d"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12"
+  ],
+  "plan_hash": "dd18b116111f2e83a79f85edfba2a9bc04dcbf53ebaf216fadc525589fa0c057",
+  "snapshot": "a5c388665b1dd8b759f425eca5abcf001dd00c4c981ecb68304643b8e44d7be7"
+}

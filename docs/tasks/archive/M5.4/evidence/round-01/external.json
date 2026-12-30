@@ -1,0 +1,18 @@
+{
+  "frontend-logic.txt": {
+    "raw": "b83f84a93106d6296ec78afedd1860fd2340be18bc034ece7dc067d6fcf77fba",
+    "delivery": "b83f84a93106d6296ec78afedd1860fd2340be18bc034ece7dc067d6fcf77fba"
+  },
+  "m54-browser-flow.txt": {
+    "raw": "fe1a738afa73ef6222078504436611862702e5cb40874bbdc278b0fd9d734121",
+    "delivery": "fe1a738afa73ef6222078504436611862702e5cb40874bbdc278b0fd9d734121"
+  },
+  "m54-api-flow.txt": {
+    "raw": "4f25035e32fbec8665cd71e7481f6aedf88f18dfb813398e1c4e3dec7299a1ae",
+    "delivery": "4f25035e32fbec8665cd71e7481f6aedf88f18dfb813398e1c4e3dec7299a1ae"
+  },
+  "m54-png-dimensions.txt": {
+    "raw": "2807af300b14f5037d4c248abc7bc9f45e198187404424e45b43f84b80e7b25e",
+    "delivery": "a9901e9e846507932304623f24d3cfd559bf0ac5e28c3a4cfa055a847eed6d3d"
+  }
+}

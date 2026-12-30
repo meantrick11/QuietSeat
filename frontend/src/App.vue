@@ -4,6 +4,7 @@ import { RouterView } from 'vue-router'
 import BrandMark from './components/BrandMark.vue'
 import { useAuth } from './stores/auth'
 import { syncReservationAccount } from './stores/reservations'
+import { syncAdminAccount } from './stores/admin'
 
 const { state } = useAuth()
 
@@ -12,8 +13,10 @@ watch(
   ([status, userId]) => {
     if (status === 'authenticated' && typeof userId === 'number') {
       syncReservationAccount(userId)
+      syncAdminAccount(userId)
     } else if (status === 'anonymous') {
       syncReservationAccount(null)
+      syncAdminAccount(null)
     }
   },
   { immediate: true },

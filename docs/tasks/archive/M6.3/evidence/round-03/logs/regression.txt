@@ -1,0 +1,50 @@
+$ python -B scripts/check_project.py
+[stdout]
+OK: 583 files, 10 stages, 20 cases, local links and SQL includes
+
+$ ../.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider
+[stdout]
+........................................................................ [ 61%]
+..............................................                           [100%]
+118 passed in 244.25s (0:04:04)
+
+$ node node_modules/vue-tsc/bin/vue-tsc.js --noEmit
+$ node node_modules/vite/bin/vite.js build
+[stdout]
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 130 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                                0.57 kB │ gzip:  0.36 kB
+dist/assets/index-CZ7jcRi4.css                                                62.55 kB │ gzip: 12.04 kB
+dist/assets/CampusHero.vue_vue_type_script_setup_true_lang-fFcixAqH.js         0.30 kB │ gzip:  0.25 kB
+dist/assets/RoomScene.vue_vue_type_script_setup_true_lang-BGtl7RiN.js          0.32 kB │ gzip:  0.26 kB
+dist/assets/FacilityFilters.vue_vue_type_script_setup_true_lang-C7AD55WV.js    0.90 kB │ gzip:  0.59 kB
+dist/assets/AdminPagination.vue_vue_type_script_setup_true_lang-B03uzwv1.js    0.93 kB │ gzip:  0.52 kB
+dist/assets/useRoomQuery-CZCLchnT.js                                           1.68 kB │ gzip:  1.05 kB
+dist/assets/TimeQueryBar.vue_vue_type_script_setup_true_lang-1PyNN_HB.js       1.89 kB │ gzip:  0.85 kB
+dist/assets/admin-DZlD59Ne.js                                                  2.34 kB │ gzip:  0.80 kB
+dist/assets/AppDialog.vue_vue_type_script_setup_true_lang-Dg8hRlge.js          2.94 kB │ gzip:  1.34 kB
+dist/assets/Login-B-eAzR9T.js                                                  3.45 kB │ gzip:  1.80 kB
+dist/assets/Explore-DB0LH0IV.js                                                3.84 kB │ gzip:  1.89 kB
+dist/assets/illustrations-GSzy8zNJ.js                                          4.45 kB │ gzip:  2.30 kB
+dist/assets/adminFormat-CyRxWmv-.js                                            4.66 kB │ gzip:  2.45 kB
+dist/assets/Home-B8Tf00kU.js                                                   4.95 kB │ gzip:  2.44 kB
+dist/assets/StudentLayout.vue_vue_type_script_setup_true_lang-DEBtgO0U.js      5.12 kB │ gzip:  2.14 kB
+dist/assets/AdminViolations-By7CKot4.js                                        5.68 kB │ gzip:  2.45 kB
+dist/assets/AdminLayout-DOfkgoqS.js                                            7.30 kB │ gzip:  3.36 kB
+dist/assets/AdminAuditLogs-CNeH4P_z.js                                         7.84 kB │ gzip:  3.24 kB
+dist/assets/AdminUsers-CxMJlmw0.js                                             8.53 kB │ gzip:  3.72 kB
+dist/assets/AdminWorkbench-DLajeEtK.js                                         9.68 kB │ gzip:  3.59 kB
+dist/assets/AdminReservations-Bl3Rl_ng.js                                     10.40 kB │ gzip:  4.32 kB
+dist/assets/adminRecovery-BDbQJhcN.js                                         11.78 kB │ gzip:  3.76 kB
+dist/assets/AdminRooms-CP8jvYe6.js                                            12.37 kB │ gzip:  5.08 kB
+dist/assets/seatLayout-BEVWfn_X.js                                            15.26 kB │ gzip:  5.77 kB
+dist/assets/ReservationDetailView-CjYZKeGW.js                                 16.75 kB │ gzip:  6.02 kB
+dist/assets/ReservationsView-B9Afj8FA.js                                      19.23 kB │ gzip:  6.69 kB
+dist/assets/SeatMapView-BOrjVavx.js                                           21.53 kB │ gzip:  7.77 kB
+dist/assets/AdminRoomDetail-D6YFlUj5.js                                       31.70 kB │ gzip:  9.67 kB
+dist/assets/index-DquYC8oZ.js                                                153.32 kB │ gzip: 56.17 kB
+✓ built in 1.39s
+exit=0

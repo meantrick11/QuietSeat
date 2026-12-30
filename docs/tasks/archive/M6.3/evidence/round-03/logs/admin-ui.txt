@@ -1,0 +1,89 @@
+M6.3 限定返工真实浏览器与恢复机制证据（真实数据库 quietseat_test；临时唯一标记夹具 m63r；测试档案 uvicorn + Vite）
+源码冻结说明：以下截图与测量均采集自本轮返工修复后的最终源码；受控传输故障仅在页面 fetch 层注入，用于模拟响应丢失、请求未送达、刷新 GET 失败与目标状态证据，不代表真实网络异常；与真实数据库/API、纯逻辑测试分层。
+
+=== 五视口工作台业务文案与遮挡测量 ===
+{"viewport": "1440x900", "screenshot": "desktop-01-workbench-1440.png", "innerWidth": 1440, "dpr": 1.0, "scrollWidth": 1425, "overflowX": false, "heroRect": {"x": 259.75, "y": 98, "width": 1125.17, "height": 156.49, "right": 1384.92, "bottom": 254.49}, "artRect": {"x": 867.34, "y": 98, "right": 1384.92, "bottom": 254.49, "width": 517.57, "height": 156.49}, "textOverlapsArt": false, "overlappingLines": [], "textLineMaxRight": 673.06, "artLeft": 867.34, "metrics": ["已启用空间 | 6 / 6 | 已启用空间占全部空间的比例。", "今日待签到预约 | 0 | 今日待签到预约，含尚待结算记录。", "维修座位 | 7 | 所有空间中正在维修的座位。", "预约受限学生 | 11 | 当前处于预约限制期的学生。"], "recent": ["座位 #8984 | M63R 成功后刷新失败 · 管理员 #7839", "座位 #8987 | M63R 多候选恢复二 · 管理员 #7839", "座位 #8987 | M63R 多候选恢复一 · 管理员 #7839"], "rawInternalTermsAbsent": true}
+{"viewport": "1024x768", "screenshot": "vp-1024-workbench.png", "innerWidth": 1024, "dpr": 1.0, "scrollWidth": 1009, "overflowX": false, "heroRect": {"x": 212.18, "y": 98, "width": 769.31, "height": 156.49, "right": 981.49, "bottom": 254.49}, "artRect": {"x": 627.61, "y": 98, "right": 981.49, "bottom": 254.49, "width": 353.88, "height": 156.49}, "textOverlapsArt": false, "overlappingLines": [], "textLineMaxRight": 625.49, "artLeft": 627.61, "metrics": ["已启用空间 | 6 / 6 | 已启用空间占全部空间的比例。", "今日待签到预约 | 0 | 今日待签到预约，含尚待结算记录。", "维修座位 | 7 | 所有空间中正在维修的座位。", "预约受限学生 | 11 | 当前处于预约限制期的学生。"], "recent": ["座位 #8984 | M63R 成功后刷新失败 · 管理员 #7839", "座位 #8987 | M63R 多候选恢复二 · 管理员 #7839", "座位 #8987 | M63R 多候选恢复一 · 管理员 #7839"], "rawInternalTermsAbsent": true}
+{"viewport": "768x1024", "screenshot": "vp-768-workbench.png", "innerWidth": 768, "dpr": 1.0, "scrollWidth": 753, "overflowX": false, "heroRect": {"x": 14, "y": 80, "width": 724.67, "height": 131.39, "right": 738.67, "bottom": 211.39}, "artRect": {"x": 630.67, "y": 103.39, "right": 718.67, "bottom": 191.39, "width": 88, "height": 88}, "textOverlapsArt": false, "overlappingLines": [], "textLineMaxRight": 336.8, "artLeft": 630.67, "metrics": ["已启用空间 | 6 / 6 | 已启用空间占全部空间的比例。", "今日待签到预约 | 0 | 今日待签到预约，含尚待结算记录。", "维修座位 | 7 | 所有空间中正在维修的座位。", "预约受限学生 | 11 | 当前处于预约限制期的学生。"], "recent": ["座位 #8984 | M63R 成功后刷新失败 · 管理员 #7839", "座位 #8987 | M63R 多候选恢复二 · 管理员 #7839", "座位 #8987 | M63R 多候选恢复一 · 管理员 #7839"], "rawInternalTermsAbsent": true}
+{"viewport": "390x844", "screenshot": "mobile-01-workbench-390.png", "innerWidth": 390, "dpr": 1.0, "scrollWidth": 390, "overflowX": false, "heroRect": {"x": 14, "y": 80, "width": 362, "height": 206.77, "right": 376, "bottom": 286.77}, "artRect": {"x": 268, "y": 178.77, "right": 356, "bottom": 266.77, "width": 88, "height": 88}, "textOverlapsArt": false, "overlappingLines": [], "textLineMaxRight": 254.22, "artLeft": 268, "metrics": ["已启用空间 | 6 / 6 | 已启用空间占全部空间的比例。", "今日待签到预约 | 0 | 今日待签到预约，含尚待结算记录。", "维修座位 | 7 | 所有空间中正在维修的座位。", "预约受限学生 | 11 | 当前处于预约限制期的学生。"], "recent": ["座位 #8984 | M63R 成功后刷新失败 · 管理员 #7839", "座位 #8987 | M63R 多候选恢复二 · 管理员 #7839", "座位 #8987 | M63R 多候选恢复一 · 管理员 #7839"], "rawInternalTermsAbsent": true}
+{"viewport": "320x568", "screenshot": "vp-320-workbench.png", "innerWidth": 320, "dpr": 1.0, "scrollWidth": 320, "overflowX": false, "heroRect": {"x": 14, "y": 80, "width": 292, "height": 196.38, "right": 306, "bottom": 276.38}, "artRect": {"x": 214, "y": 184.38, "right": 286, "bottom": 256.38, "width": 72, "height": 72}, "textOverlapsArt": false, "overlappingLines": [], "textLineMaxRight": 200.6, "artLeft": 214, "metrics": ["已启用空间 | 6 / 6 | 已启用空间占全部空间的比例。", "今日待签到预约 | 0 | 今日待签到预约，含尚待结算记录。", "维修座位 | 7 | 所有空间中正在维修的座位。", "预约受限学生 | 11 | 当前处于预约限制期的学生。"], "recent": ["座位 #8984 | M63R 成功后刷新失败 · 管理员 #7839", "座位 #8987 | M63R 多候选恢复二 · 管理员 #7839", "座位 #8987 | M63R 多候选恢复一 · 管理员 #7839"], "rawInternalTermsAbsent": true}
+
+=== 恢复机制与异常状态真实浏览器场景 ===
+[lost_response_unknown] {"banner": "待核对操作：座位 #8984 状态变更为维修\n\n上次写入结果未确认。请使用只读查询核对；系统不会自动重新发送写请求。\n\n只读核对\n放弃待核对", "intentId": "1096e45f-7f55-4e43-9187-c67dfa327b2a", "baseline": {"latestAuditId": 0, "latestAuditCreatedAt": null}, "seatStatus": "MAINTENANCE", "patchCalls": 1, "reasonStored": false, "screenshot": "rework-01-unknown-banner-1440.png"}
+[lost_response_recovered] {"banner": "待核对操作：座位 #8984 状态变更为维修\n\n已通过当前状态与本次提交后的唯一审计记录，证明本次提交成功。\n\n只读核对\n完成核对并清除\n放弃待核对", "result": "已通过当前状态与本次提交后的唯一审计记录，证明本次提交成功。", "matchingAuditCount": 1, "auditIds": [24493], "intentStillPresent": true, "screenshot": "rework-02-recovered-confirmed-1440.png"}
+[confirmed_cleared] {"intentStillPresent": false}
+[a01_restored_active] {"seatStatus": "ACTIVE"}
+[a02_history_created] {"history": [{"id": 24496, "old": {"status": "MAINTENANCE"}, "new": {"status": "ACTIVE"}, "at": "2026-12-30T22:25:59.954355+08:00"}, {"id": 24495, "old": {"status": "ACTIVE"}, "new": {"status": "MAINTENANCE"}, "at": "2026-12-30T22:25:58.811210+08:00"}]}
+[historical_audit_satisfied_unproven] {"banner": "待核对操作：座位 #8985 状态变更为维修\n\n当前状态已满足，但未找到可归属于本次提交且排除历史记录的审计证据，无法确认本次提交是否成功，保持待核对。\n\n只读核对\n放弃待核对", "result": "当前状态已满足，但未找到可归属于本次提交且排除历史记录的审计证据，无法确认本次提交是否成功，保持待核对。", "baseline": {"latestAuditId": 24496, "latestAuditCreatedAt": "2026-12-30T22:25:59.954355+08:00"}, "patchCalls": 1, "screenshot": "rework-03-satisfied-unproven-1440.png"}
+[abandon_dialog] {"text": "谨慎操作\n放弃待核对操作\n\n放弃后，系统不再保留这次提交的核对记录，也不再追查本次提交是否成功；不会自动补发写入请求。\n\n如果请求实际已经成功，业务数据与审计记录仍会保留。请确认你已通过业务列表或审计日志人工核对结果，或确认不再追溯本次操作。\n\n继续核对\n确认放弃核对", "screenshot": "rework-04-abandon-dialog-1440.png"}
+[abandon_confirmed] {"intentStillPresent": false}
+[other_admin_satisfied_unproven] {"before": {"selected": "A03\n正常"}, "result": "当前状态已满足，但未找到可归属于本次提交且排除历史记录的审计证据，无法确认本次提交是否成功，保持待核对。", "seatStatus": "MAINTENANCE", "audits": [{"id": 24497, "operator_id": 7840, "old": "ACTIVE", "new": "MAINTENANCE"}], "baseline": {"latestAuditId": 0, "latestAuditCreatedAt": null}, "patchCalls": 1, "screenshot": "rework-05-other-admin-unproven-1440.png"}
+[other_admin_cleared] {"intentStillPresent": false}
+[multiple_candidate_first_lost] {"seatStatus": "MAINTENANCE", "intentId": "ffda49ab-1f25-4ee8-b072-5ceb58997c3b", "baseline": {"latestAuditId": 0, "latestAuditCreatedAt": null}, "patchCalls": 1}
+[multiple_audits_pending] {"result": "发现多条可能匹配的审计记录，无法唯一证明本次提交，保持待核对。", "candidateAuditCount": 2, "candidateIds": [24500, 24498], "screenshot": "rework-06-multiple-candidates-pending-1440.png"}
+[pending_blocks_second_write] {"error": "存在待核对操作，请先在页面顶部完成只读核对或明确放弃后，再发起新的写入。", "postCalls": 0, "dialogStillOpen": true, "screenshot": "rework-07-pending-blocked-1440.png"}
+[pending_survives_refresh] {"path": "/admin/rooms", "banner": "待核对操作：座位 #8984 状态变更为维修\n\n上次写入结果未确认。请使用只读查询核对；系统不会自动重新发送写请求。\n\n只读核对\n放弃待核对", "intentId": "100dcf54-5987-4293-be44-e3618e197a8d", "pendingId": "100dcf54-5987-4293-be44-e3618e197a8d"}
+[account_switch_isolation_b] {"bannerVisible": false, "keyA": true, "keyB": false, "pageTextHasPending": false, "screenshot": "rework-08-account-isolation-1440.png"}
+[account_switch_restores_own_pending] {"banner": "待核对操作：座位 #8984 状态变更为维修\n\n上次写入结果未确认。请使用只读查询核对；系统不会自动重新发送写请求。\n\n只读核对\n放弃待核对", "intentId": "100dcf54-5987-4293-be44-e3618e197a8d", "pendingId": "100dcf54-5987-4293-be44-e3618e197a8d"}
+[pending_abandon_cleared] {"keyA": null, "keyB": null}
+[confirmed_then_get_failed_no_repeat] {"bannerVisible": false, "errorNotice": "受控刷新失败", "successNotice": "座位 A01 已更新为维修。", "intentCleared": true, "patchCalls": 1, "roomGetCalls": 1, "matchingAuditCount": 2, "screenshot": "rework-09-refresh-failed-no-repeat-1440.png"}
+[mobile_exception_states_visible] {"bannerInfo": {"text": "待核对操作：座位 #8985 状态变更为维修\n\n上次写入结果未确认。请使用只读查询核对；系统不会自动重新发送写请求。\n\n只读核对\n放弃待核对", "rect": {"x": 14, "y": 72, "width": 362, "height": 151.32}, "buttons": ["只读核对", "放弃待核对"], "scrollWidth": 390, "innerWidth": 390}, "dialogInfo": {"rect": {"x": 12, "y": 262.14, "width": 366, "height": 319.73}, "scrollHeight": 318, "clientHeight": 318, "text": "谨慎操作\n放弃待核对操作\n\n放弃后，系统不再保留这次提交的核对记录，也不再追查本次提交是否成功；不会自动补发写入请求。\n\n如果请求实际已经成功，业务数据与审计记录仍会保留。请确认你已通过业务列表或审计日志人工核对结果，或确认不再追溯本次操作。\n\n继续核对\n确认放弃核对", "innerWidth": 390}, "cleared": {"intent": null, "patchCalls": 1}, "shots": ["mobile-14-pending-banner-390.png", "mobile-15-abandon-dialog-390.png"]}
+
+=== 最终源码页面截图 ===
+共 51 张真实浏览器 PNG，IHDR 实际尺寸与字节数：
+- desktop-01-workbench-1440.png 1440x900 144106 bytes sha256=326ae58c12802756
+- desktop-02-rooms-1440.png 1440x900 90905 bytes sha256=4a7cfca887e05067
+- desktop-03-new-room-preview-1440.png 1440x900 126124 bytes sha256=ca904f372d89570c
+- desktop-05-seats-1440.png 1440x900 101554 bytes sha256=e072c61ae75010c4
+- desktop-06-conflict-1440.png 1440x900 143248 bytes sha256=d885d9619122d817
+- desktop-16-schedule-1440.png 1440x900 71034 bytes sha256=15a59c1bffdcb704
+- desktop-17-closure-modal-1440.png 1440x900 94428 bytes sha256=d6864fbac793f532
+- desktop-18-closures-1440.png 1440x900 63742 bytes sha256=aa067057ed091bf4
+- desktop-19-reservations-1440.png 1440x900 110154 bytes sha256=ed61ea715a508984
+- desktop-20-reservation-detail-1440.png 1440x900 124084 bytes sha256=25ecaeeb7668539c
+- desktop-21-users-1440.png 1440x900 101714 bytes sha256=73161234764d7e92
+- desktop-22-user-limit-dialog-1440.png 1090x903 113279 bytes sha256=e5b129091333b6ae
+- desktop-23-violations-1440.png 1090x903 88812 bytes sha256=54b352a9bf064b54
+- desktop-24-audit-list-1440.png 1090x903 99469 bytes sha256=3bc8d1d4763606e4
+- desktop-25-audit-detail-1440.png 1090x903 115058 bytes sha256=8050c9c710eb390f
+- mobile-01-workbench-390.png 390x844 56803 bytes sha256=603a406705c229c2
+- mobile-02-drawer-390.png 390x844 35309 bytes sha256=d7c585235882d551
+- mobile-03-rooms-390.png 390x844 39261 bytes sha256=7c3a89b9c981667a
+- mobile-04-new-room-390.png 390x844 33905 bytes sha256=0f32f78d1aafd22d
+- mobile-05-seats-390.png 390x844 59594 bytes sha256=44cfafc3b2fdb1ec
+- mobile-06-schedule-390.png 390x844 35949 bytes sha256=a590da8635e19842
+- mobile-07-closures-390.png 390x844 40724 bytes sha256=a444d1514eaa5211
+- mobile-08-conflict-390.png 390x844 54639 bytes sha256=5232b42c5d6ca361
+- mobile-09-reservations-390.png 390x844 51489 bytes sha256=c7719e228d3b0706
+- mobile-10-users-390.png 390x844 44314 bytes sha256=33d657d60f5cc290
+- mobile-11-violations-390.png 390x844 47505 bytes sha256=c834a59325301426
+- mobile-12-audit-list-390.png 390x844 45964 bytes sha256=3476f853ddae4fd6
+- mobile-13-audit-detail-390.png 390x844 41417 bytes sha256=ce321bc4a789951f
+- mobile-14-pending-banner-390.png 390x844 56181 bytes sha256=b39cc022cf0622e9
+- mobile-15-abandon-dialog-390.png 390x844 67808 bytes sha256=a4bc6b3474d11d01
+- rework-01-unknown-banner-1440.png 1440x900 106980 bytes sha256=0bbde0db97fe9105
+- rework-02-recovered-confirmed-1440.png 1440x900 108725 bytes sha256=734f08554fe62161
+- rework-03-satisfied-unproven-1440.png 1090x903 84833 bytes sha256=b76ade53943e8648
+- rework-04-abandon-dialog-1440.png 1090x903 112520 bytes sha256=379e18de0aac0540
+- rework-05-other-admin-unproven-1440.png 1090x903 88687 bytes sha256=c2c0afb747d16b19
+- rework-06-multiple-candidates-pending-1440.png 1090x903 96617 bytes sha256=0df26354d39339f6
+- rework-07-pending-blocked-1440.png 1090x903 127049 bytes sha256=2b12e9c183776587
+- rework-08-account-isolation-1440.png 1090x903 90866 bytes sha256=31c0e856b8fe7ee2
+- rework-09-refresh-failed-no-repeat-1440.png 1090x903 82435 bytes sha256=d560d905be669b51
+- vp-1024-audit-detail.png 1024x768 94204 bytes sha256=d34d1a7d72c4050f
+- vp-1024-room.png 1024x768 81608 bytes sha256=498b8d6ef4dfb134
+- vp-1024-seat-modal.png 1024x768 79793 bytes sha256=08f92dd9a863d6ff
+- vp-1024-workbench.png 1024x768 99743 bytes sha256=73d5250050af3b17
+- vp-320-audit-detail.png 320x568 25458 bytes sha256=13b45d462b26de6d
+- vp-320-room.png 320x568 36672 bytes sha256=8a6021f7011e12fc
+- vp-320-seat-modal.png 320x568 29107 bytes sha256=dca5421074f58a84
+- vp-320-workbench.png 320x568 29657 bytes sha256=34f923ce3fd9a7ed
+- vp-768-audit-detail.png 768x1024 81814 bytes sha256=cb91b05fbf592b62
+- vp-768-room.png 768x1024 84469 bytes sha256=e367fd22a5e4219f
+- vp-768-seat-modal.png 768x1024 90938 bytes sha256=b1daca21979d0251
+- vp-768-workbench.png 768x1024 85184 bytes sha256=31924c8b64b2afd9
+
+=== 分层说明 ===
+- 真实数据库/API：写请求成功响应丢失后的真实提交与审计、真实管理员乙写入、真实管理员甲多候选审计、精确归属清理与九表对账。
+- 受控传输故障：响应已由服务端提交后丢弃、请求未发出、目标状态已满足的历史审计反例、刷新 GET 失败、多条候选响应；仅在浏览器页面 fetch 层临时拦截，恢复请求均为只读 GET。
+- 纯逻辑与受控 HTTP Response：frontend/tests/adminRecovery.test.ts 通过真实 recoverAdminIntent、API 客户端与 Response 解析路径覆盖座位/房间/计划新增修改移除/闭馆/取消/限制解除/新建房间、时间语义、意图覆盖保护与账号守卫；adminLogic/adminClient 保持通过。

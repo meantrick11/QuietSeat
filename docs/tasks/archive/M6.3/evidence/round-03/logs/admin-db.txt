@@ -1,0 +1,110 @@
+M6.3 返工真实数据库对账与夹具清理（quietseat_test）
+说明：清理按临时操作者、临时房间/座位/计划/预约/闭馆精确归属与精确审计主键执行，不按最大 ID、时间范围、全表或宽泛原因删除。
+
+## 夹具清理执行时输出
+{"cleaned": true, "users_left": 0, "rooms_left": 0, "audit_logs": 0, "deleted_audit_ids": 35}
+
+## 夹具清理幂等复查
+$ <临时夹具脚本> cleanup
+{"cleaned": true, "already_clean": true}
+
+## 夹具状态
+$ <临时夹具脚本> status
+{"counts": {"users": 302, "study_rooms": 5, "seats": 216, "room_schedules": 35, "room_closures": 0, "reservations": 10000, "violations": 800, "audit_logs": 0, "sessions": 0}, "triggers": ["audit_reservations", "audit_room_closures", "audit_room_schedules", "audit_seats", "audit_study_rooms", "audit_users", "audit_violations", "reservations_state_guard", "reservations_updated_at", "users_updated_at"], "procs": ["guard_reservation_transition", "set_updated_at", "write_audit_log"], "m63r_users": 0, "m63r_rooms": 0}
+
+## 九表基线、状态分布、对象与序列只读核对
+{
+  "counts": {
+    "users": 302,
+    "study_rooms": 5,
+    "seats": 216,
+    "room_schedules": 35,
+    "room_closures": 0,
+    "reservations": 10000,
+    "violations": 800,
+    "audit_logs": 0,
+    "sessions": 0
+  },
+  "reservation_statuses": {
+    "BOOKED": 300,
+    "CANCELLED": 800,
+    "CHECKED_IN": 100,
+    "COMPLETED": 8000,
+    "NO_SHOW": 800
+  },
+  "maintenance_seats": 4,
+  "restricted_users": 60,
+  "triggers": [
+    "audit_reservations",
+    "audit_room_closures",
+    "audit_room_schedules",
+    "audit_seats",
+    "audit_study_rooms",
+    "audit_users",
+    "audit_violations",
+    "reservations_state_guard",
+    "reservations_updated_at",
+    "users_updated_at"
+  ],
+  "triggers_count": 10,
+  "procs": [
+    "guard_reservation_transition",
+    "set_updated_at",
+    "write_audit_log"
+  ],
+  "procs_count": 3,
+  "residual": {
+    "m63_triggers": 0,
+    "m63_functions": 0,
+    "m63_users": 0,
+    "m63_rooms": 0,
+    "temp_sessions": 0
+  },
+  "users_id_seq": {
+    "last_value": 8114,
+    "is_called": true
+  }
+}
+
+## database/tests/integrity.sql
+BEGIN
+psql:database/tests/integrity.sql:148: 注意:  A03 duplicate username rejected: 23505
+psql:database/tests/integrity.sql:148: 注意:  A03 duplicate seat number rejected: 23505
+psql:database/tests/integrity.sql:148: 注意:  A03 invalid foreign key rejected: 23503
+psql:database/tests/integrity.sql:148: 注意:  A03 end before start rejected: 23514
+psql:database/tests/integrity.sql:148: 注意:  A03 misaligned start rejected: 23514
+psql:database/tests/integrity.sql:148: 注意:  A03 legal control inserted: 24521
+psql:database/tests/integrity.sql:148: 注意:  A04 seat conflict rejected: 23P01 exclude_seat_time_overlap
+psql:database/tests/integrity.sql:148: 注意:  A04 user conflict rejected: 23P01 exclude_user_time_overlap
+psql:database/tests/integrity.sql:148: 注意:  A04 adjacent slot inserted
+psql:database/tests/integrity.sql:148: 注意:  A04 rebook after cancel inserted: 24525
+psql:database/tests/integrity.sql:148: 注意:  A03 A04 integrity checks passed
+DO
+ROLLBACK
+DO
+ test_users | test_rooms | test_reservations
+------------+------------+-------------------
+          0 |          0 |                 0
+(1 row)
+
+             result
+---------------------------------
+ A03 A04 integrity checks passed
+(1 row)
+
+integrity_exit=0
+
+## database/examples/baseline.sql
+(1 row)
+
+== 9. 异常判定验证（只读 CTE 模拟，不访问或修改真实数据）==
+         scenario         | expected | actual | matches_expected | no_show | violations | unique_refs | missing_violations | duplicate_violations | non_no_show_links | wrong_type | orphan_total | effective_overlap_total
+--------------------------+----------+--------+------------------+---------+------------+-------------+--------------------+----------------------+-------------------+------------+--------------+-------------------------
+ normal                   | PASS     | PASS   | t                |     800 |        800 |         800 |                  0 |                    0 |                 0 |          0 |            0 |                       0
+ violation_count_mismatch | FAIL     | FAIL   | t                |     800 |        799 |         799 |                  1 |                    0 |                 0 |          0 |            0 |                       0
+ violation_link_error     | FAIL     | FAIL   | t                |     800 |        800 |         799 |                  2 |                    1 |                 1 |          1 |            0 |                       0
+ orphan_reference         | FAIL     | FAIL   | t                |     800 |        800 |         800 |                  0 |                    0 |                 0 |          0 |            3 |                       0
+ effective_overlap        | FAIL     | FAIL   | t                |     800 |        800 |         800 |                  0 |                    0 |                 0 |          0 |            0 |                       2
+(5 rows)
+
+baseline_exit=0

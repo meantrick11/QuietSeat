@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<{
   cancelLabel?: string
   danger?: boolean
   hideConfirm?: boolean
+  initialFocus?: 'auto' | 'first' | 'panel'
 }>(), {
   eyebrow: '',
   busy: false,
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<{
   cancelLabel: '返回',
   danger: false,
   hideConfirm: false,
+  initialFocus: 'auto',
 })
 
 const emit = defineEmits<{ close: []; confirm: [] }>()
@@ -76,8 +78,9 @@ function activate(): void {
   document.addEventListener('keydown', onDocumentKeydown)
   void nextTick(() => {
     const items = focusables()
-    if (props.hideConfirm) (items[items.length - 1] ?? panel.value)?.focus()
-    else (items[0] ?? panel.value)?.focus()
+    if (props.initialFocus === 'panel') panel.value?.focus()
+    else if (props.initialFocus === 'first' || !props.hideConfirm) (items[0] ?? panel.value)?.focus()
+    else (items[items.length - 1] ?? panel.value)?.focus()
   })
 }
 

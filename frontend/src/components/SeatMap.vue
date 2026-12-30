@@ -7,6 +7,7 @@ import {
   classifySeat,
   seatAriaLabel,
   seatFacilityLabels,
+  seatStateLabel,
   type SeatClassification,
   type SeatFacilityFilters,
 } from '../lib/seatState'
@@ -33,6 +34,8 @@ const props = defineProps<{
   disabled?: boolean
   roomName: string
   door?: MapDoor | null
+  variant?: 'student' | 'admin'
+  busySeatIds?: ReadonlySet<number>
 }>()
 
 const emit = defineEmits<{ toggle: [seatId: number] }>()
@@ -52,6 +55,32 @@ const entries = computed<SeatEntry[]>(() => {
   for (const seat of props.seats) {
     const geometry = geometryById.get(seat.id)
     if (!geometry) continue
+    if (props.variant === 'admin') {
+      const busy = Boolean(props.busySeatIds?.has(seat.id))
+      const baseState = seat.status === 'MAINTENANCE'
+        ? 'maintenance'
+        : seat.status === 'DISABLED' ? 'disabled' : busy ? 'busy' : 'available'
+      const selected = props.selectedId === seat.id
+      const state = selected ? 'selected' : baseState
+      const classification: SeatClassification = {
+        state,
+        selectable: true,
+        matchesFilters: true,
+        label: seatStateLabel(state),
+      }
+      const baseLabel = seat.status === 'MAINTENANCE'
+        ? '维修'
+        : seat.status === 'DISABLED' ? '停用' : busy ? '存在有效预约' : '正常'
+      result.push({
+        seat,
+        geometry,
+        classification,
+        ariaLabel: `${seat.seat_number}，管理员维护对象，${baseLabel}${selected ? '，已选中' : ''}`,
+        facilities: seatFacilityLabels(seat),
+        stateClass: `seat--${state}${selected && baseState !== 'available' ? ` seat--admin-base-${baseState}` : ''}`,
+      })
+      continue
+    }
     const classified = classifySeat(seat, props.filters, props.selectedId, props.ownSeatIds)
     const classification = props.disabled && classified.selectable
       ? { ...classified, selectable: false }

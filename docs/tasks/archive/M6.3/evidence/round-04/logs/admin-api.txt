@@ -1,0 +1,117 @@
+M6.3 round-04 真实数据库/API 与恢复核对记录（quietseat_test；唯一标记 m63q）
+说明：新建空间座位数量正反用例由 adminRecovery.test.ts 通过真实恢复控制器、API 客户端与受控 HTTP Response 验证；真实数据库/API 部分由真实回环服务与浏览器新建空间 POST/GET/审计核对验证。
+
+[create_room_seat_count_16_of_16] 持久化意图 seatCount=16、真实房间 API seat_count=16 -> confirmed
+[create_room_seat_count_16_of_8] 持久化意图 seatCount=16、真实房间 API seat_count=8 -> pending（不得 confirmed）
+[create_room_seat_count_missing] 真实房间 API 响应缺失 seat_count -> pending（不得 confirmed）
+[create_room_seat_count_invalid] seat_count 为字符串/null/-1/0/16.5/布尔 -> 均不得 confirmed
+[create_room_snapshot_real_db] 确认时快照名称“M63Q 快照空间二”、楼宇 M63Q、楼层 6、16 座、7 日 08:00–22:00、电源设施、原因“M63Q 原始确认原因二”；受控慢审计查询期间尝试篡改；实际 POST 与落库 GET 详情及审计原因全部保持确认时快照，POST 次数=1
+{
+  "postCount": 1,
+  "intentVersion": 2,
+  "intentTarget": {
+    "name": "M63Q 快照空间二",
+    "building": "M63Q",
+    "floor": 6,
+    "seatCount": 16
+  },
+  "intentHasReason": false,
+  "intentHasDescription": false,
+  "mutatedDuringSlowQuery": {
+    "name": "篡改名称",
+    "floor": "9",
+    "preset": "3x8",
+    "reason": "篡改原因"
+  },
+  "postName": "M63Q 快照空间二",
+  "postFloor": 6,
+  "postSeatCount": 16,
+  "postReason": "M63Q 原始确认原因二",
+  "postScheduleDays": 7,
+  "postPowerAll": true,
+  "postWindowAny": false,
+  "postQuietAny": false,
+  "detail": {
+    "id": 3103,
+    "name": "M63Q 快照空间二",
+    "building": "M63Q",
+    "floor": 6,
+    "status": "DISABLED",
+    "seat_count": 16,
+    "seats": 16,
+    "seatNumbers": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07",
+      "A08",
+      "A09",
+      "A10",
+      "A11",
+      "A12",
+      "A13",
+      "A14",
+      "A15",
+      "A16"
+    ],
+    "powerAll": true,
+    "windowAny": false,
+    "quietAny": false,
+    "schedules": [
+      {
+        "day": 1,
+        "open": "08:00",
+        "close": "22:00"
+      },
+      {
+        "day": 2,
+        "open": "08:00",
+        "close": "22:00"
+      },
+      {
+        "day": 3,
+        "open": "08:00",
+        "close": "22:00"
+      },
+      {
+        "day": 4,
+        "open": "08:00",
+        "close": "22:00"
+      },
+      {
+        "day": 5,
+        "open": "08:00",
+        "close": "22:00"
+      },
+      {
+        "day": 6,
+        "open": "08:00",
+        "close": "22:00"
+      },
+      {
+        "day": 7,
+        "open": "08:00",
+        "close": "22:00"
+      }
+    ]
+  },
+  "auditInsertReasons": [
+    "M63Q 原始确认原因二"
+  ],
+  "allControlsDisabled": true,
+  "controlCount": 18,
+  "confirmButtonsDisabled": [
+    true
+  ],
+  "intentSavedDuringBaseline": false,
+  "postCallsSoFar": 0
+}
+
+=== 其他恢复类型已持久化业务字段审查 ===
+座位状态：roomId/seatId/expectedStatus/targetStatus 均参与目标或审计核对；房间启停：roomId/expectedStatus/targetStatus 均参与；周计划：roomId/weekday/expectedOpen/expectedClose/targetOpen/targetClose 均参与目标与审计方向；临时闭馆：roomId/startTime/endTime 均参与目标与审计且按时间点比较；管理取消：reservationId/roomId/expectedStatus 均参与目标查找与审计方向；学生限制/解除：userId/expectedRestrictedUntil/targetRestrictedUntil 均参与；expectedUpdatedAt 为服务端并发前置条件而非成功后状态字段；新建房间：name/building/floor 参与目标与审计，seatCount 本轮补齐与真实 API seat_count 核对。
+
+=== 自动化覆盖 ===
+frontend/tests/adminRecovery.test.ts：18 tests passed（原 14 项 + 新增 4 项 seat_count 正反例）；npm test 总计 28 suites / 134 tests / pass 134 / fail 0 / skipped 0（见 logs/frontend-tests.txt）。后端 118 passed（见 logs/regression.txt）。

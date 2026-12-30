@@ -1,0 +1,967 @@
+M6.3 真实浏览器与管理端交互证据（真实数据库 quietseat_test，临时唯一标记夹具，测试档案 uvicorn + Vite）
+视觉流程：第一轮 ego-browser 对照 QuietSeat-M6.html 与 8 张参考截图自查并迭代（移动地图 compact 布局、表格换行、弹窗焦点、审计差异排版）；
+第二轮冻结源码后重新创建隔离夹具并采集本日志与全部 PNG，未引用修改前截图。
+受控传输故障：仅在浏览器页面内临时替换 fetch 使已提交 PATCH 的响应丢失（服务端已写入），用于验证回执未知与只读核对；与真实网络、纯逻辑测试分离。
+真实浏览器脚本覆盖：工作台真实指标、空间列表、新建空间预览/重复资源/创建、12 条冲突截断、已签到保护、A18 冲突取消→学生重新抢座→再次拒绝→二次取消→维修成功、STALE_WRITE 草稿保留、长中文审计、回执丢失强刷只读核对、存储失败禁止发送、双击只提交一次、七日计划编辑、临时闭馆创建、预约/学生/违约/审计、移动端核心页面、10 个 768×1024 与 320×568 视口布局/命中/焦点/长文本/弹窗，以及学生端登录后管理路由拒绝与维护后座位状态一致。
+
+=== 交互场景与视口报告 ===
+{
+  "errorEvents": 0,
+  "metrics": [
+    {
+      "activeElement": "QuietSeat静座　/　管理中心工作台空间管理预约管理用",
+      "dialogClientHeight": null,
+      "dialogOpen": false,
+      "dialogRect": null,
+      "dialogScrollHeight": null,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": null,
+      "headerRect": {
+        "height": 68,
+        "width": 1205,
+        "x": 220,
+        "y": 0
+      },
+      "innerHeight": 900,
+      "innerWidth": 1440,
+      "mapRect": null,
+      "name": "desktop-workbench-1440",
+      "overflowX": false,
+      "path": "/admin",
+      "scrollWidth": 1425,
+      "sidebarRect": {
+        "height": 900,
+        "width": 220,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "空间管理",
+      "dialogClientHeight": null,
+      "dialogOpen": false,
+      "dialogRect": null,
+      "dialogScrollHeight": null,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": null,
+      "headerRect": {
+        "height": 68,
+        "width": 1205,
+        "x": 220,
+        "y": 0
+      },
+      "innerHeight": 900,
+      "innerWidth": 1440,
+      "mapRect": null,
+      "name": "desktop-rooms-1440",
+      "overflowX": false,
+      "path": "/admin/rooms",
+      "scrollWidth": 1425,
+      "sidebarRect": {
+        "height": 900,
+        "width": 220,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "",
+      "dialogClientHeight": 859,
+      "dialogOpen": true,
+      "dialogRect": {
+        "height": 860,
+        "width": 480,
+        "x": 480,
+        "y": 20
+      },
+      "dialogScrollHeight": 1056,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": true,
+      "headerRect": {
+        "height": 68,
+        "width": 1220,
+        "x": 220,
+        "y": 0
+      },
+      "innerHeight": 900,
+      "innerWidth": 1440,
+      "mapRect": null,
+      "name": "desktop-new-room-preview-1440",
+      "overflowX": false,
+      "path": "/admin/rooms",
+      "scrollWidth": 1440,
+      "sidebarRect": {
+        "height": 900,
+        "width": 220,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "QuietSeat静座　/　管理中心工作台空间管理预约管理用",
+      "dialogClientHeight": null,
+      "dialogOpen": false,
+      "dialogRect": null,
+      "dialogScrollHeight": null,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": null,
+      "headerRect": {
+        "height": 68,
+        "width": 1220,
+        "x": 220,
+        "y": 0
+      },
+      "innerHeight": 900,
+      "innerWidth": 1440,
+      "mapRect": null,
+      "name": "desktop-seats-1440",
+      "overflowX": false,
+      "path": "/admin/rooms/2844",
+      "scrollWidth": 1440,
+      "sidebarRect": {
+        "height": 900,
+        "width": 220,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "QuietSeat静座　/　管理中心工作台空间管理预约管理用",
+      "dialogClientHeight": null,
+      "dialogOpen": false,
+      "dialogRect": null,
+      "dialogScrollHeight": null,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": null,
+      "headerRect": {
+        "height": 60,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 844,
+      "innerWidth": 390,
+      "mapRect": null,
+      "name": "mobile-workbench-390",
+      "overflowX": false,
+      "path": "/admin",
+      "scrollWidth": 390,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "",
+      "dialogClientHeight": 819,
+      "dialogOpen": true,
+      "dialogRect": {
+        "height": 820,
+        "width": 366,
+        "x": 12,
+        "y": 12
+      },
+      "dialogScrollHeight": 1355,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": true,
+      "headerRect": {
+        "height": 60,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 844,
+      "innerWidth": 390,
+      "mapRect": null,
+      "name": "mobile-new-room-390",
+      "overflowX": false,
+      "path": "/admin/rooms",
+      "scrollWidth": 390,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "QuietSeat静座　/　管理中心工作台空间管理预约管理用",
+      "dialogClientHeight": null,
+      "dialogOpen": false,
+      "dialogRect": null,
+      "dialogScrollHeight": null,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": null,
+      "headerRect": {
+        "height": 60,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 844,
+      "innerWidth": 390,
+      "mapRect": null,
+      "name": "mobile-seats-390",
+      "overflowX": false,
+      "path": "/admin/rooms/2844",
+      "scrollWidth": 390,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "处理预约（管理取消）",
+      "dialogClientHeight": 529,
+      "dialogOpen": true,
+      "dialogRect": {
+        "height": 530,
+        "width": 366,
+        "x": 12,
+        "y": 157
+      },
+      "dialogScrollHeight": 529,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": true,
+      "headerRect": {
+        "height": 60,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 844,
+      "innerWidth": 390,
+      "mapRect": null,
+      "name": "mobile-conflict-390",
+      "overflowX": false,
+      "path": "/admin/rooms/2844?tab=seats",
+      "scrollWidth": 390,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "审计差异变更详情座位 #8455管理员 #7346　·　20",
+      "dialogClientHeight": 621,
+      "dialogOpen": true,
+      "dialogRect": {
+        "height": 623,
+        "width": 366,
+        "x": 12,
+        "y": 111
+      },
+      "dialogScrollHeight": 621,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": true,
+      "headerRect": {
+        "height": 60,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 844,
+      "innerWidth": 390,
+      "mapRect": null,
+      "name": "mobile-audit-detail-390",
+      "overflowX": false,
+      "path": "/admin/audit-logs?table_name=seats&record_id=8455",
+      "scrollWidth": 390,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "QuietSeat静座　/　管理中心工作台空间管理预约管理用",
+      "dialogClientHeight": null,
+      "dialogOpen": false,
+      "dialogRect": null,
+      "dialogScrollHeight": null,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": null,
+      "headerRect": {
+        "height": 68,
+        "width": 824,
+        "x": 185,
+        "y": 0
+      },
+      "innerHeight": 768,
+      "innerWidth": 1024,
+      "mapRect": null,
+      "name": "vp-1024-workbench",
+      "overflowX": false,
+      "path": "/admin",
+      "scrollWidth": 1009,
+      "sidebarRect": {
+        "height": 768,
+        "width": 185,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "QuietSeat静座　/　管理中心工作台空间管理预约管理用",
+      "dialogClientHeight": null,
+      "dialogOpen": false,
+      "dialogRect": null,
+      "dialogScrollHeight": null,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": null,
+      "headerRect": {
+        "height": 68,
+        "width": 824,
+        "x": 185,
+        "y": 0
+      },
+      "innerHeight": 768,
+      "innerWidth": 1024,
+      "mapRect": null,
+      "name": "vp-1024-room",
+      "overflowX": false,
+      "path": "/admin/rooms/2844",
+      "scrollWidth": 1009,
+      "sidebarRect": {
+        "height": 768,
+        "width": 185,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "",
+      "dialogClientHeight": 426,
+      "dialogOpen": true,
+      "dialogRect": {
+        "height": 427,
+        "width": 480,
+        "x": 272,
+        "y": 170
+      },
+      "dialogScrollHeight": 426,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": true,
+      "headerRect": {
+        "height": 68,
+        "width": 839,
+        "x": 185,
+        "y": 0
+      },
+      "innerHeight": 768,
+      "innerWidth": 1024,
+      "mapRect": null,
+      "name": "vp-1024-seat-modal",
+      "overflowX": false,
+      "path": "/admin/rooms/2844",
+      "scrollWidth": 1024,
+      "sidebarRect": {
+        "height": 768,
+        "width": 185,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "afterEsc": {
+        "activeLabel": "设为维修",
+        "dialogOpen": false,
+        "focusedInsideMain": true
+      },
+      "dialogInfo": {
+        "activeElement": "",
+        "dialogClientHeight": 426,
+        "dialogOpen": true,
+        "dialogRect": {
+          "height": 427,
+          "width": 480,
+          "x": 272,
+          "y": 170
+        },
+        "dialogScrollHeight": 426,
+        "dpr": 1.0000000298023224,
+        "focusInDialog": true,
+        "headerRect": {
+          "height": 68,
+          "width": 839,
+          "x": 185,
+          "y": 0
+        },
+        "innerHeight": 768,
+        "innerWidth": 1024,
+        "mapRect": null,
+        "overflowX": false,
+        "path": "/admin/rooms/2844",
+        "scrollWidth": 1024,
+        "sidebarRect": {
+          "height": 768,
+          "width": 185,
+          "x": 0,
+          "y": 0
+        }
+      },
+      "hit": {
+        "h": 44,
+        "hitIsButton": true,
+        "w": 97,
+        "x": 628,
+        "y": 531
+      },
+      "name": "vp-1024-interaction"
+    },
+    {
+      "activeElement": "审计差异变更详情座位 #8455管理员 #7346　·　20",
+      "dialogClientHeight": 529,
+      "dialogOpen": true,
+      "dialogRect": {
+        "height": 531,
+        "width": 480,
+        "x": 272,
+        "y": 119
+      },
+      "dialogScrollHeight": 529,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": true,
+      "headerRect": {
+        "height": 68,
+        "width": 839,
+        "x": 185,
+        "y": 0
+      },
+      "innerHeight": 768,
+      "innerWidth": 1024,
+      "mapRect": null,
+      "name": "vp-1024-audit-detail",
+      "overflowX": false,
+      "path": "/admin/audit-logs?table_name=seats&record_id=8455",
+      "scrollWidth": 1024,
+      "sidebarRect": {
+        "height": 768,
+        "width": 185,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "QuietSeat静座　/　管理中心工作台空间管理预约管理用",
+      "dialogClientHeight": null,
+      "dialogOpen": false,
+      "dialogRect": null,
+      "dialogScrollHeight": null,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": null,
+      "headerRect": {
+        "height": 60,
+        "width": 753,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 1024,
+      "innerWidth": 768,
+      "mapRect": null,
+      "name": "vp-768-workbench",
+      "overflowX": false,
+      "path": "/admin",
+      "scrollWidth": 753,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "QuietSeat静座　/　管理中心工作台空间管理预约管理用",
+      "dialogClientHeight": null,
+      "dialogOpen": false,
+      "dialogRect": null,
+      "dialogScrollHeight": null,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": null,
+      "headerRect": {
+        "height": 60,
+        "width": 753,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 1024,
+      "innerWidth": 768,
+      "mapRect": null,
+      "name": "vp-768-room",
+      "overflowX": false,
+      "path": "/admin/rooms/2844",
+      "scrollWidth": 753,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "",
+      "dialogClientHeight": 414,
+      "dialogOpen": true,
+      "dialogRect": {
+        "height": 415,
+        "width": 480,
+        "x": 144,
+        "y": 304
+      },
+      "dialogScrollHeight": 414,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": true,
+      "headerRect": {
+        "height": 60,
+        "width": 768,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 1024,
+      "innerWidth": 768,
+      "mapRect": null,
+      "name": "vp-768-seat-modal",
+      "overflowX": false,
+      "path": "/admin/rooms/2844",
+      "scrollWidth": 768,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "afterEsc": {
+        "activeLabel": "设为维修",
+        "dialogOpen": false,
+        "focusedInsideMain": true
+      },
+      "dialogInfo": {
+        "activeElement": "",
+        "dialogClientHeight": 414,
+        "dialogOpen": true,
+        "dialogRect": {
+          "height": 415,
+          "width": 480,
+          "x": 144,
+          "y": 304
+        },
+        "dialogScrollHeight": 414,
+        "dpr": 1.0000000298023224,
+        "focusInDialog": true,
+        "headerRect": {
+          "height": 60,
+          "width": 768,
+          "x": 0,
+          "y": 0
+        },
+        "innerHeight": 1024,
+        "innerWidth": 768,
+        "mapRect": null,
+        "overflowX": false,
+        "path": "/admin/rooms/2844",
+        "scrollWidth": 768,
+        "sidebarRect": {
+          "height": 0,
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      },
+      "hit": {
+        "h": 44,
+        "hitIsButton": true,
+        "w": 216,
+        "x": 389,
+        "y": 657
+      },
+      "name": "vp-768-interaction"
+    },
+    {
+      "activeElement": "审计差异变更详情座位 #8455管理员 #7346　·　20",
+      "dialogClientHeight": 581,
+      "dialogOpen": true,
+      "dialogRect": {
+        "height": 583,
+        "width": 480,
+        "x": 144,
+        "y": 221
+      },
+      "dialogScrollHeight": 581,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": true,
+      "headerRect": {
+        "height": 60,
+        "width": 768,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 1024,
+      "innerWidth": 768,
+      "mapRect": null,
+      "name": "vp-768-audit-detail",
+      "overflowX": false,
+      "path": "/admin/audit-logs?table_name=seats&record_id=8455",
+      "scrollWidth": 768,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "QuietSeat静座　/　管理中心工作台空间管理预约管理用",
+      "dialogClientHeight": null,
+      "dialogOpen": false,
+      "dialogRect": null,
+      "dialogScrollHeight": null,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": null,
+      "headerRect": {
+        "height": 60,
+        "width": 305,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 568,
+      "innerWidth": 320,
+      "mapRect": null,
+      "name": "vp-320-workbench",
+      "overflowX": false,
+      "path": "/admin",
+      "scrollWidth": 305,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "QuietSeat静座　/　管理中心工作台空间管理预约管理用",
+      "dialogClientHeight": null,
+      "dialogOpen": false,
+      "dialogRect": null,
+      "dialogScrollHeight": null,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": null,
+      "headerRect": {
+        "height": 60,
+        "width": 305,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 568,
+      "innerWidth": 320,
+      "mapRect": null,
+      "name": "vp-320-room",
+      "overflowX": false,
+      "path": "/admin/rooms/2844",
+      "scrollWidth": 305,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "activeElement": "",
+      "dialogClientHeight": 435,
+      "dialogOpen": true,
+      "dialogRect": {
+        "height": 437,
+        "width": 296,
+        "x": 12,
+        "y": 66
+      },
+      "dialogScrollHeight": 435,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": true,
+      "headerRect": {
+        "height": 60,
+        "width": 320,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 568,
+      "innerWidth": 320,
+      "mapRect": null,
+      "name": "vp-320-seat-modal",
+      "overflowX": false,
+      "path": "/admin/rooms/2844",
+      "scrollWidth": 320,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "afterEsc": {
+        "activeLabel": "设为维修",
+        "dialogOpen": false,
+        "focusedInsideMain": true
+      },
+      "dialogInfo": {
+        "activeElement": "",
+        "dialogClientHeight": 435,
+        "dialogOpen": true,
+        "dialogRect": {
+          "height": 437,
+          "width": 296,
+          "x": 12,
+          "y": 66
+        },
+        "dialogScrollHeight": 435,
+        "dpr": 1.0000000298023224,
+        "focusInDialog": true,
+        "headerRect": {
+          "height": 60,
+          "width": 320,
+          "x": 0,
+          "y": 0
+        },
+        "innerHeight": 568,
+        "innerWidth": 320,
+        "mapRect": null,
+        "overflowX": false,
+        "path": "/admin/rooms/2844",
+        "scrollWidth": 320,
+        "sidebarRect": {
+          "height": 0,
+          "width": 0,
+          "x": 0,
+          "y": 0
+        }
+      },
+      "hit": {
+        "h": 44,
+        "hitIsButton": true,
+        "w": 124,
+        "x": 165,
+        "y": 440
+      },
+      "name": "vp-320-interaction"
+    },
+    {
+      "activeElement": "审计差异变更详情座位 #8455管理员 #7346　·　20",
+      "dialogClientHeight": 543,
+      "dialogOpen": true,
+      "dialogRect": {
+        "height": 544,
+        "width": 296,
+        "x": 12,
+        "y": 12
+      },
+      "dialogScrollHeight": 643,
+      "dpr": 1.0000000298023224,
+      "focusInDialog": true,
+      "headerRect": {
+        "height": 60,
+        "width": 320,
+        "x": 0,
+        "y": 0
+      },
+      "innerHeight": 568,
+      "innerWidth": 320,
+      "mapRect": null,
+      "name": "vp-320-audit-detail",
+      "overflowX": false,
+      "path": "/admin/audit-logs?table_name=seats&record_id=8455",
+      "scrollWidth": 320,
+      "sidebarRect": {
+        "height": 0,
+        "width": 0,
+        "x": 0,
+        "y": 0
+      }
+    }
+  ],
+  "scenarios": {
+    "checkedInProtection": "有效预约冲突 变更未保存 与 1 条有效预约冲突，原设置保持不变。 A23 12:00 – 14:00预约 #24182 · 已签到 已签到，不可强制取消，请等待结束或调整时段 查看相关预约列表 → 列表仅按现有筛选与分页读取，不把不完整列表当作全部冲突。 原操作草稿已保留。处理预约或调整时段后返回维护页面重新读取并再次确认；不会自动取消其他预约或自动提交维护。 使用“重新读取最新状态”或“返回维护页面”保留原操作草稿，再次确认前不会自动提交维护。 返回维护页面 重新读取最新状态",
+    "createRoomDuplicate": "空间供给 新建空间 空间名称 楼宇 楼层 布局预设 16 座 · 两排（8 列） 24 座 · 三排（8 列） 空间描述（可选） 开放时间 关闭时间 开放日 周一 周二 周三 周四 周五 周六 周日 预设设施（将对全部初始座位生效，创建后可在座位维护中逐个调整） 电源 靠窗 安静 操作原因 真实布局预览 · 16 座 初始状态：停用（创建后核对布局与开放计划，再手动启用）。 开放计划：周一 08:00–22:00；周二 08:00–22:00；周三 08:00–22:00；周四 08:00–22:00；周五 08:",
+    "createRoomSuccess": {
+      "body": "QuietSeat 静座 / 管理中心 工作台 空间管理 预约管理 用户与治理 学生管理 违约记录 审计日志 退出登录 陈 陈老师 空间管理员 校园自习空间 / 空间管理 2026.12.30 周三 21:57 管理中心 ← 返回空间列表 青禾自习室 M63测试楼 · 6 层 / 16 个座位 / 0 座维修 停用 启用空间 座位维护 开放计划 临时闭馆 座位平面图 停用 A01 A02 A03 A04 A05 A06 A07 A08 A09 A10 A11 A12 A13 A14 A15 A16 − 100% ＋ 恢复视图 正常可选维护 存在有效预约 维修 停用 高亮双框为当前选中 A01 正常 座位维护 / 青禾",
+      "path": "/admin/rooms/2845"
+    },
+    "doubleClick": {
+      "auditRows": 1
+    },
+    "draftAfterCancel": {
+      "reason": "插座松动，暂停使用",
+      "title": "设为维修"
+    },
+    "intentRecovery": "待核对操作：座位 #8448 状态变更为 MAINTENANCE 已通过只读查询与当前操作者审计记录证明本次提交成功。 只读核对 清除提示",
+    "longAuditDetail": "审计差异 变更详情 座位 #8455 管理员 #7346 · 2026-12-30 21:57 · 修改 原因：因插座松动且需检修线路，暂停使用该座位并提醒同学前往其他座位自习，详细信息已张贴在门口公告栏并同步更新到课程群 字段 变更前 变更后 状态 正常 停用 业务对象 座位 · #8455 审计编号 #20679 只读记录 · 仅展示审核允许的业务字段；空值与缺失字段分别标识。 关闭",
+    "lostReceipt": "座位维护 设为维修 目标：A04 · 竹影自习室 保存时重新检查有效预约；如有冲突整次变更被拒绝，草稿会保留并要求再次确认。 操作原因 写入结果未知，已保留待核对意图；系统不会自动重发写入，请稍后通过只读查询核对。 返回 确认提交",
+    "manyConflicts": "有效预约冲突 变更未保存 与 12 条有效预约冲突，原设置保持不变。 共 12 条有效预约，当前仅展示前 10 条；请通过相关预约列表核对全部冲突。 A10 08:00 – 08:30预约 #24185 · 待签到 处理预约（管理取消） A10 08:00 – 08:30预约 #24186 · 待签到 处理预约（管理取消） A10 08:00 – 08:30预约 #24187 · 待签到 处理预约（管理取消） A10 08:00 – 08:30预约 #24188 · 待签到 处理预约（管理取消） A10 08:00 – 08:30预约 #24189 · 待签到 处理预约（管理取消） A10 08:00 – 08:30预约 #24190 · 待签到 处理预约（管理取消） A10 08:00 – 08:30预约 #24191 · 待签到 处理预约（管理取消） A10 08:00 – 08:30预约 #24192 · 待签到 处理预约（管理取消） A10 08:00 – 08:30预约 #24193 · 待签到 处理预约（管理取消） A10 08:00 – 08:30预约 #24194 · ",
+    "mobileConflict": "有效预约冲突 变更未保存 与 1 条有效预约冲突，原设置保持不变。 A20 10:00 – 11:00预约 #24199 · 待签到 处理预约（管理取消） 查看相关预约列表 → 列表仅按现有筛选与分页读取，不把不完整列表当作全部冲突。 原操作草稿已保留。处理预约或调整时段后返回维护页面重新读取并再次确认；不会自动取消其他预约或自动提交维护。 使用“重新读取最新状态”或“返回维护页面”保留原操作草稿，再次确认前不会自动提交维护。 返回维护页面 重新读取最新状态",
+    "mobileConflictReservation": 201,
+    "mobileDrawer": {
+      "asideVisible": true,
+      "width": 235
+    },
+    "otherAdminUpdate": {
+      "final": "DISABLED",
+      "status": 200
+    },
+    "rebookRejected": "有效预约冲突 变更未保存 与 1 条有效预约冲突，原设置保持不变。 A18 14:00 – 16:00预约 #24198 · 待签到 处理预约（管理取消） 查看相关预约列表 → 列表仅按现有筛选与分页读取，不把不完整列表当作全部冲突。 原操作草稿已保留。处理预约或调整时段后返回维护页面重新读取并再次确认；不会自动取消其他预约或自动提交维护。 使用“重新读取最新状态”或“返回维护页面”保留原操作草稿，再次确认前不会自动提交维护。 返回维护页面 重新读取最新状态",
+    "roomsText": "竹影自习室 采光良好，电源充足 M63测试楼 · 5 层 24 座 1 座维修 正常 进入管理 →",
+    "seatA18AfterRepair": "MAINTENANCE",
+    "staleDraft": {
+      "reason": "草稿保留测试",
+      "text": "座位维护 设为维修 目标：A03 · 竹影自习室 保存时重新检查有效预约；如有冲突整次变更被拒绝，草稿会保留并要求再次确认。 最新值：status=DISABLED，has_power=true，is_window=false，is_quiet=false。当前草稿已保留，请核对后重新确认。 重新读取最新值 操作原因 资源已被其他操作修改，草稿已保留，请核对最新值后重新确认。 返回 确认提交"
+    },
+    "storageFailure": {
+      "error": "座位维护 设为维修 目标：A08 · 竹影自习室 保存时重新检查有效预约；如有冲突整次变更被拒绝，草稿会保留并要求再次确认。 操作原因 浏览器会话存储不可用，无法记录待核对意图，未发送写入请求。 返回 确认提交",
+      "seatA08": "ACTIVE"
+    },
+    "studentAdminDeniedPath": "/home",
+    "studentRebook": {
+      "id": 24198,
+      "state": "BOOKED",
+      "status": 201
+    },
+    "studentSeatStates": {
+      "A04": "maintenance",
+      "A09": "maintenance",
+      "A18": "maintenance",
+      "A20": "available"
+    },
+    "workbench": {
+      "metrics": [
+        "已启用空间 6 / 6 ACTIVE 状态 / 全部空间，不代表当前开放或可预约",
+        "今日待签到预约 0 上海今日 BOOKED 总数，可能含尚未完成过期结算的记录",
+        "维修座位 5 全部分页房间 maintenance_count 汇总",
+        "预约受限学生 12 restricted=true 的服务端当前受限总数"
+      ],
+      "spaces": [
+        "静思自习室 明德楼 · 2 层 · 靠窗安静区 48 座 无维修 正常 ›",
+        "求知自习室 明德楼 · 3 层 · 适合小组自习 44 座 无维修 正常 ›",
+        "研读自习室 博学楼 · 1 层 · 电源座位充足 44 座 无维修 正常 ›",
+        "晨光自习室 博学楼 · 2 层 · 采光良好 40 座 无维修 正常 ›",
+        "阅览自习室 图书馆 · 4 层 · 安静阅览环境 40 座 4 座维修 正常 ›"
+      ]
+    }
+  },
+  "screenshots": [
+    "desktop-01-workbench-1440",
+    "desktop-02-rooms-1440",
+    "desktop-03-new-room-preview-1440",
+    "desktop-03b-new-room-duplicate-1440",
+    "desktop-04-new-room-created-1440",
+    "desktop-05-seats-1440",
+    "desktop-06-conflict-many-1440",
+    "desktop-07-checked-in-protect-1440",
+    "desktop-08-conflict-1440",
+    "desktop-09-conflict-rebook-1440",
+    "desktop-10-after-repair-1440",
+    "desktop-11-stale-write-1440",
+    "desktop-12-lost-receipt-unknown-1440",
+    "desktop-13-intent-banner-1440",
+    "desktop-14-intent-confirmed-1440",
+    "desktop-15-storage-failure-1440",
+    "desktop-16-schedule-1440",
+    "desktop-17-closure-modal-1440",
+    "desktop-18-closures-1440",
+    "desktop-19-reservations-1440",
+    "desktop-20-reservation-detail-1440",
+    "desktop-21-users-1440",
+    "desktop-22-user-limit-dialog-1440",
+    "desktop-23-violations-1440",
+    "desktop-24-audit-list-1440",
+    "desktop-25-audit-detail-long-1440",
+    "mobile-01-workbench-390",
+    "mobile-02-drawer-390",
+    "mobile-03-rooms-390",
+    "mobile-04-new-room-390",
+    "mobile-05-seats-390",
+    "mobile-06-schedule-390",
+    "mobile-07-closures-390",
+    "mobile-08-conflict-390",
+    "mobile-09-reservations-390",
+    "mobile-10-users-390",
+    "mobile-11-violations-390",
+    "mobile-12-audit-list-390",
+    "mobile-13-audit-detail-390",
+    "vp-1024-workbench",
+    "vp-1024-room",
+    "vp-1024-seat-modal",
+    "vp-1024-audit-detail",
+    "vp-768-workbench",
+    "vp-768-room",
+    "vp-768-seat-modal",
+    "vp-768-audit-detail",
+    "vp-320-workbench",
+    "vp-320-room",
+    "vp-320-seat-modal",
+    "vp-320-audit-detail",
+    "student-01-room-maintenance-1440"
+  ]
+}
+
+=== PNG 实测尺寸（IHDR 与字节数） ===
+PNG desktop-01-workbench-1440.png 1440x900 144322
+PNG desktop-02-rooms-1440.png 1440x900 90957
+PNG desktop-03-new-room-preview-1440.png 1440x900 122396
+PNG desktop-03b-new-room-duplicate-1440.png 1440x900 126382
+PNG desktop-04-new-room-created-1440.png 1440x900 98772
+PNG desktop-05-seats-1440.png 1440x900 111029
+PNG desktop-06-conflict-many-1440.png 1440x900 120502
+PNG desktop-07-checked-in-protect-1440.png 1440x900 143620
+PNG desktop-08-conflict-1440.png 1440x900 143416
+PNG desktop-09-conflict-rebook-1440.png 1440x900 136042
+PNG desktop-10-after-repair-1440.png 1440x900 114328
+PNG desktop-11-stale-write-1440.png 1440x900 131207
+PNG desktop-12-lost-receipt-unknown-1440.png 1440x900 137237
+PNG desktop-13-intent-banner-1440.png 1440x900 39099
+PNG desktop-14-intent-confirmed-1440.png 1440x900 127575
+PNG desktop-15-storage-failure-1440.png 1440x900 121240
+PNG desktop-16-schedule-1440.png 1440x900 69682
+PNG desktop-17-closure-modal-1440.png 1440x900 96098
+PNG desktop-18-closures-1440.png 1440x900 67549
+PNG desktop-19-reservations-1440.png 1440x900 107519
+PNG desktop-20-reservation-detail-1440.png 1440x900 122297
+PNG desktop-21-users-1440.png 1440x900 57093
+PNG desktop-22-user-limit-dialog-1440.png 1440x900 83551
+PNG desktop-23-violations-1440.png 1440x900 66815
+PNG desktop-24-audit-list-1440.png 1440x900 103869
+PNG desktop-25-audit-detail-long-1440.png 1440x900 103658
+PNG mobile-01-workbench-390.png 390x844 67859
+PNG mobile-02-drawer-390.png 390x844 40563
+PNG mobile-03-rooms-390.png 390x844 39162
+PNG mobile-04-new-room-390.png 390x844 33905
+PNG mobile-05-seats-390.png 390x844 67601
+PNG mobile-06-schedule-390.png 390x844 33804
+PNG mobile-07-closures-390.png 390x844 39217
+PNG mobile-08-conflict-390.png 390x844 53805
+PNG mobile-09-reservations-390.png 390x844 51215
+PNG mobile-10-users-390.png 390x844 35227
+PNG mobile-11-violations-390.png 390x844 44714
+PNG mobile-12-audit-list-390.png 390x844 45110
+PNG mobile-13-audit-detail-390.png 390x844 43324
+PNG student-01-room-maintenance-1440.png 1440x900 118294
+PNG vp-1024-audit-detail.png 1024x768 87142
+PNG vp-1024-room.png 1024x768 96440
+PNG vp-1024-seat-modal.png 1024x768 85885
+PNG vp-1024-workbench.png 1024x768 105379
+PNG vp-320-audit-detail.png 320x568 28983
+PNG vp-320-room.png 320x568 38659
+PNG vp-320-seat-modal.png 320x568 29130
+PNG vp-320-workbench.png 320x568 35148
+PNG vp-768-audit-detail.png 768x1024 82567
+PNG vp-768-room.png 768x1024 108944
+PNG vp-768-seat-modal.png 768x1024 101344
+PNG vp-768-workbench.png 768x1024 94665
+TOTAL_PNG 52

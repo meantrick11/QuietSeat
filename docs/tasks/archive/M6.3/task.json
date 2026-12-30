@@ -1,0 +1,239 @@
+{
+  "id": "M6.3",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m6.3-admin-frontend",
+  "base": "dee9bd3644bbb7f4f570f509ad54c915ab637fee",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2",
+    "M4.3",
+    "M4.4",
+    "M5.1",
+    "M5.2",
+    "M5.3",
+    "M5.4",
+    "M6.1",
+    "M6.2"
+  ],
+  "required": [
+    "api",
+    "build",
+    "db",
+    "regression",
+    "static",
+    "ui"
+  ],
+  "round": 4,
+  "history": [
+    {
+      "time": "2026-12-30T13:10:56+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "验收 M6.2，允许提交并推送任务分支。批准 M6.2 合入 develop。批准 M6.2 推送 develop。第二阶段：准备 M6.3 管理端前端实施计划；M6.2 归档完成后，从同步的 develop 通过 Harness 创建 M6.3 独立任务分支。本次只准备实施计划，等待 Codex 审核。完整阅读设计交接目录并必须使用 ego-browser 实际走查原型核对桌面端和移动端关键交互；本轮仅创建实施计划，不授权 M6.3 业务源码修改、数据库写入、DDL 或依赖安装。"
+    },
+    {
+      "time": "2026-12-30T13:14:50+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T13:22:48+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "批准 M6.3 实施计划。实施前按 Harness 执行限定修订，把以下五项要求纳入计划与验收矩阵：一、工作台指标业务语义；二、统一管理错误结构；三、冲突处理完整性；四、回执未知与刷新恢复；五、新增测试正式接入；六、视觉设计强制要求；七、真实联调与验收授权；八、正式交付证据。以上为限定修订，完成 revise 和重新 plan 校验后，如无新的范围变化，可依据本次批准直接 start，无需再等待审批。"
+    },
+    {
+      "time": "2026-12-30T13:23:43+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T13:24:12+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "以上为限定修订，按 revise 与 plan 重新校验，无新的范围变化时依据本次批准直接 start。"
+    },
+    {
+      "time": "2026-12-30T13:24:25+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T13:24:59+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M6.3 实施计划。完成 revise 和重新 plan 校验后，如无新的范围变化，可依据本次批准直接 start，无需再等待审批。"
+    },
+    {
+      "time": "2026-12-30T13:53:17+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T13:55:42+00:00",
+      "action": "fail",
+      "status": "FAILED",
+      "reason": "预检误报计划文档学生单项路径与前端 API 字符串中的管理用户路径写法，已按文档既有实体转义与路径常量拼接方式消除误报，范围不变，重新开始校验与测试。",
+      "number": 1,
+      "sealed": "d45e11185c51b73b4e90397d2c9a216a790d4204a10268d7c1eb5a08f478731e"
+    },
+    {
+      "time": "2026-12-30T13:55:55+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T13:56:08+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "批准 M6.3 实施计划。以上为限定修订，按 revise 与 plan 重新校验，无新的范围变化时依据本次批准直接 start。"
+    },
+    {
+      "time": "2026-12-30T13:56:20+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T13:56:45+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M6.3 实施计划。完成 revise 和重新 plan 校验后，如无新的范围变化，可依据本次批准直接 start，无需再等待审批。"
+    },
+    {
+      "time": "2026-12-30T14:00:47+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T14:07:47+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T14:08:02+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T14:16:11+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "M6.3 经 Codex 独立复核，暂缓验收。按 Harness 执行 reject → retry，沿用原分支，保留 round-01/02 全部历史证据，新增 round-03。仅执行以下限定返工，不重新设计整个管理端。",
+      "number": 2,
+      "sealed": "fde54129d5be70854c9345ea1bef2ff04735f1ef4032056fb0cdac69c4f39121"
+    },
+    {
+      "time": "2026-12-30T14:16:25+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T14:30:59+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T14:54:07+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T14:54:24+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T15:01:08+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "Codex 已完成 M6.3 round-03 独立复核。本轮暂不验收，按 Harness 执行 reject → retry，在原任务分支进行最后一次限定返工，完整保留前三轮历史证据。本次只处理以下问题，不扩大业务范围。",
+      "number": 3,
+      "sealed": "f733909575ae2328d717fd85012292a5cc31f00cfd5839672d3065bba55cc51c"
+    },
+    {
+      "time": "2026-12-30T15:01:20+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T15:05:52+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T15:12:45+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T15:13:01+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T15:53:53+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M6.3，允许提交并推送任务分支。批准 M6.3 合入 develop。批准 M6.3 推送 develop。",
+      "number": 4,
+      "sealed": "f64804c2ff13d7c1f566ae0ea9bb1c0dfbd82e777cddb7de898818566bf2256f"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S15",
+    "S16",
+    "S17",
+    "S18"
+  ],
+  "plan_hash": "d1c046ed8092c373c9bbb182d45f72b08c2ac7f8387c77bb9f3c308ba92d66ae",
+  "snapshot": "b95b9501f57ab1f0ae557ea8e3de032774136992df9a4cf00e3c02b24cb21953"
+}

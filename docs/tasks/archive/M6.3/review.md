@@ -1,0 +1,35 @@
+# 代码审查
+
+## 差异、风险与处置
+
+- 范围复核：变更限于前端管理端路由/布局/页面/组件/API 客户端/纯逻辑工具/样式/测试、`frontend/vite.config.ts` 同源代理 Host 保留、`frontend/package.json` test 脚本显式枚举、相关文档与任务材料；未修改后端业务代码、API 契约、数据库结构、正式审计触发器与函数、依赖或锁文件、Harness、Hooks 或历史封存证据，未进入 M7。
+- round-04 返工复核：新建空间恢复已用真实管理房间列表 `seat_count` 核对持久化 `seatCount`，16/16 才可继续确认，16/8、缺失与非法值均不确认；修复既有测试夹具 16 座口径并新增 4 个独立正反测试。所有管理写入口在确认时捕获不可变业务快照（含新空间布局/设施/计划/描述与原因快照），校验、审计基线、非敏感意图与实际 HTTP 共用该快照；原因全文与描述不进入持久化意图；弹窗 18 个可编辑控件在提交期间显式 disabled；受控慢审计实测篡改不改变 POST/落库/审计，仍仅 1 次 POST。390/320 日期眉题均单行且与插画零重叠。round-04 使用 Harness 原生 run 重新采集固定项，自动 `manifest.json` 仅含 static/build/regression 原生记录，截图清单独立 `screenshots-manifest.json`。
+- 真实数据与无模拟：工作台指标由真实 rooms、reservations、users、audit-logs 组合（已启用空间 ACTIVE/total；今日待签到为上海今日 BOOKED 总数并提示可能含未结算；维修座位按一致分页全量维护数汇总；受限学生 restricted=true）；无 dashboard/heatmap 或虚构统计，单指标独立错误/重试不伪造 0；全量分页拒绝重复 id、缺页与 total 漂移并显示可恢复错误。
+- 统一管理错误：`ApiError` 保留 status/code/message 并解析白名单 `conflict_count`、`conflicts`、`current`、`existing_id`、`field`，非法类型与未知键被过滤，非 JSON 错误回退；`adminClient.test.ts` 用真实 HTTP Response 替身测试解析层而非仅手工构造异常；401 全局处理与学生端行为保留。
+- 冲突与取消：冲突超过 10 条明确总数与前 10 条（真实浏览器 12 条验证）；草稿保留、查看相关预约、返回维护、重新读取与再次确认路径完整；q 不用于预约编号精确查找；管理取消仅 BOOKED，CHECKED_IN/终态保护，重复取消保留首次原因与时间；取消后学生重新抢座再次拒绝，不自动维护或批量取消。
+- 回执未知与意图恢复（round-03 返工）：写入前读取同范围审计基线（最大编号+服务器时间）并保存版本 2 唯一意图；存在未决意图时所有写入口统一阻止第二次写入，跨页面/刷新不能绕过，仅匹配账号与意图标识可清除，异步回调捕获发起时账号/意图身份，旧账号晚到响应不清理新账号意图；恢复校验目标资源唯一匹配、当前状态满足及唯一候选审计的操作者 ADMIN、业务表/记录键/事件类型/时间范围与精确前后值方向（座位、房间、周计划新增/修改/移除、闭馆、取消、限制/解除、新建房间分别实现）；禁止 old_data 等于目标或缺失字段默认匹配；多候选/多资源/历史/其他管理员/反向/查询失败均不确认成功，目标满足但无唯一归属审计返回 satisfied-unproven；时间比较统一为带时区时间点与周计划 HH:MM；显式放弃弹窗说明后果；真实浏览器覆盖响应丢失强刷核对、历史审计、其他管理员、多候选、二次写入阻止、刷新与账号切换隔离、成功后 GET 失败不重发，受控响应/纯逻辑测试覆盖反向与缺失字段。
+- 视觉与地图：严格沿用 M5 tokens/字体/插画/间距/圆角/阴影；管理端地图扩展复用 SeatMap/seatLayout 真实数据库坐标与旋转，不写死布局/座号/用户，管理员可选择维修/停用/有效预约座位并保持学生端语义与 101 项测试不变；桌面侧栏与地图右栏、移动抽屉/自然滚动/安全区；round-03 移动端工作台问候区改为文字列/插画列网格（88px/72px），实测五视口文本渲染行与插画零重叠；工作台指标说明与最近操作等使用业务中文名称，移除原始表名/参数/服务端表述；弹窗初始焦点修复长冲突与差异详情可读且 Esc 归还焦点；审计差异按字段标签、变更前/后、空值与缺失、复合键与长中文显示，不直接倾倒原始 JSON；两轮视觉流程与最终源码重采已执行。
+- 测试与基线（round-04）：`npm test` 正式入口显式执行 28 套件 134 项（既有 20 套件 101 项 + 原 15 项 + adminRecovery 原 14 项 + 新增 4 项新建空间 seat_count 正反例）全部通过、失败 0、跳过 0；新增测试通过真实恢复控制器、API 客户端与受控 HTTP Response 覆盖全部 8 类写操作、seat_count 16/16、16/8、缺失、非法值、历史/反向/缺失字段/多候选/多资源、时间语义、意图覆盖保护、唯一标识清理与旧账号作用域；管理员默认目标断言按批准由 `/pending` 改为 `/admin`，学生端规则保持不变；后端 118 项通过，静态/类型/构建通过，无新增依赖或锁文件变化。
+- 真实联调与清理：round-03 仅 quietseat_test 唯一标记 m63r 夹具（2 管理员、1 学生、房间/4 座位/7 日计划/临时预约与审计），真实回环 HTTP/数据库与 51 张最终源码真实浏览器 PNG；清理按临时操作者/资源精确归属与精确审计主键（deleted_audit_ids=35，幂等 cleaned=true），不按最大 ID/时间范围/全表/宽泛原因；最终九表演示数据、`audit_logs=0`、`sessions=0`、正式 10 个触发器与 3 个函数保留，无 m63 临时对象，序列仅前进未重置，回环进程已停止。
+- 保留风险/缺口：受控传输故障由浏览器 fetch 注入与纯逻辑测试承担，不冒充真实网络；会话过期由真实 API 过期会话 401 与既有认证回归覆盖；无单预约查询/管理员姓名/审计自由文本搜索/闭馆修改删除等接口缺口按计划以真实列表字段、冲突直接管理取消、角色+编号与只读差异等方式处理并在文档披露；复杂统计与热力图留待 M7。
+
+## 逐项人工复核
+
+- AC01：`router/index.ts` 新增 `/admin` 系列与 `/pending` 重定向，`sessionGuard` 管理员默认 `/admin`，AdminLayout 桌面侧栏/移动抽屉/退出，真实浏览器验证管理员登录、退出、移动抽屉 235px 与无溢出，学生访问 `/admin` 重定向 `/home`，过期会话 API 401；redirect 测试适配原因记录在 report 与 review，学生规则未变；证据 `logs/admin-ui.txt`、`logs/admin-api.txt`、`logs/regression.txt`。
+- AC02：工作台真实指标口径与说明（已启用空间 6/6 ACTIVE/全部、今日待签到上海今日 BOOKED 含未结算提示、维修座位全量分页汇总、受限学生 restricted=true），12/5/6/12 等值与当前夹具/API 一致；每个指标独立 Promise 错误与重试；全量分页重复/缺页/total 漂移测试通过；下钻指向真实筛选或客户端维修筛选；证据 `logs/admin-ui.txt`、`logs/admin-api.txt`、`logs/frontend-tests.txt`。
+- AC03：空间列表展示真实名称/位置/座位/维修/状态与分页；新建空间预览含真实 16/24 座坐标、设施预设、七日计划与初始停用；重复名称触发 409 existing_id 提示，创建“青禾自习室”成功进入 `/admin/rooms/2778` 初始停用；浏览器与 API 验证；证据 `desktop-02/03/03b/04` 与 `logs/admin-db.txt`。
+- AC04：房间详情复用 seatLayout/SeatMap 管理员模式，真实坐标/旋转与移动紧凑布局；A18 冲突→取消→学生重新抢座再次拒绝→二次取消→维修成功，A23 已签到保护，12 条冲突总数与前 10、草稿保留、返回/重读/再次确认齐全，学生端后续地图 A18/A04/A09 maintenance 且余量与 `get_available_seats` 一致；证据桌面/移动截图与 `logs/admin-api.txt`。
+- AC05：七日计划使用真实 detail/schedules 与 PUT expected/schedule，浏览器编辑周三 21:00 成功并显示；临时闭馆成对筛选与新增（2027-01-09 14–16 登记成功），API 验证冲突 409、成功 201、重复 409 existing_id，无删除/修改入口；证据 `desktop-16/17/18`、`mobile-06/07`、`vp-*` 与 `logs/admin-api.txt`。
+- AC06：预约管理筛选/分页/真实行字段详情与管理取消，浏览器查看详情与 API 取消/重复取消/CHECKED_IN 409 验证，说明 q 仅姓名/学号、预约编号核对使用筛选分页，不将不完整列表视为全部；证据 `desktop-19/20`、`mobile-09`、`logs/admin-api.txt`。
+- AC07：学生管理真实搜索陈野、解除限制弹窗与 API 限制/旧值 409/解除保留违约；违约记录只读按真实学生搜索与 user_id/日期分页展示，无写入口；证据 `desktop-21/22/23`、`mobile-10/11`、`logs/admin-api.txt`。
+- AC08：审计列表按表/操作/记录键/操作者/日期筛选与稳定分页，长中文原因与复合键/空值/缺失差异详情可读，纯文本转义，无 scrypt/password_hash/token_hash/cookie；证据 `desktop-24/25`、`mobile-12/13`、`vp-320/768/1024-audit-detail`、`logs/admin-api.txt` 与 `logs/frontend-tests.txt`。
+- AC09：13 类一致性反例分层证据已逐项列于 execution.md，round-03 追加恢复机制真实分层：真实数据库/API（响应丢失真实提交审计、管理员乙写入、多候选审计）、真实浏览器（强刷/账号切换/二次写入阻止/成功后 GET 失败不重发）、受控传输注入（响应丢失、请求未送达、历史审计目标状态、刷新失败、多候选响应）与纯逻辑/受控 HTTP Response（adminRecovery 14 项、adminLogic/adminClient 保持）分离；`logs/admin-ui.txt`、`logs/admin-api.txt` 与测试均通过。
+- AC10：round-03 最终源码五视口 1440×900、1024×768、768×1024、390×844、320×568 工作台实际文本渲染行与插画零重叠、无横向溢出，并重采 51 张真实 PNG（桌面/移动核心页面、五视口工作台、冲突弹窗、异常状态与移动端待核对/放弃弹窗）；`logs/admin-ui.txt` 含 IHDR 尺寸、DPR、scrollWidth、矩形与场景，`manifest.json` 含字节数与 sha256，最终源码采集且未引用修改前截图。
+- AC11：round-04 `npm test` 28 套件 134 项（fail=0/skipped=0，保留 130 项有效覆盖并新增 4 项 seat_count 正反例）通过并显式纳入 `adminRecovery.test.ts`；后端 118 passed in 203.69s；Harness 原生 run static 585 files、build 5138ms、regression 209355ms 通过；无依赖或锁文件变化；学生端路由/选座/预约测试保留；redirect 管理员断言改动原因已说明。
+- AC12：round-03 真实测试仅 quietseat_test 唯一标记 m63r 夹具；清理按精确归属输出 cleaned=true、audit_logs=0、users_left=0、rooms_left=0、deleted_audit_ids=35；最终 users=302、rooms=5、seats=216（维修 4）、schedules=35、closes=0、reservations=10000、violations=800、audit_logs=0、sessions=0、受限 60，正式 10 触发器与 3 函数保留，无 m63 对象，序列仅前进，凭据/令牌/会话未进入日志或截图，回环进程停止。
+- AC13：管理端写操作逐项审计对账：座位 A18 仅一条成功 UPDATE（old status ACTIVE→new MAINTENANCE、operator ADMIN、reason 最终维修A18），失败冲突无审计；计划仅变化 close_time；闭馆 INSERT 白名单 keys；用户限制/解除两条 restricted_until；管理取消一条旧/新状态与原因且重复取消不新增；浏览器审计详情与长中文原因/差异展示与 API 数据一致；证据 `logs/admin-api.txt`、`desktop-25-audit-detail-long-1440.png`、`logs/admin-ui.txt`。
+- AC14：工作台语义与容错已由页面说明、API 值与逻辑测试验证：已启用空间不冒充开放；今日待签到上海今日 BOOKED 说明含未结算；维修座位全量分页一致性与错误测试；受限学生 restricted=true；单指标独立错误/重试不伪造 0；下钻与真实接口匹配（维修座位客户端筛选并明确标注）。
+- AC15：`ApiError` 扩展字段解析与白名单过滤通过 `adminClient.test.ts` 真实 HTTP 响应层测试覆盖 409 冲突（含非法字段丢弃）、STALE_WRITE current、重复资源 existing_id/field、422 field、非 JSON 回退与非法 extra 忽略、401 全局处理及抑制行为；学生端错误行为未改。
+- AC16：冲突超过 10 条显示总数 12 与前 10 条提示；草稿保留、相关预约列表/处理预约、返回维护、重新读取与再次确认路径在桌面与移动验证；q 仅姓名/学号提示；取消重读与再次抢座拒绝、不自动维护/批量取消由浏览器与 API 共同证明。
+- AC17：round-04 追加新建空间 seat_count 核对（16/16 才确认、16/8/缺失/非法值不确认）与全部写入口确认快照/提交期间控件禁用（受控慢审计实测）；round-03 写入前审计基线与版本 2 唯一意图、存在未决意图时跨页面/刷新阻止第二次写入、显式放弃后果确认、仅匹配账号与意图标识清除、账号切换隔离均有浏览器证据；响应丢失真实提交→强刷只读核对确认、历史审计与反向/缺失字段/多管理员/多候选均不确认成功、成功后 GET 失败不重发、旧账号作用域守卫由真实恢复控制器/受控 HTTP Response 与浏览器证据覆盖；无凭据/姓名/原因全文持久化验证通过，时间语义覆盖 UTC/上海偏移/小数秒/null/无效时间。
+- AC18：`adminClient.test.ts`、`adminLogic.test.ts` 与 `adminRecovery.test.ts` 均由 `frontend/package.json` test 脚本正式执行，round-04 输出 28 套件 134 项通过、fail=0/skipped=0，101 基线可追溯且 redirect 适配原因明确；round-04 冻结后重采 4 张最终源码 PNG 与 390/320 日期眉题/遮挡测量，历史 round-03 51 张保留，证据清单独立 `screenshots-manifest.json`，自动采集 manifest 未人工编辑。

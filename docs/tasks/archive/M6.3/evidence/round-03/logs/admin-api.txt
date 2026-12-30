@@ -1,0 +1,41 @@
+M6.3 返工真实数据库/API 恢复场景记录（quietseat_test；临时夹具 m63r；真实回环 HTTP 与数据库）
+说明：本记录摘自实际浏览器事件日志中的真实 API/数据库观察值与真实管理员乙 API 写入结果；受控传输注入部分明确标注为页面 fetch 控制，不冒充真实网络。
+
+[lost_response_unknown] 写请求已真实提交但响应在页面 fetch 层丢失：数据库座位 A01 为 MAINTENANCE，仅 1 次 PATCH；意图 baseline=0 且未保存原因文本
+{"banner": "待核对操作：座位 #8984 状态变更为维修\n\n上次写入结果未确认。请使用只读查询核对；系统不会自动重新发送写请求。\n\n只读核对\n放弃待核对", "intentId": "1096e45f-7f55-4e43-9187-c67dfa327b2a", "baseline": {"latestAuditId": 0, "latestAuditCreatedAt": null}, "seatStatus": "MAINTENANCE", "patchCalls": 1, "reasonStored": false}
+
+[lost_response_recovered] 强制刷新后仅 GET 只读核对：当前操作者唯一匹配审计 1 条确认成功，未自动重发写请求
+{"banner": "待核对操作：座位 #8984 状态变更为维修\n\n已通过当前状态与本次提交后的唯一审计记录，证明本次提交成功。\n\n只读核对\n完成核对并清除\n放弃待核对", "result": "已通过当前状态与本次提交后的唯一审计记录，证明本次提交成功。", "matchingAuditCount": 1, "auditIds": [24493], "intentStillPresent": true}
+
+[a02_history_created] 真实历史审计：管理员甲对 A02 先 MAINTENANCE 后 ACTIVE，产生两条历史 UPDATE 审计
+{"history": [{"id": 24496, "old": {"status": "MAINTENANCE"}, "new": {"status": "ACTIVE"}, "at": "2026-12-30T22:25:59.954355+08:00"}, {"id": 24495, "old": {"status": "ACTIVE"}, "new": {"status": "MAINTENANCE"}, "at": "2026-12-30T22:25:58.811210+08:00"}]}
+
+[historical_audit_satisfied_unproven] 请求未送达且仅存在历史相同审计（受控目标状态响应）：基线 24496 排除历史，结果 satisfied-unproven 不确认成功
+{"banner": "待核对操作：座位 #8985 状态变更为维修\n\n当前状态已满足，但未找到可归属于本次提交且排除历史记录的审计证据，无法确认本次提交是否成功，保持待核对。\n\n只读核对\n放弃待核对", "result": "当前状态已满足，但未找到可归属于本次提交且排除历史记录的审计证据，无法确认本次提交是否成功，保持待核对。", "baseline": {"latestAuditId": 24496, "latestAuditCreatedAt": "2026-12-30T22:25:59.954355+08:00"}, "patchCalls": 1}
+
+[other_admin_satisfied_unproven] 真实管理员乙（operator 7840）完成 A03 同一目标；管理员甲（7839）未送达的提交无法确认，目标 MAINTENANCE 但结果 satisfied-unproven
+{"before": {"selected": "A03\n正常"}, "result": "当前状态已满足，但未找到可归属于本次提交且排除历史记录的审计证据，无法确认本次提交是否成功，保持待核对。", "seatStatus": "MAINTENANCE", "audits": [{"id": 24497, "operator_id": 7840, "old": "ACTIVE", "new": "MAINTENANCE"}], "baseline": {"latestAuditId": 0, "latestAuditCreatedAt": null}, "patchCalls": 1}
+
+[multiple_candidate_first_lost] 管理员甲一次真实提交响应丢失后，真实 API 又完成两次往返写入，形成同一操作者两条匹配候选项
+{"seatStatus": "MAINTENANCE", "intentId": "ffda49ab-1f25-4ee8-b072-5ceb58997c3b", "baseline": {"latestAuditId": 0, "latestAuditCreatedAt": null}, "patchCalls": 1}
+
+[multiple_audits_pending] 真实审计候选 24500 与 24498 共 2 条，恢复返回 pending，未选择最新一条冒充成功
+{"result": "发现多条可能匹配的审计记录，无法唯一证明本次提交，保持待核对。", "candidateAuditCount": 2, "candidateIds": [24500, 24498]}
+
+[pending_blocks_second_write] 存在未决意图时跨页面新建空间提交被阻止，POST 调用数 0，弹窗保留并提示先核对或明确放弃
+{"error": "存在待核对操作，请先在页面顶部完成只读核对或明确放弃后，再发起新的写入。", "postCalls": 0, "dialogStillOpen": true}
+
+[pending_survives_refresh] 强制刷新后同一意图 id 仍存在并显示待核对横幅
+{"path": "/admin/rooms", "banner": "待核对操作：座位 #8984 状态变更为维修\n\n上次写入结果未确认。请使用只读查询核对；系统不会自动重新发送写请求。\n\n只读核对\n放弃待核对", "intentId": "100dcf54-5987-4293-be44-e3618e197a8d", "pendingId": "100dcf54-5987-4293-be44-e3618e197a8d"}
+
+[account_switch_isolation_b] 退出后登录管理员乙：不显示管理员甲待核对横幅；sessionStorage 甲 key 仍在但乙不读取，乙 key 不存在
+{"bannerVisible": false, "keyA": true, "keyB": false, "pageTextHasPending": false}
+
+[account_switch_restores_own_pending] 重新登录管理员甲后恢复其本人待核对意图与相同 id
+{"banner": "待核对操作：座位 #8984 状态变更为维修\n\n上次写入结果未确认。请使用只读查询核对；系统不会自动重新发送写请求。\n\n只读核对\n放弃待核对", "intentId": "100dcf54-5987-4293-be44-e3618e197a8d", "pendingId": "100dcf54-5987-4293-be44-e3618e197a8d"}
+
+[confirmed_then_get_failed_no_repeat] 真实 PATCH 成功后刷新 GET 被受控返回 500：显示成功提示与刷新错误，意图已清除，PATCH 调用数保持 1，未自动重试写入
+{"bannerVisible": false, "errorNotice": "受控刷新失败", "successNotice": "座位 A01 已更新为维修。", "intentCleared": true, "patchCalls": 1, "roomGetCalls": 1, "matchingAuditCount": 2}
+
+=== 纯逻辑/受控 HTTP 覆盖（frontend/tests/adminRecovery.test.ts，14 项）===
+实际运行 npm test：28 suites，130 tests，pass 130，fail 0，skipped 0（见 logs/frontend-tests.txt）。覆盖基线/历史排除、反向变化、缺失字段、多候选/多资源、其他管理员、座位状态、房间启停、周计划新增/修改/移除、临时闭馆、管理取消、学生限制/解除、新建房间、UTC 与上海偏移/小数秒/null/无效时间以及意图覆盖保护、唯一标识清理、账号隔离与旧账号作用域守卫。

@@ -14,6 +14,7 @@ import pytest
 from app import database
 from app.main import create_app
 from app.services import rooms as rooms_service
+from audit_helpers import CLEANUP_REASON, bind_system, fixture_record_ids, purge_audit_logs
 
 TEST_PASSWORD = "M33-Test-Pass-1234"
 SHANGHAI = timezone(timedelta(hours=8))
@@ -103,6 +104,7 @@ def _create_scenario():
     usernames = [f"m33s{uuid.uuid4().hex[:10]}", f"m33t{uuid.uuid4().hex[:10]}"]
     seat_ids = {}
     with database.transaction("test") as conn:
+        bind_system(conn)
         user_ids = []
         for username in usernames:
             stored = _hash_password(TEST_PASSWORD, secrets.token_bytes(16))
@@ -170,6 +172,9 @@ def _create_scenario():
             " VALUES (%s, %s, %s, %s)",
             (room_id, _parse(_at(MONDAY, 17)), _parse(_at(MONDAY, 18)), "M3.3临时闭馆"),
         )
+        purge_audit_logs(conn, **fixture_record_ids(
+            conn, user_ids=user_ids, room_ids=[room_id, disabled_room_id],
+        ))
     return {
         "room_id": room_id,
         "disabled_room_id": disabled_room_id,
@@ -188,6 +193,8 @@ def _parse(value: str) -> datetime:
 
 def _cleanup(data: dict) -> None:
     with database.transaction("test") as conn:
+        bind_system(conn, CLEANUP_REASON)
+        ids = fixture_record_ids(conn, user_ids=data["user_ids"], room_ids=data["room_ids"])
         conn.execute("DELETE FROM sessions WHERE user_id = ANY(%s)", (data["user_ids"],))
         conn.execute(
             "DELETE FROM reservations WHERE seat_id = ANY(%s) OR user_id = ANY(%s)",
@@ -197,6 +204,7 @@ def _cleanup(data: dict) -> None:
         conn.execute("DELETE FROM room_schedules WHERE room_id = ANY(%s)", (data["room_ids"],))
         conn.execute("DELETE FROM seats WHERE room_id = ANY(%s)", (data["room_ids"],))
         conn.execute("DELETE FROM study_rooms WHERE id = ANY(%s)", (data["room_ids"],))
+        purge_audit_logs(conn, **ids)
         conn.execute("DELETE FROM users WHERE id = ANY(%s)", (data["user_ids"],))
 
 

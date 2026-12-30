@@ -13,6 +13,7 @@ import pytest
 from app import database
 from app.api.reservations import current_time
 from app.main import create_app
+from audit_helpers import CLEANUP_REASON, bind_system, fixture_record_ids, purge_audit_logs
 
 TEST_PASSWORD = "M42-Test-Pass-1234"
 SHANGHAI = timezone(timedelta(hours=8))
@@ -84,6 +85,7 @@ def _create_scenario():
         "restricted": f"m42r{suffix}",
     }
     with database.transaction("test") as conn:
+        bind_system(conn)
         user_ids = {}
         for key, username in usernames.items():
             stored = _hash_password(TEST_PASSWORD, secrets.token_bytes(16))
@@ -122,6 +124,9 @@ def _create_scenario():
             " VALUES (%s, %s, %s, %s)",
             (room_id, _at(DAY1, 18), _at(DAY1, 19), "M4.2临时闭馆"),
         )
+        purge_audit_logs(conn, **fixture_record_ids(
+            conn, user_ids=list(user_ids.values()), room_ids=[room_id],
+        ))
     return {
         "room_id": room_id,
         "user_ids": user_ids,
@@ -134,6 +139,8 @@ def _create_scenario():
 
 def _cleanup(data: dict) -> None:
     with database.transaction("test") as conn:
+        bind_system(conn, CLEANUP_REASON)
+        ids = fixture_record_ids(conn, user_ids=data["all_user_ids"], room_ids=[data["room_id"]])
         conn.execute("DELETE FROM sessions WHERE user_id = ANY(%s)", (data["all_user_ids"],))
         conn.execute(
             "DELETE FROM violations WHERE reservation_id IN ("
@@ -148,6 +155,7 @@ def _cleanup(data: dict) -> None:
         conn.execute("DELETE FROM room_schedules WHERE room_id = %s", (data["room_id"],))
         conn.execute("DELETE FROM seats WHERE room_id = %s", (data["room_id"],))
         conn.execute("DELETE FROM study_rooms WHERE id = %s", (data["room_id"],))
+        purge_audit_logs(conn, **ids)
         conn.execute("DELETE FROM users WHERE id = ANY(%s)", (data["all_user_ids"],))
 
 

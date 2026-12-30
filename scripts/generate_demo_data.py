@@ -54,6 +54,10 @@ RESERVATION_STATUS_COUNTS = {
 }
 HISTORY_STATUSES = ("COMPLETED", "CANCELLED", "NO_SHOW")
 OFFENDER_COUNT = 60
+AUDIT_REASON = "演示数据初始化"
+AUDIT_ROLE_SETTING = "quietseat.actor_role"
+AUDIT_OPERATOR_SETTING = "quietseat.operator_id"
+AUDIT_REASON_SETTING = "quietseat.audit_reason"
 
 
 class InjectedFailure(RuntimeError):
@@ -65,6 +69,18 @@ def hash_password(password: str, salt: bytes) -> str:
         password.encode("utf-8"), salt=salt, n=SCRYPT_N, r=SCRYPT_R, p=SCRYPT_P, dklen=SCRYPT_DKLEN,
     )
     return f"scrypt${SCRYPT_N}${SCRYPT_R}${SCRYPT_P}${salt.hex()}${digest.hex()}"
+
+
+def bind_system_audit_context(cur) -> None:
+    """在实际写事务内绑定事务局部 SYSTEM 审计上下文，不提供缺失上下文降级。"""
+    cur.execute(
+        "SELECT set_config(%s, %s, true), set_config(%s, %s, true), set_config(%s, %s, true)",
+        (
+            AUDIT_ROLE_SETTING, "SYSTEM",
+            AUDIT_OPERATOR_SETTING, "",
+            AUDIT_REASON_SETTING, AUDIT_REASON,
+        ),
+    )
 
 
 def build_plan(seed: int, base_date: date) -> dict:
@@ -825,6 +841,7 @@ def apply_plan(plan: dict, args, demo_password: str) -> dict:
     with psycopg.connect(**params) as conn:
         with conn.transaction():
             with conn.cursor() as cur:
+                bind_system_audit_context(cur)
                 for table in TABLES:
                     cur.execute(f"SELECT count(*) FROM {table}")
                     existing = cur.fetchone()[0]
@@ -871,6 +888,7 @@ def apply_reservations(plan: dict, args) -> dict:
     with psycopg.connect(**params) as conn:
         with conn.transaction():
             with conn.cursor() as cur:
+                bind_system_audit_context(cur)
                 mapping = load_mapping(cur)
                 write_reservations(cur, plan, mapping)
                 verify_written(cur, plan)
@@ -889,6 +907,7 @@ def rollback_check(plan: dict, args) -> dict:
         try:
             with conn.transaction():
                 with conn.cursor() as cur:
+                    bind_system_audit_context(cur)
                     mapping = load_mapping(cur)
                     write_reservations(cur, plan, mapping)
                     verify_written(cur, plan)

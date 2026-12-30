@@ -1,0 +1,63 @@
+{
+  "admin_patch_audit": {
+    "new_data": {
+      "status": "MAINTENANCE"
+    },
+    "old_data": {
+      "status": "ACTIVE"
+    },
+    "operator_role": "ADMIN",
+    "reason": "API 联调说明",
+    "status": 200,
+    "total": 1
+  },
+  "admin_patch_seat": 200,
+  "anonymous_audit_logs": 401,
+  "anonymous_violations": 401,
+  "expiry": {
+    "completed_count": 0,
+    "no_show_count": 1,
+    "restricted_count": 0
+  },
+  "invalid_date": [
+    422,
+    "VALIDATION_ERROR"
+  ],
+  "invalid_table": [
+    422,
+    "VALIDATION_ERROR"
+  ],
+  "login_admin": 200,
+  "login_student": 200,
+  "sensitive_scan": {
+    "audit_has_scrypt": false,
+    "audit_has_token_hash": false,
+    "cookie_or_token_printed": false,
+    "violation_has_password_hash": false,
+    "violation_has_scrypt": false
+  },
+  "student_audit_logs": 403,
+  "student_create_reservation": 201,
+  "student_violations": 403,
+  "system_violation_audit": {
+    "operator_id": null,
+    "operator_role": "SYSTEM",
+    "reason": "系统过期结算",
+    "status": 200,
+    "total": 1
+  },
+  "violations_query": {
+    "item": {
+      "created_at": "2027-01-01T10:15:00+08:00",
+      "id": 2288,
+      "real_name": "M62联调学生",
+      "reservation_id": 23754,
+      "type": "NO_SHOW",
+      "user_id": 6550,
+      "username": "m62pisae3129f2"
+    },
+    "status": 200,
+    "total": 1
+  }
+}
+{"cleanup_counts": {"audit_logs": 0, "reservations": 10000, "room_closures": 0, "room_schedules": 35, "seats": 216, "sessions": 0, "study_rooms": 5, "users": 302, "violations": 800}, "demo_baseline_counts": {"audit_logs": 0, "reservations": 10000, "room_closures": 0, "room_schedules": 35, "seats": 216, "sessions": 0, "study_rooms": 5, "users": 302, "violations": 800}, "demo_baseline_restored": true}

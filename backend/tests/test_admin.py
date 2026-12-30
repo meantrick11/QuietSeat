@@ -18,6 +18,7 @@ from app.repositories import admin as admin_repository
 from app.services import auth as auth_service
 from app.services import expiry as expiry_service
 from app.services import reservations as reservation_service
+from audit_helpers import CLEANUP_REASON, bind_system, fixture_record_ids, purge_audit_logs
 
 TEST_PASSWORD = "M61-Test-Pass-1234"
 SHANGHAI = timezone(timedelta(hours=8))
@@ -75,6 +76,7 @@ def _create_scenario():
         "disabled": f"m61d{suffix}",
     }
     with database.transaction("test") as conn:
+        bind_system(conn)
         user_ids = {}
         for key, username in usernames.items():
             role = "ADMIN" if key.startswith("admin") else "STUDENT"
@@ -124,6 +126,9 @@ def _create_scenario():
             " VALUES (%s, 'B01', 0, 0) RETURNING id",
             (room2_id,),
         ).fetchone()[0]
+        purge_audit_logs(conn, **fixture_record_ids(
+            conn, user_ids=list(user_ids.values()), room_ids=[room_id, room2_id],
+        ))
     return {
         "suffix": suffix,
         "building": building,
@@ -142,10 +147,12 @@ def _cleanup(data: dict) -> None:
     rooms = data["room_ids"]
     building = data["building"]
     with database.transaction("test") as conn:
+        bind_system(conn, CLEANUP_REASON)
         room_ids = [row[0] for row in conn.execute(
             "SELECT id FROM study_rooms WHERE id = ANY(%s) OR building = %s",
             (rooms, building),
         ).fetchall()]
+        ids = fixture_record_ids(conn, user_ids=users, room_ids=room_ids)
         conn.execute("DELETE FROM sessions WHERE user_id = ANY(%s)", (users,))
         conn.execute(
             "DELETE FROM violations WHERE reservation_id IN ("
@@ -162,6 +169,7 @@ def _cleanup(data: dict) -> None:
         conn.execute("DELETE FROM room_schedules WHERE room_id = ANY(%s)", (room_ids,))
         conn.execute("DELETE FROM seats WHERE room_id = ANY(%s)", (room_ids,))
         conn.execute("DELETE FROM study_rooms WHERE id = ANY(%s)", (room_ids,))
+        purge_audit_logs(conn, **ids)
         conn.execute("DELETE FROM users WHERE id = ANY(%s)", (users,))
 
 
@@ -223,6 +231,7 @@ def _insert_reservation(
     cancelled_at=None, cancel_reason=None,
 ):
     with database.transaction("test") as conn:
+        bind_system(conn)
         return conn.execute(
             "INSERT INTO reservations"
             " (user_id, seat_id, start_time, end_time, status, check_in_time,"
@@ -869,6 +878,7 @@ def test_real_db_admin_users_restriction_and_unlock(scenario):
         )
         no_show_ids.append(rid)
         with database.transaction("test") as conn:
+            bind_system(conn)
             conn.execute(
                 "INSERT INTO violations (reservation_id, type, created_at)"
                 " VALUES (%s, 'NO_SHOW', %s)",
@@ -1340,39 +1350,78 @@ def test_real_db_admin_write_json_strict_types_and_db_bounds(scenario):
     asyncio.run(run())
 
 def test_real_db_admin_context_transaction_local_and_no_audit_writes(scenario):
-    url = database.resolve_database_url("test")
-    with psycopg.connect(url) as conn:
-        with conn.transaction():
-            admin_repository.set_write_context(conn, 42, "上下文提交测试")
-            assert conn.execute(
-                "SELECT current_setting('quietseat.operator_id', true),"
-                " current_setting('quietseat.audit_reason', true)"
-            ).fetchone() == ("42", "上下文提交测试")
-        with conn.transaction():
-            after_commit = conn.execute(
-                "SELECT current_setting('quietseat.operator_id', true),"
-                " current_setting('quietseat.audit_reason', true)"
-            ).fetchone()
-            assert after_commit in ((None, None), ("", ""))
-        with pytest.raises(psycopg.Error):
-            with conn.transaction():
-                admin_repository.set_write_context(conn, 43, "上下文回滚测试")
-                assert conn.execute(
-                    "SELECT current_setting('quietseat.operator_id', true)"
-                ).fetchone()[0] == "43"
-                conn.execute("SELECT 1 / 0")
-    with psycopg.connect(url) as conn:
-        with conn.transaction():
-            after_rollback = conn.execute(
-                "SELECT current_setting('quietseat.operator_id', true),"
-                " current_setting('quietseat.audit_reason', true)"
-            ).fetchone()
-            assert after_rollback in ((None, None), ("", ""))
+    baseline_marker = f"m62-baseline-{uuid.uuid4().hex}"
+    baseline_reason = "既有审计基线夹具"
     with database.transaction("test") as conn:
-        triggers = {row[0] for row in conn.execute(
-            "SELECT tgname FROM pg_trigger WHERE NOT tgisinternal"
-        ).fetchall()}
-        assert triggers == {
-            "reservations_state_guard", "reservations_updated_at", "users_updated_at",
-        }
-        assert conn.execute("SELECT count(*) FROM audit_logs").fetchone()[0] == 0
+        baseline_id = conn.execute(
+            "INSERT INTO audit_logs (operator_id, operation, table_name, record_id,"
+            " old_data, new_data, reason)"
+            " VALUES (NULL, 'INSERT', 'reservations', %s, NULL, '{}'::jsonb, %s) RETURNING id",
+            (baseline_marker, baseline_reason),
+        ).fetchone()[0]
+    try:
+        with database.transaction("test") as conn:
+            before_rows = conn.execute(
+                "SELECT id, operator_id, operation, table_name, record_id,"
+                " old_data, new_data, reason, created_at FROM audit_logs ORDER BY id"
+            ).fetchall()
+        before_ids = {row[0] for row in before_rows}
+        baseline_row = next(row for row in before_rows if row[0] == baseline_id)
+        assert baseline_row[1] is None and baseline_row[4] == baseline_marker
+        assert baseline_row[7] == baseline_reason and len(before_rows) >= 1
+        url = database.resolve_database_url("test")
+        with psycopg.connect(url) as conn:
+            with conn.transaction():
+                admin_repository.set_write_context(conn, 42, "上下文提交测试")
+                assert conn.execute(
+                    "SELECT current_setting('quietseat.operator_id', true),"
+                    " current_setting('quietseat.audit_reason', true)"
+                ).fetchone() == ("42", "上下文提交测试")
+            with conn.transaction():
+                after_commit = conn.execute(
+                    "SELECT current_setting('quietseat.operator_id', true),"
+                    " current_setting('quietseat.audit_reason', true)"
+                ).fetchone()
+                assert after_commit in ((None, None), ("", ""))
+            with pytest.raises(psycopg.Error):
+                with conn.transaction():
+                    admin_repository.set_write_context(conn, 43, "上下文回滚测试")
+                    assert conn.execute(
+                        "SELECT current_setting('quietseat.operator_id', true)"
+                    ).fetchone()[0] == "43"
+                    conn.execute("SELECT 1 / 0")
+        with psycopg.connect(url) as conn:
+            with conn.transaction():
+                after_rollback = conn.execute(
+                    "SELECT current_setting('quietseat.operator_id', true),"
+                    " current_setting('quietseat.audit_reason', true)"
+                ).fetchone()
+                assert after_rollback in ((None, None), ("", ""))
+        with database.transaction("test") as conn:
+            triggers = {row[0] for row in conn.execute(
+                "SELECT tgname FROM pg_trigger WHERE NOT tgisinternal"
+            ).fetchall()}
+            assert triggers == {
+                "reservations_state_guard", "reservations_updated_at", "users_updated_at",
+                "audit_users", "audit_study_rooms", "audit_seats", "audit_room_schedules",
+                "audit_room_closures", "audit_reservations", "audit_violations",
+            }
+            unaudited = conn.execute(
+                "SELECT c.relname, t.tgname FROM pg_trigger t"
+                " JOIN pg_class c ON c.oid = t.tgrelid"
+                " WHERE NOT t.tgisinternal AND c.relname IN ('sessions', 'audit_logs')"
+            ).fetchall()
+            assert unaudited == []
+            after_rows = conn.execute(
+                "SELECT id, operator_id, operation, table_name, record_id,"
+                " old_data, new_data, reason, created_at FROM audit_logs ORDER BY id"
+            ).fetchall()
+            new_rows = [row for row in after_rows if row[0] not in before_ids]
+            assert new_rows == []
+            assert len(after_rows) == len(before_rows)
+            assert after_rows == before_rows
+            assert next(row for row in after_rows if row[0] == baseline_id) == baseline_row
+            assert not any(row[1] in (42, 43) for row in new_rows)
+    finally:
+        with database.transaction("test") as conn:
+            purge_audit_logs(conn, audit_ids=[baseline_id])

@@ -9,6 +9,7 @@ import pytest
 
 from app import database
 from app.services import reservations as reservations_service
+from audit_helpers import CLEANUP_REASON, bind_system, fixture_record_ids, purge_audit_logs
 
 SHANGHAI = timezone(timedelta(hours=8))
 MONDAY = date(2026, 12, 28) - timedelta(days=date(2026, 12, 28).isoweekday() - 1)
@@ -71,6 +72,7 @@ def _create_scenario():
         "restricted": f"m41r{suffix}",
     }
     with database.transaction("test") as conn:
+        bind_system(conn)
         user_ids = {}
         for key, username in usernames.items():
             restricted_until = BASE_NOW + timedelta(days=1) if key == "restricted" else None
@@ -124,6 +126,9 @@ def _create_scenario():
             " VALUES (%s, %s, %s, %s)",
             (room_id, _at(DAY1, 18), _at(DAY1, 19), "M4.1临时闭馆"),
         )
+        purge_audit_logs(conn, **fixture_record_ids(
+            conn, user_ids=list(user_ids.values()), room_ids=[room_id, disabled_room_id],
+        ))
     return {
         "room_id": room_id,
         "disabled_room_id": disabled_room_id,
@@ -138,6 +143,8 @@ def _create_scenario():
 
 def _cleanup(data: dict) -> None:
     with database.transaction("test") as conn:
+        bind_system(conn, CLEANUP_REASON)
+        ids = fixture_record_ids(conn, user_ids=data["all_user_ids"], room_ids=data["room_ids"])
         conn.execute("DELETE FROM sessions WHERE user_id = ANY(%s)", (data["all_user_ids"],))
         conn.execute(
             "DELETE FROM violations WHERE reservation_id IN ("
@@ -152,6 +159,7 @@ def _cleanup(data: dict) -> None:
         conn.execute("DELETE FROM room_schedules WHERE room_id = ANY(%s)", (data["room_ids"],))
         conn.execute("DELETE FROM seats WHERE room_id = ANY(%s)", (data["room_ids"],))
         conn.execute("DELETE FROM study_rooms WHERE id = ANY(%s)", (data["room_ids"],))
+        purge_audit_logs(conn, **ids)
         conn.execute("DELETE FROM users WHERE id = ANY(%s)", (data["all_user_ids"],))
 
 
@@ -331,6 +339,7 @@ def test_real_db_r05_quota_counts_statuses(scenario):
     user_id = scenario["user_ids"]["actor"]
     seat_id = scenario["seat_ids"]["A01"]
     with database.transaction("test") as conn:
+        bind_system(conn)
         conn.execute(
             "INSERT INTO reservations"
             " (user_id, seat_id, start_time, end_time, status, check_in_time, check_out_time)"

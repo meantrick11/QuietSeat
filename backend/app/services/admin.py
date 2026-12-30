@@ -673,6 +673,30 @@ def list_admin_reservations(
     return {"items": items, "total": total, "page": page, "page_size": page_size}
 
 
+def list_violations(
+    *, user_id=None, reservation_id=None, from_raw=None, to_raw=None,
+    page=1, page_size=20, profile: str = "app",
+) -> dict:
+    page, page_size = _normalize_pagination(page, page_size)
+    for field, value in (("user_id", user_id), ("reservation_id", reservation_id)):
+        if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value <= 0):
+            raise AdminValidationError(f"{field} 必须为正整数")
+    from_day = _normalize_date(from_raw, "from") if from_raw is not None else None
+    to_day = _normalize_date(to_raw, "to") if to_raw is not None else None
+    if from_day is not None and to_day is not None and from_day > to_day:
+        raise AdminValidationError("from 不得晚于 to")
+    lower = _shanghai_day_bounds(from_day)[0] if from_day is not None else None
+    upper = _shanghai_day_bounds(to_day)[1] if to_day is not None else None
+    filters = {"user_id": user_id, "reservation_id": reservation_id}
+    with database.transaction(profile) as conn:
+        repository.begin_read_snapshot(conn)
+        total = repository.count_violations(conn, filters, lower, upper)
+        items = repository.list_violations(
+            conn, filters, lower, upper, page_size, (page - 1) * page_size,
+        )
+    return {"items": items, "total": total, "page": page, "page_size": page_size}
+
+
 def cancel_reservation_admin(
     reservation_id: int, reason: str, expected_status: str, *,
     operator_id: int, profile: str = "app", clock=None,

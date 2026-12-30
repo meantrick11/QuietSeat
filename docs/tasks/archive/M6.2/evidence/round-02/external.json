@@ -1,0 +1,18 @@
+{
+  "audit-db.txt": {
+    "raw": "5fa4121619f0182cbde0da91fe113133aba2bd5f0c89bcf6a11c50c96c1f4c1c",
+    "delivery": "1c7aaf799a02a447819db69dac2cb600035325d5f9ca84366ed86bbb2ce0c18f"
+  },
+  "audit-api.txt": {
+    "raw": "94580b6a013020a1382d50de6fe6bf75b38799a370045198013c1193e0efdf37",
+    "delivery": "dda1121016d45a59f9c232dff0ce61407b1d01da1973188612bb1a0ca1fc6b39"
+  },
+  "audit-ui.txt": {
+    "raw": "484e9ce610fe0ad8f2aa502a638f0e9d8c98bd84253a6508c0a3da88a5232d89",
+    "delivery": "16e1df5bdb52e7a67205e2c45879615b950affeb1334d0f124b87b20cc3dc2fa"
+  },
+  "frontend-tests.txt": {
+    "raw": "825503ca9bf5618cb7ac2f67f0f6c9ecd7e1b81f462b8a0bd99f956339066cf8",
+    "delivery": "825503ca9bf5618cb7ac2f67f0f6c9ecd7e1b81f462b8a0bd99f956339066cf8"
+  }
+}

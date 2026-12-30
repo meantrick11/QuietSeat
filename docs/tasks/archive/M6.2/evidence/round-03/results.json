@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "tests/test_audit.py 10 项（含权限/筛选/分页/日期边界/只读 405）通过；round-03 临时回环 uvicorn 真实 HTTP 联调：匿名 GET audit-logs/violations 401，学生 403，管理员登录 200，管理维护 PATCH seat 200、学生创建预约 201、按用户范围系统结算产生 1 条 NO_SHOW，审计查询管理维护 total=1 operator_role=ADMIN old_data={status:ACTIVE} new_data={status:MAINTENANCE} reason=API 联调说明，violations INSERT 审计 operator_id=null operator_role=SYSTEM reason=系统过期结算，违约查询按 reservation_id total=1 含最小学生标识与 created_at=2027-01-01T10:15:00+08:00；table_name=sessions 与 to=9999-12-31 均 422 VALIDATION_ERROR；响应无 scrypt 摘要、token_hash、password_hash，未打印 Cookie 或令牌；清理仅按临时业务对象/操作者/精确主键执行，清理后 demo_baseline_counts 与 cleanup_counts 完全一致（users=302、study_rooms=5、seats=216、room_schedules=35、room_closures=0、reservations=10000、violations=800、audit_logs=0、sessions=0，demo_baseline_restored=true，见 logs/audit-api.txt）。",
+    "evidence": "logs/audit-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 6882ms（vue-tsc --noEmit 与 vite build；前端未改动）",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "quietseat_test 单事务重复应用 06_triggers.sql 退出码 0（正式 10 触发器与 3 函数保留）；目标真实数据库用例 18 passed（45.61s）：test_audit.py 10 项（新增 test_fixture_cleanup_preserves_other_session_audit_rows：独立连接创建带独立唯一标记的合法审计记录，当前夹具清理后本测试审计与业务行清除、另一会话记录全部字段完整不变、其房间仍在，最后独立夹具仅清理自己记录）、test_triggers.py 4 项、test_admin 上下文非零既有审计基线 1 项（前后目标审计行/审计增量 0/既有行不变/基线行保留，按精确审计主键清理夹具行）、test_admin_concurrency 回滚对账 3 项；清理逻辑仅按临时业务对象、临时操作者、精确审计主键与表名+record_id 精确键，无最大 ID/时间下界/全表范围删除；integrity.sql 绑定 SYSTEM 回滚上下文退出码 0 残留计数 0 0 0；baseline.sql 输出 a05 = PASS 全部模拟判定 matches_expected=t；最终九表 users=302、study_rooms=5、seats=216（维修 4）、room_schedules=35、room_closures=0、reservations=10000（BOOKED 300/CHECKED_IN 100/COMPLETED 8000/CANCELLED 800/NO_SHOW 800）、violations=800、audit_logs=0、sessions=0，restricted_users=60，触发器 10 个，无 m62 临时函数/触发器/序列/用户/房间残留，序列未重置；全新初始化预期审计基线按生成器实际数量与触发器覆盖计算为 11120（基础 256 + 预约阶段 10864），明确为离线计算预期基线而非真实全量导入实测，并披露未执行真实全新空库重建（见 logs/audit-db.txt 与 logs/regression.txt）。",
+    "evidence": "logs/audit-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 264315ms（check_project + 后端 118 passed in 258.04s：108 项既有测试全部保留且适配 + 10 项 audit 测试；vue-tsc 与 vite build 通过；前端 20 套件 101 项另行实测 101 pass 0 fail，见 logs/frontend-tests.txt）",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 191ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "round-03 真实 ego-browser 以临时管理员/学生通过回环 Vite 5173 与测试档案 uvicorn 8000 操作既有页面：管理员登录进入 /pending 占位页（hasPlaceholder=true，1440×900，scrollWidth=1440 无横向溢出）并退出；学生登录进入 /home 加载真实房间（hasRooms=true，桌面 1440×900 无横向溢出；移动 390×844 无横向溢出，底部导航文字“首页探索空间我的预约”），Page 错误事件 errorEvents=0；三张真实 PNG IHDR 与声明视口一致：admin-pending-1440.png 1440×900、student-home-1440.png 1440×900、student-home-390.png 390×844；临时账号、会话清理后 remaining=0、audit_logs=0（见 logs/audit-ui.txt 与 PNG）。",
+    "evidence": "student-home-1440.png"
+  }
+}

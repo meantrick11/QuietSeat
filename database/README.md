@@ -52,7 +52,7 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/check.sql
 psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/tests/integrity.sql
 ```
 
-脚本在单个事务内构造两个用户、一个测试房间与两个座位，使用独立异常块验证 A03（重复学号、同房重复座号、无效外键、结束早于开始、08:15 起始与合法对照）和 A04（座位冲突、用户冲突、相邻时段成功、取消后重订原段）；任一意外成功、SQLSTATE 或约束名不符都会使脚本非零退出。脚本结尾回滚并核对残留计数，预期输出包含 `A03 A04 integrity checks passed` 与 `test_users`、`test_rooms`、`test_reservations` 均为 0。
+脚本在单个事务内构造两个用户、一个测试房间与两个座位，使用独立异常块验证 A03（重复学号、同房重复座号、无效外键、结束早于开始、08:15 起始与合法对照）和 A04（座位冲突、用户冲突、相邻时段成功、取消后重订原段）；任一意外成功、SQLSTATE 或约束名不符都会使脚本非零退出。脚本开头在回滚事务内绑定 SYSTEM 审计上下文（原因“完整性测试夹具”），以满足已安装审计触发器后的写入校验；结尾回滚时业务与审计一并撤销，不残留数据或审计记录。预期输出包含 `A03 A04 integrity checks passed` 与 `test_users`、`test_rooms`、`test_reservations` 均为 0。
 
 ## 演示基础数据
 
@@ -66,6 +66,8 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/tests/inte
 ```
 
 演示密码使用 Python 标准库 `scrypt`（N=16384、r=8、p=1，盐 16 字节，输出 32 字节）按 `scrypt$N$r$p$salt$hash` 格式存储，`salt` 由种子与用户名确定性派生；数据库与日志均不保存明文。未指定目标库、目标不是 `quietseat_test`、缺少凭据或库内已有数据时脚本拒绝写入并保持数据不变。预约、违约、审计与闭馆数据不由基础阶段生成。
+
+M6.2 审计兼容：init.sql 会在演示数据导入前安装 06 审计触发器，因此 scripts/generate_demo_data.py 仅在实际写入事务内绑定事务局部 SYSTEM 审计上下文（actor_role=SYSTEM、operator_id 为空、原因“演示数据初始化”），覆盖基础数据、历史预约、违约、限制与维修座位写入；不修改生成规则、种子、数量或业务分布，保持默认预览不写库、空库检查、数据库隔离与失败整体回滚，不提供缺失上下文自动降级为 SYSTEM、跳过审计开关或禁用触发器的能力。缺失上下文时触发器直接拒绝写入。按现有生成规则与触发器覆盖离线计算，全新初始化并导入演示数据后的预期审计基线为 11120 条：基础阶段 256 条 INSERT 审计（study_rooms 5、seats 216、room_schedules 35；users 为 INSERT 不设审计触发），预约阶段 10864 条（reservations 10000 条 INSERT、violations 800 条 INSERT、users 限制更新 60 条 UPDATE、seats 维修状态 4 条 UPDATE），全部 operator_id 为 NULL、reason 为“演示数据初始化”。该 11120 是依据生成器实际产出数量、受限用户数 60、维修座位数 4 与触发器覆盖规则计算的预期基线，不是真实全量导入实测结果。以上预期由隔离事务夹具、导入路径测试与回滚演练验证；本轮未清空现有测试库或重新导入演示数据，未执行真实全新空库重建，现有 quietseat_test 在测试清理后的既有基线仍为演示数据原样且 `audit_logs=0`。
 
 ## 历史预约与场景数据
 
@@ -95,7 +97,7 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/tests/inte
 psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/examples/baseline.sql
 ```
 
-预期输出：按房间统计 5 行（座位数 48、44、44、40、40，合计 216，其中 4 个 `MAINTENANCE`；预约合计 10000）；9 张表行数为 users=302、study_rooms=5、seats=216、room_schedules=35、reservations=10000、violations=800，room_closures、audit_logs、sessions 为 0；账号为 300 名学生与 2 名管理员；预约状态为 COMPLETED 8000、CANCELLED 800、NO_SHOW 800、BOOKED 300、CHECKED_IN 100。
+预期输出（当前既有清理后基线）：按房间统计 5 行（座位数 48、44、44、40、40，合计 216，其中 4 个 `MAINTENANCE`；预约合计 10000）；9 张表行数为 users=302、study_rooms=5、seats=216、room_schedules=35、reservations=10000、violations=800，room_closures、audit_logs、sessions 为 0。若未来在全新初始化并导入演示数据的库上执行，`audit_logs` 应按生成规则与触发器覆盖预期为 11120（当前测试库既有基线仍为 0；operator_id 为 NULL 的审计行不计入 A05 孤儿引用）；账号为 300 名学生与 2 名管理员；预约状态为 COMPLETED 8000、CANCELLED 800、NO_SHOW 800、BOOKED 300、CHECKED_IN 100。
 
 第 5 节输出违约记录一致性：no_show_reservations=violations=unique_reservation_refs=800，non_no_show_links、wrong_type、missing_violations、duplicate_violations、orphan_violations 均为 0。第 6 节检查 8 类孤儿引用（reservations 引用 users/seats、violations 引用 reservations、seats 与 room_schedules 引用 study_rooms、sessions 引用 users、audit_logs.operator_id 非空时引用 users）均为 0；`audit_logs.operator_id` 可为空，空值不计孤儿。第 7 节按 `user_id` 与 `seat_id` 对 BOOKED、CHECKED_IN 预约自连接检查左闭右开区间重叠均为 0。第 8 节最终 A05 判定要求上述计数、违约数量与关联一致性、8 类孤儿总数 0、有效重叠总数 0 全部满足，满足时输出 `a05 = PASS`。
 
@@ -134,6 +136,22 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/06_trigger
 ```
 
 reservations 上的 reservations_state_guard 触发器只允许 BOOKED→CHECKED_IN、BOOKED→CANCELLED、BOOKED→NO_SHOW、CHECKED_IN→COMPLETED 及非终态同状态更新；COMPLETED、CANCELLED、NO_SHOW 终态行拒绝任何 UPDATE，非法转换与终态回退抛出 SQLSTATE check_violation 且不改变原行。users 与 reservations 上的更新时间触发器在 UPDATE 未显式改变 updated_at 时将其设为 now()，显式指定 updated_at 时保留该值，以兼容服务注入时钟与受控时钟处理。
+
+## 审计触发器与事务上下文
+
+database/06_triggers.sql 同时定义 write_audit_log() 与七个幂等审计触发器（audit_users、audit_study_rooms、audit_seats、audit_room_schedules、audit_room_closures、audit_reservations、audit_violations），均为 AFTER INSERT OR UPDATE OR DELETE FOR EACH ROW。sessions 与 audit_logs 不设审计触发器；不修改表、列、索引与初始化顺序。已有库安装、重复执行或失败回滚验证使用单事务应用：
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -1 -h 127.0.0.1 -d quietseat_test -f database/06_triggers.sql
+```
+
+脚本使用 CREATE OR REPLACE FUNCTION 与 DROP TRIGGER IF EXISTS + CREATE TRIGGER，可安全重复执行；任一语句失败时整个事务回滚，不留下部分函数或触发器。失败恢复应保留现场，核对函数/触发器清单与既有约束后由授权重试，不使用清库或删除业务数据。初始化顺序保持 `init.sql` 的 01/02/05/06 不变。
+
+审计白名单：users 仅记录 UPDATE 的 restricted_until 变化；study_rooms 记录 name、building、floor、description、status（不含 layout_config、image_url）；seats 记录 room_id、seat_number、position_x、position_y、rotation、has_power、is_window、is_quiet、status；room_schedules 记录 room_id、weekday、open_time、close_time，record_id 为 `room_id:weekday` 组合文本；room_closures 记录 room_id、start_time、end_time（操作原因保存在 audit_logs.reason）；reservations 记录 user_id、seat_id、start_time、end_time、status、check_in_time、check_out_time、cancelled_at、cancel_reason（不含 created_at、updated_at）；violations 记录 reservation_id、type、created_at。UPDATE 仅保存实际变化的允许字段，白名单字段均未变化时不写审计；INSERT 保存完整白名单 new_data 与空 old_data；DELETE 保存完整白名单 old_data 与空 new_data。触发器显式构造白名单 JSON，不使用整行转写，不记录 password_hash、token_hash、会话、layout_config、image_url 或整行用户信息；审计插入失败或业务后抛错时业务与审计在同一事务共同回滚。
+
+所有被审计表的直接 SQL 写入都必须先在当前事务内绑定操作者上下文：`quietseat.actor_role`（ADMIN、STUDENT、SYSTEM）、`quietseat.operator_id`、`quietseat.audit_reason`，例如通过 `SELECT set_config('quietseat.actor_role','SYSTEM',true), set_config('quietseat.operator_id','',true), set_config('quietseat.audit_reason','手工维护说明',true)`。上下文仅在当前事务有效，提交或回滚后失效；缺失、空白、未知角色、角色与用户不匹配、SYSTEM 携带非空 operator_id、学生操作他人预约、非管理员修改空间/计划/闭馆/用户限制或非 SYSTEM 写违约记录均抛出 check_violation 并回滚。应用服务在各自事务内绑定：管理写为 ADMIN，学生预约动作为 STUDENT（仅本人预约），系统过期结算为 SYSTEM 空操作者与固定原因“系统过期结算”。合法 SYSTEM 范围明确区分：演示数据初始化（独立原因“演示数据初始化”，覆盖全部被审计表的初始导入）、系统过期结算（reservations/violations/users 限制更新）与测试夹具（唯一标记临时数据与独立原因，事务内或逆依赖清理）。直接调用 process_expired_reservations 等会改写被审计表的函数前也必须在同一事务绑定 SYSTEM 上下文，否则写入被拒绝。
+
+审计基线与跨表查询：当前 quietseat_test 测试清理后的既有基线为九表演示数据原样且 `audit_logs=0`；今后全新初始化并导入演示数据后的预期基线（离线按生成规则与触发器覆盖计算，非真实全量导入实测）为 `audit_logs=11120`（基础 256 与预约阶段 10864，operator_id 全为空、原因“演示数据初始化”）。通用测试断言不得依赖 `audit_logs` 全局为空：夹具清理仅按明确归属的临时业务对象、临时操作者、精确审计主键与唯一标记删除，并验证既有审计行不变、增量精确及独立会话记录不受影响；当前测试库清理后仍要求无残留临时审计行。管理员只读 GET /api/admin/audit-logs 与 GET /api/admin/violations 查询分别按白名单与最小学生标识返回，不提供写入口；operator_role 由当前 users.role 左连接推导（operator_id 为空视为 SYSTEM），用户未来角色变化会影响旧审计行的推导角色，这是不新增角色快照列的历史局限。应用事务上下文由服务层设置并经触发器校验身份存在、角色匹配与业务归属，但触发器不证明设置来源；审计不承诺抵抗拥有任意数据库权限（可改函数、禁用触发器或直接改审计表）的操作者。reason、description、cancel_reason 等自由文本原样保存与返回，不得填入口令、令牌、会话或无关敏感信息，管理展示按纯文本转义原则处理。
 
 ## 后续脚本
 

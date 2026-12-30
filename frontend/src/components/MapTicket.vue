@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { formatDuration } from '../lib/timeQuery'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   roomName: string
   dateLabel: string
   start: string
@@ -10,9 +10,14 @@ const props = defineProps<{
   seatNumber: string | null
   facilities: string[]
   checkInNote: string
-}>()
+  disabled?: boolean
+  submitting?: boolean
+}>(), {
+  disabled: false,
+  submitting: false,
+})
 
-defineEmits<{ cancel: [] }>()
+defineEmits<{ cancel: []; confirm: [] }>()
 
 const duration = computed(() => formatDuration(props.start, props.end))
 const tagText = computed(() => {
@@ -22,10 +27,10 @@ const tagText = computed(() => {
 </script>
 
 <template>
-  <section class="map-ticket" aria-label="预约确认信息预览">
+  <section class="map-ticket" aria-label="预约确认">
     <div class="map-ticket__head">
       <h2>预约确认</h2>
-      <span class="map-ticket__tag">仅预览</span>
+      <span class="map-ticket__tag">{{ seatNumber ? '待确认' : '选座中' }}</span>
     </div>
     <div class="map-ticket__seat" aria-live="polite">
       <strong class="map-ticket__big" :class="{ 'is-empty': !seatNumber }">{{ seatNumber ?? '—' }}</strong>
@@ -37,8 +42,28 @@ const tagText = computed(() => {
       <div class="map-ticket__row"><span>时段</span><b>{{ start }} – {{ end }}</b></div>
       <div class="map-ticket__row"><span>时长</span><b>{{ duration }}</b></div>
     </div>
-    <p class="map-ticket__note">{{ seatNumber ? checkInNote : '请选择一个可用座位查看预约信息预览。' }}</p>
-    <p class="map-ticket__preview">当前仅提供选座信息预览，预约提交将在后续版本开放。</p>
-    <button v-if="seatNumber" type="button" class="map-ticket__cancel" @click="$emit('cancel')">取消选择</button>
+    <p class="map-ticket__note">{{ seatNumber ? checkInNote : '请选择一个可用座位后确认预约。' }}</p>
+    <div class="map-ticket__actions">
+      <button
+        type="button"
+        class="primary map-ticket__confirm"
+        :disabled="!seatNumber || disabled || submitting"
+        :aria-busy="submitting"
+        @click="$emit('confirm')"
+      >
+        <template v-if="submitting"><span class="spinner" aria-hidden="true"></span>核对中…</template>
+        <template v-else>确认预约</template>
+      </button>
+      <button
+        v-if="seatNumber"
+        type="button"
+        class="map-ticket__cancel"
+        :disabled="submitting"
+        aria-label="取消选择"
+        @click="$emit('cancel')"
+      >
+        取消选择
+      </button>
+    </div>
   </section>
 </template>

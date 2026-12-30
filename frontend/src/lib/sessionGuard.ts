@@ -26,7 +26,14 @@ export const SESSION_HINT_KEY = 'quietseat.session.active'
 export const INITIAL_AUTH_SNAPSHOT: AuthSnapshot = { status: 'unknown', user: null, notice: 'none' }
 
 const ALLOWED_REDIRECT_PATHS = new Set(['/home', '/explore'])
-const ALLOWED_QUERY_KEYS = new Set(['date', 'start', 'end', 'q', 'power', 'window', 'quiet'])
+const ALLOWED_QUERY_KEYS = new Set(['date', 'start', 'end', 'q', 'power', 'window', 'quiet', 'from', 'tab', 'highlight', 'reselect'])
+
+function isAllowedPath(pathname: string): boolean {
+  if (ALLOWED_REDIRECT_PATHS.has(pathname)) return true
+  if (/^\/rooms\/[1-9]\d*$/.test(pathname)) return true
+  if (pathname === '/reservations') return true
+  return /^\/reservations\/[1-9]\d*$/.test(pathname)
+}
 
 export function bootstrapSuccess(user: AuthUser): AuthSnapshot {
   return { status: 'authenticated', user, notice: 'none' }
@@ -106,7 +113,7 @@ export function sanitizeRedirect(raw: unknown): string {
   } catch {
     return '/home'
   }
-  if (!ALLOWED_REDIRECT_PATHS.has(pathname)) return '/home'
+  if (!isAllowedPath(pathname)) return '/home'
   for (const key of url.searchParams.keys()) {
     if (!ALLOWED_QUERY_KEYS.has(key)) return '/home'
   }

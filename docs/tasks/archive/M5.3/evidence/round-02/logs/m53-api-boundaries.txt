@@ -1,0 +1,37 @@
+M5.3 真实 PostgreSQL quietseat_test 受控时钟 API 与边界验证（脱敏）
+环境：项目内 PostgreSQL 127.0.0.1:5432 quietseat_test；临时测试档案 uvicorn 127.0.0.1:8000；M53_CLOCK_FILE 仅测试服务依赖覆盖，不修改系统时间与后端源码；QUIETSEAT_EXPIRY_INTERVAL_SECONDS 未设置。临时标记 m53x7k 的账号、房间 889、座位 2550-2554 与临时预约在验证后全部清理。测试口令仅运行时环境变量传入，本日志不含口令、Cookie 或会话令牌。
+
+一、认证与业务错误码（AC03）
+1. 停用临时账号登录 m53x7kdis1 -> HTTP 401 {"code":"INVALID_CREDENTIALS","message":"账号或密码错误"}
+2. 受限临时账号 m53x7klim1 登录成功（STUDENT ACTIVE，restricted_until 在受控时钟之后）后创建预约 seat_id=2550 2026-12-30 18:00-19:00 -> HTTP 403 {"code":"ACCOUNT_RESTRICTED","message":"账号处于违约限制期，无法预约"}
+3. 将已登录临时账号 1888 (m53x7klim1) status 更新为 DISABLED 后访问 GET /api/reservations -> HTTP 401 {"code":"UNAUTHENTICATED","message":"请先登录"}（认证层拒绝，不绕过认证层要求 403）
+4. 临时账号 stu5 登录后删除其 sessions 行，再访问 GET /api/reservations -> HTTP 401 {"code":"UNAUTHENTICATED","message":"请先登录"}
+5. 临时账号 stu1 访问他人临时预约 21519 -> HTTP 404 {"code":"NOT_FOUND","message":"预约不存在"}
+6. 同账号不同座位重叠：stu1 已有 14:00-17:00 A18 CHECKED_IN，创建 A21 15:30-16:30 -> HTTP 409 {"code":"USER_TIME_CONFLICT","message":"当前账号在所选时段已有预约"}
+7. 相邻时段成功：stu1 创建 A21 17:00-18:00 -> HTTP 201 id=21524 status=BOOKED
+8. 当日累计 8 小时后追加 30 分钟：临时账号 stu5 在受控时钟 08:00 创建 A21 08:00-12:00 -> 201 id=21528，创建 A21 12:00-16:00 -> 201 id=21529，再创建 A18 20:00-20:30 -> HTTP 409 {"code":"DAILY_QUOTA_EXCEEDED","message":"当日累计预约时长将超过 8 小时"}
+9. ACCOUNT_DISABLED 属预约服务层资格校验：既有 backend/tests/test_reservations.py 对 services.reservations.create_reservation 的 disabled 账号断言 ACCOUNT_DISABLED；本轮未修改后端认证行为，完整 backend pytest 76 passed。
+
+二、受控时钟动作与取消/签到边界（AC04，真实数据库 + 仅测试时间依赖覆盖）
+服务端受控时钟文件依次设置；以下为真实 API 响应摘要：
+1. 13:49:59：对 A18 14:00-17:00 BOOKED 预约 21518 调用 POST /check-in -> HTTP 409 {"code":"RESERVATION_STATE_CONFLICT","message":"当前时间不在签到窗口内"}（拒绝）
+2. 13:50:00：对 21518 调用 POST /check-in -> HTTP 200 status=CHECKED_IN check_in_time=2026-12-30T13:50:00+08:00（成功）
+3. 13:55:00：对 S4 21522 14:00-15:00 BOOKED 调用 POST /check-in -> HTTP 200 status=CHECKED_IN check_in_time=2026-12-30T13:55:00+08:00
+4. 13:59:59：对 C2 21520 18:00-19:00 BOOKED 调用 POST /cancel -> HTTP 200 status=CANCELLED cancelled_at=2026-12-30T13:59:59+08:00（开始前允许取消）
+5. 14:00:00：对 S3 21521 14:00-17:00 BOOKED 调用 POST /cancel -> HTTP 409 {"code":"RESERVATION_STATE_CONFLICT","message":"当前预约状态不允许取消"}（恰好开始禁止取消）
+6. 14:14:59：对 S2 21519 14:00-17:00 BOOKED 调用 POST /check-in -> HTTP 200 status=CHECKED_IN check_in_time=2026-12-30T14:14:59+08:00（成功）
+7. 14:15:00：对 S3 21521 调用 POST /check-in -> HTTP 409 {"code":"RESERVATION_STATE_CONFLICT","message":"当前时间不在签到窗口内"}（拒绝）
+8. 15:00:00：对 S4 21522 POST /check-out -> HTTP 200 status=COMPLETED check_in_time=13:55:00 check_out_time=15:00:00；与浏览器提前结束 21518（13:50 签到，15:00 结束）共同验证学习时长算法 60 分钟
+9. 15:30:00：stu1 在 21518 提前结束后重新创建 A18 15:30-16:00 -> HTTP 201 id=21525 status=BOOKED
+10. 17:00:00：stu2 创建 A19 17:00-17:30 触发本人按需过期结算（不调用全库扫描），S2 21519 变为 COMPLETED check_in_time=14:14:59 check_out_time=17:00:00；stu3 创建 A18 17:00-17:30 触发本人按需过期结算，S3 21521 变为 NO_SHOW 且 violations 关联记录 1 条。SQL 核对：
+21518|COMPLETED|checkin=13:50:00|checkout=15:00:00
+21519|COMPLETED|checkin=14:14:59|checkout=17:00:00
+21521|NO_SHOW|checkin=-|checkout=-
+21522|COMPLETED|checkin=13:55:00|checkout=15:00:00
+violation=1
+
+三、真实并发 201/409 与数据库最终记录（另见 concurrency.txt）
+两个隔离临时学生会话同时 POST /api/reservations 同一 seat_id=2552、同一 2026-12-30 18:00-20:00：HTTP 状态分别为 201 与 409，201 返回 id=21513，409 返回 SEAT_TIME_CONFLICT；SQL 查询该座位该时段仅 1 条记录：21513|user=1886|seat=2552|status=BOOKED|2026-12-30 18:00。
+
+四、清理与基线
+清理带标记 m53x7k 临时数据后 SQL 计数：users=302（students=300、admins=2、restricted=60）、rooms=5、seats=216、maintenance=4、schedules=35、closures=0、reservations=10000（booked=300、checked=100、completed=8000、cancelled=800、noshow=800）、violations=800、audit_logs=0、sessions=0；完整 backend pytest 76 passed 后再次核对一致。序列未重置。

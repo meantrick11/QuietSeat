@@ -1,0 +1,25 @@
+M5.3 失联回执、强制刷新、未发出不误判与账号切换浏览器验证
+环境：ego-browser m53-ui；回环 Vite 5173 + 测试档案 uvicorn 8000 + quietseat_test；受控时钟 2026-12-30 18:00–19:05；故障控制仅通过 CDP Page.addScriptToEvaluateOnNewDocument 注入测试页面 fetch 包装与冻结 Date，不写入产品源码；凭据不落盘/不打印。
+
+一、真实 201 已写但响应被丢弃 + 强制整页重新加载
+目标：学生四(id=1891) 房间 889 A21 21:00-22:00 或后续 A18 2026-12-31 08:00-09:00。
+pending before refresh: postCount=1, hasIntent=true, mode=dropped-after-write, droppedStatus=201
+页面表现：地图提示“暂未收到提交结果，请核对我的预约，避免重复提交。”与“核对预约 →”，选择清除，确认按钮 disabled；待核对意图 JSON 仅含 id、accountId=1891、seatId、roomId=889、startISO、endISO、baselineIds、createdAt，不含任何口令/Cookie/令牌。
+执行同一 URL 整页重新加载（保持测试脚本用冻结时间与 POST 计数）：
+afterHardRefresh: wrapped=true, postCount=1, droppedStatus=201, intent=null, banners=["已找到匹配预约 · A19查看我的预约 →"]
+数据库仅 1 条匹配记录；未自动再次 POST（计数保持 1）。
+
+二、学生二真实 201 响应丢失后点击核对预约
+pending: postCount=1, banner=“暂未收到提交结果，请核对我的预约，避免重复提交。核对预约 →”
+点击核对预约 → 跳转 /reservations?tab=current&highlight=21532，显示“已找到匹配预约 仅只读定位已有记录，未再次提交或重复创建。A20 · 12/30 周三 19:00 – 20:00”
+reconciled: postCount=1, intent=null, highlighted=21532；未重发 POST。
+
+三、已保存意图但请求未真正发出
+测试页面在 POST 前拒绝且不发起真实请求（mode=never-sent），postCount=1，服务端无记录。
+强制整页重新加载并执行只读核对：
+after refresh: wrapped=true, postCount=1, intent=true, banner=“暂未找到匹配预约，仍待核对，请勿重复提交。核对预约 →”，hasFoundBanner=false
+SQL matching_never_sent=0；未误判成功，未自动 POST，意图保留供后续核对或显式放弃。移动端点击“放弃核对”确认后 intent=null，提示不自动重新提交，postCount 仍为 1。
+
+四、账号切换隔离
+学生四存在待核对意图时退出：after logout intent=null。
+登录学生二进入我的预约：intent=null，hasPendingBanner=false，hasFoundBanner=false；其他账号不继承或展示前一账号未决意图。

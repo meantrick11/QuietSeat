@@ -1,9 +1,23 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import { RouterView } from 'vue-router'
 import BrandMark from './components/BrandMark.vue'
 import { useAuth } from './stores/auth'
+import { syncReservationAccount } from './stores/reservations'
 
 const { state } = useAuth()
+
+watch(
+  () => [state.status, state.user?.id] as const,
+  ([status, userId]) => {
+    if (status === 'authenticated' && typeof userId === 'number') {
+      syncReservationAccount(userId)
+    } else if (status === 'anonymous') {
+      syncReservationAccount(null)
+    }
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

@@ -1,0 +1,22 @@
+{
+  "frontend-prefix-fail.txt": {
+    "raw": "fccdec89e9f55dc3fc9d905090938d31e35ed8139bfed494040157c632876a8b",
+    "delivery": "df60f7e25ef811544ebe2a36267c081c4dd04912c970f242b1e7f605fe6441cb"
+  },
+  "frontend-logic.txt": {
+    "raw": "6a07ff1b8b19fcd575a5da15811ab0c3dc699f0a7611a0cdfeb1318cad2deeca",
+    "delivery": "6a07ff1b8b19fcd575a5da15811ab0c3dc699f0a7611a0cdfeb1318cad2deeca"
+  },
+  "m53-browser-flow.txt": {
+    "raw": "2e3f49926b050fce97507f444aa289fa36f701abd06cd76848ee305d4c9fd385",
+    "delivery": "2e3f49926b050fce97507f444aa289fa36f701abd06cd76848ee305d4c9fd385"
+  },
+  "m53-api-flow.txt": {
+    "raw": "f28d9bb135af5d49bcaf6ce63eadde6ac19908ad789ed9d45fe4769ba30fa93b",
+    "delivery": "f28d9bb135af5d49bcaf6ce63eadde6ac19908ad789ed9d45fe4769ba30fa93b"
+  },
+  "m53-png-dimensions.txt": {
+    "raw": "f58772d378429345c41f5531df81814c343662f70019af68edd3de39c8df7325",
+    "delivery": "7ae56898e18004b9edf3be9967dcce4795b84e12bc654267639a7462d393835b"
+  }
+}

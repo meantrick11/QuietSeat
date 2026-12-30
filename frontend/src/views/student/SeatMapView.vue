@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import AppDialog from '../../components/AppDialog.vue'
 import FacilityFilters, { type FacilitySelection } from '../../components/FacilityFilters.vue'
 import MapLegend from '../../components/MapLegend.vue'
 import MapTicket from '../../components/MapTicket.vue'
@@ -31,15 +32,60 @@ import {
   selectionValidity,
   serializeExploreQuery,
   serializeMapQuery,
+  toShanghaiISO,
   type MapQueryState,
   type TimeSelection,
 } from '../../lib/timeQuery'
 import { zoomIn, zoomOut } from '../../lib/viewport'
 import { lastExploreQuery } from '../../stores/lastExplore'
+import { displayForReservation, useReservationStore } from '../../stores/reservations'
 
 const route = useRoute()
 const router = useRouter()
 const now = ref(new Date())
+const {
+  store: reservationStore,
+  coordinator,
+  createSubmitting,
+  writeLocked,
+  loadOwnReservations,
+  rememberRoomSeats,
+} = useReservationStore()
+
+interface MapNotice {
+  kind: 'conflict' | 'pending' | 'info' | 'error'
+  message: string
+  actionLabel?: string
+  action?: 'reservations' | 'reload' | 'reconcile'
+}
+const mapNotice = ref<MapNotice | null>(null)
+const confirmOpen = ref(false)
+
+const showFoundBanner = computed(() => (
+  reservationStore.coordinator.createPhase === 'accepted'
+  && reservationStore.reconciledFoundId !== null
+  && reservationStore.coordinator.acceptedReservation !== null
+))
+
+const pendingIntentActive = computed(() => {
+  const current = reservationStore.coordinator
+  return current.intent !== null && (current.createPhase === 'pending' || current.createPhase === 'reconciling')
+})
+
+const reservedSeatText = computed(() => {
+  const record = reservationStore.coordinator.acceptedReservation
+  if (!record) return ''
+  const display = displayForReservation(record)
+  return display.seatNumber ?? display.fallbackLabel ?? `预约 #${record.id}`
+})
+
+function setNotice(kind: MapNotice['kind'], message: string, actionLabel?: string, action?: MapNotice['action']): void {
+  mapNotice.value = { kind, message, actionLabel, action }
+}
+
+function clearNotice(): void {
+  mapNotice.value = null
+}
 
 const roomId = computed(() => {
   const value = Number(route.params.id)
@@ -164,12 +210,143 @@ function onVisibilityChange(): void {
 
 function updateTime(next: TimeSelection): void {
   if (!sameTime(state.value, next)) clearSelection()
+  if (mapNotice.value?.kind !== 'pending') mapNotice.value = null
   commit({ ...state.value, ...next })
 }
 
 function updateFacilities(next: FacilitySelection): void {
+  if (mapNotice.value?.kind !== 'pending') mapNotice.value = null
   commit({ ...state.value, ...next })
 }
+
+function openConfirmDialog(): void {
+  if (!selectedSeat.value || !timeValid.value || selectionBlocked.value || writeLocked.value) return
+  if (reservationStore.coordinator.intent) return
+  clearNotice()
+  confirmOpen.value = true
+}
+
+function closeConfirmDialog(): void {
+  if (createSubmitting.value) return
+  confirmOpen.value = false
+}
+
+function goToReservations(): void {
+  const foundId = reservationStore.reconciledFoundId
+  void router.push({
+    name: 'reservations',
+    query: { tab: 'current', ...(foundId ? { highlight: String(foundId) } : {}) },
+  })
+}
+
+async function submitReservation(): Promise<void> {
+  if (createSubmitting.value || !selectedSeat.value || !room.value) return
+  const seat = selectedSeat.value
+  const targetRoom = room.value
+  const query = { ...state.value }
+  const result = await coordinator.create({
+    seatId: seat.id,
+    roomId: targetRoom.id,
+    startISO: toShanghaiISO(query.date, query.start),
+    endISO: toShanghaiISO(query.date, query.end),
+  })
+  confirmOpen.value = false
+  if (result.createPhase === 'accepted' && result.acceptedReservation) {
+    clearSelection()
+    await router.push({
+      name: 'reservations',
+      query: { tab: 'current', highlight: String(result.acceptedReservation.id) },
+    })
+    return
+  }
+  if (result.createPhase === 'pending') {
+    clearSelection()
+    setNotice('pending', result.createMessage || '暂未收到提交结果，请核对我的预约，避免重复提交。', '核对预约 →', 'reconcile')
+    await reload()
+    return
+  }
+  if (result.createPhase === 'rejected') {
+    switch (result.createRecovery) {
+      case 'seat-conflict':
+        clearSelection()
+        setNotice('conflict', result.createMessage || '座位刚被预约，已为你保留日期、时段与筛选。请重新选座。')
+        await reload()
+        break
+      case 'user-conflict':
+        setNotice('conflict', result.createMessage, '查看我的预约 →', 'reservations')
+        await Promise.all([reload(), loadOwnReservations()])
+        break
+      case 'quota-exceeded':
+        setNotice('error', result.createMessage, '查看我的预约 →', 'reservations')
+        await loadOwnReservations()
+        break
+      case 'not-found':
+      case 'validation':
+      case 'unknown-conflict':
+        setNotice('error', result.createMessage, '刷新座位状态', 'reload')
+        await reload()
+        break
+      case 'unauthorized':
+      case 'invalid-credentials':
+        setNotice('error', result.createMessage)
+        break
+      default:
+        setNotice('error', result.createMessage || '预约提交未成功，请稍后重试。')
+    }
+  }
+}
+
+async function handleNoticeAction(): Promise<void> {
+  const notice = mapNotice.value
+  if (!notice) return
+  if (notice.action === 'reservations') {
+    goToReservations()
+    return
+  }
+  if (notice.action === 'reload') {
+    await reload()
+    if (mapNotice.value?.kind === 'error') mapNotice.value = null
+    return
+  }
+  if (notice.action === 'reconcile') {
+    await coordinator.reconcileCreate()
+    const current = coordinator.getState()
+    if (current.createPhase === 'accepted' && current.acceptedReservation) {
+      await router.push({
+        name: 'reservations',
+        query: { tab: 'current', highlight: String(current.acceptedReservation.id) },
+      })
+    } else {
+      await router.push({ name: 'reservations', query: { tab: 'current' } })
+    }
+  }
+}
+
+watch([room, seats], () => {
+  if (room.value && seats.value.length > 0) rememberRoomSeats(room.value, seats.value)
+}, { immediate: true })
+
+watch(
+  () => [
+    reservationStore.coordinator.createPhase,
+    reservationStore.coordinator.intent?.id,
+    reservationStore.coordinator.acceptedReservation?.id,
+    reservationStore.reconciledFoundId,
+  ] as const,
+  () => {
+    const current = reservationStore.coordinator
+    if ((current.createPhase === 'pending' || current.createPhase === 'reconciling') && current.intent) {
+      let message = current.createMessage || '暂未收到提交结果，请核对我的预约，避免重复提交。'
+      if (current.createPhase === 'reconciling') message = '正在只读核对本人预约…'
+      setNotice('pending', message, current.createPhase === 'pending' ? '核对预约 →' : undefined, current.createPhase === 'pending' ? 'reconcile' : undefined)
+      return
+    }
+    if (current.createPhase === 'accepted' && mapNotice.value?.kind === 'pending') {
+      mapNotice.value = null
+    }
+  },
+  { immediate: true },
+)
 
 function clearFacilityFilters(): void {
   updateFacilities({ power: false, window: false, quiet: false })
@@ -203,6 +380,9 @@ watch(timeValid, (valid) => {
 onMounted(() => {
   refreshNow()
   updateCompact()
+  if (route.query.reselect === 'expired') {
+    setNotice('info', '原预约时段已失效，已为你切换到最近可用时段，请重新选择日期与时段。')
+  }
   mediaQuery = window.matchMedia('(max-width: 820px)')
   mediaQuery.addEventListener('change', updateCompact)
   window.addEventListener('focus', refreshNow)
@@ -248,6 +428,33 @@ onBeforeUnmount(() => {
       <div v-if="!timeValid && room && !notFound" class="map-expired-banner" role="alert">
         <span>所选时段已失效，请重新选择日期与时段。</span>
         <button type="button" class="map-banner__btn" @click="adjustToNextValidTime">调整为最近可用时段</button>
+      </div>
+
+      <div
+        v-if="showFoundBanner"
+        class="map-banner map-banner--notice is-info"
+        role="status"
+      >
+        <span>已找到匹配预约 · {{ reservedSeatText }}</span>
+        <button type="button" class="map-banner__btn" @click="goToReservations">查看我的预约 →</button>
+      </div>
+
+      <div
+        v-if="mapNotice"
+        class="map-banner map-banner--notice"
+        :class="`is-${mapNotice.kind}`"
+        :role="mapNotice.kind === 'error' || mapNotice.kind === 'conflict' ? 'alert' : 'status'"
+      >
+        <span>{{ mapNotice.message }}</span>
+        <button
+          v-if="mapNotice.actionLabel"
+          type="button"
+          class="map-banner__btn"
+          :disabled="mapNotice.action === 'reconcile' && reservationStore.coordinator.createPhase === 'reconciling'"
+          @click="handleNoticeAction"
+        >
+          {{ mapNotice.actionLabel }}
+        </button>
       </div>
 
       <div v-if="notFound" class="map-state-wrap">
@@ -340,7 +547,7 @@ onBeforeUnmount(() => {
           </template>
         </section>
 
-        <aside class="map-aside" aria-label="预约确认区">
+        <aside class="map-aside" :class="{ 'is-pending-collapsed': pendingIntentActive }" aria-label="预约确认区">
           <RoomScene :name="room.name" />
           <MapTicket
             :room-name="room.name"
@@ -350,10 +557,36 @@ onBeforeUnmount(() => {
             :seat-number="selectedSeat?.seat_number ?? null"
             :facilities="selectedFacilities"
             :check-in-note="checkInNote"
+            :disabled="!timeValid || selectionBlocked || writeLocked || reservationStore.coordinator.intent !== null"
+            :submitting="createSubmitting"
             @cancel="clearSelection"
+            @confirm="openConfirmDialog"
           />
         </aside>
       </div>
     </div>
+
+    <AppDialog
+      :open="confirmOpen"
+      :title="`确认预约 ${selectedSeat?.seat_number ?? ''}？`"
+      eyebrow="提交前请核对"
+      :busy="createSubmitting"
+      confirm-label="提交预约"
+      cancel-label="返回"
+      @close="closeConfirmDialog"
+      @confirm="submitReservation"
+    >
+      <div class="confirm-summary">
+        <div><span>空间</span><b>{{ room ? `${room.name} · ${room.building} · ${room.floor} 层` : '—' }}</b></div>
+        <div><span>座位</span><b>{{ selectedSeat?.seat_number ?? '—' }}</b></div>
+        <div><span>日期</span><b>{{ dateLabel }}</b></div>
+        <div><span>时段</span><b>{{ state.start }} – {{ state.end }}</b></div>
+      </div>
+      <p class="confirm-summary__note">{{ checkInNote }}</p>
+      <p class="confirm-summary__note">提交后座位将被占用，若同时被他人选择，将以服务端结果为准并为你保留当前筛选重新选座。</p>
+      <p v-if="createSubmitting" class="confirm-summary__busy" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>正在核对预约与座位状态…
+      </p>
+    </AppDialog>
   </StudentLayout>
 </template>

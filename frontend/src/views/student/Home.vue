@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import CampusHero from '../../components/CampusHero.vue'
 import RoomCard from '../../components/RoomCard.vue'
@@ -8,6 +8,11 @@ import TimeQueryBar from '../../components/TimeQueryBar.vue'
 import StudentLayout from '../../layouts/StudentLayout.vue'
 import { useRoomQuery } from '../../composables/useRoomQuery'
 import {
+  classifyReservation,
+  formatReservationDate,
+  formatReservationTimeRange,
+} from '../../lib/reservationState'
+import {
   formatMonthDayCn,
   greetingForShanghai,
   parseTimeQuery,
@@ -15,14 +20,16 @@ import {
   type TimeSelection,
 } from '../../lib/timeQuery'
 import { useAuth } from '../../stores/auth'
+import { displayForReservation, useReservationStore } from '../../stores/reservations'
 
 const route = useRoute()
 const router = useRouter()
 const { user } = useAuth()
-const now = new Date()
+const now = ref(new Date())
+let nextClockTimer: number | undefined
 
 function fromRoute(): TimeSelection {
-  return parseTimeQuery(route.query as Record<string, unknown>, now)
+  return parseTimeQuery(route.query as Record<string, unknown>, now.value)
 }
 
 const state = ref<TimeSelection>(fromRoute())
@@ -39,7 +46,71 @@ function canonicalize() {
   if (!same) void router.replace({ path: '/home', query })
 }
 
-onMounted(canonicalize)
+const {
+  store: reservationState,
+  nextReservation,
+  displayFor,
+  loadOwnReservations,
+  ensureCatalog,
+} = useReservationStore()
+
+const nextView = computed(() => (
+  nextReservation.value ? classifyReservation(nextReservation.value, now.value.getTime()) : null
+))
+const nextDisplay = computed(() => (
+  nextReservation.value ? displayFor(nextReservation.value) : null
+))
+const nextRoomLine = computed(() => {
+  const info = nextDisplay.value
+  if (!info) return ''
+  if (!info.mapped) return info.fallbackLabel ?? ''
+  return `${info.roomName} · ${info.building} · ${info.floor} 层`
+})
+const nextDetailTarget = computed(() => (
+  nextReservation.value
+    ? { name: 'reservation-detail', params: { id: String(nextReservation.value.id) } }
+    : { name: 'reservations' }
+))
+const nextListTarget = computed(() => ({
+  name: 'reservations',
+  query: { tab: 'current', ...(nextReservation.value ? { highlight: String(nextReservation.value.id) } : {}) },
+}))
+
+function refreshClock(): void {
+  now.value = new Date()
+}
+
+function onHomeVisibility(): void {
+  if (document.visibilityState === 'visible') refreshClock()
+}
+
+watch(
+  () => reservationState.coordinator.accountId,
+  (accountId) => {
+    if (accountId) {
+      void loadOwnReservations()
+      void ensureCatalog()
+    }
+  },
+  { immediate: true },
+)
+
+watch(() => reservationState.coordinator.dataVersion, () => {
+  if (reservationState.coordinator.accountId) void loadOwnReservations()
+})
+
+onMounted(() => {
+  canonicalize()
+  window.addEventListener('focus', refreshClock)
+  document.addEventListener('visibilitychange', onHomeVisibility)
+  nextClockTimer = window.setInterval(refreshClock, 30000)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('focus', refreshClock)
+  document.removeEventListener('visibilitychange', onHomeVisibility)
+  if (nextClockTimer !== undefined) window.clearInterval(nextClockTimer)
+})
 
 function updateQuery(next: TimeSelection) {
   state.value = next
@@ -67,7 +138,7 @@ const { rooms, total, loading, errorMessage, reload } = useRoomQuery(() => ({
 
 const visibleRooms = computed(() => rooms.value.slice(0, 3))
 const dateLabel = computed(() => formatMonthDayCn(state.value.date))
-const greeting = computed(() => greetingForShanghai(now))
+const greeting = computed(() => greetingForShanghai(now.value))
 const displayName = computed(() => user.value?.real_name || '同学')
 </script>
 
@@ -87,6 +158,31 @@ const displayName = computed(() => user.value?.real_name || '同学')
         <TimeQueryBar :model-value="state" @update:model-value="updateQuery" />
         <RouterLink class="primary button-link" :to="exploreTarget">查找座位　→</RouterLink>
       </div>
+
+      <section v-if="nextReservation && nextView && nextDisplay" class="home-next" aria-label="下一场预约">
+        <div class="home-next__main">
+          <div class="home-next__label">
+            <span class="eyebrow">下一场预约</span>
+            <span class="reservation-status" :class="`tone-${nextView.tone}`">{{ nextView.statusLabel }}</span>
+          </div>
+          <div class="home-next__info">
+            <strong class="home-next__seat" :class="{ 'is-empty': !nextDisplay.mapped }">
+              {{ nextDisplay.seatNumber ?? '—' }}
+            </strong>
+            <div>
+              <b>{{ nextRoomLine }}</b>
+              <p class="muted">
+                {{ formatReservationDate(nextReservation.start_time) }}
+                {{ formatReservationTimeRange(nextReservation.start_time, nextReservation.end_time) }}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="home-next__actions">
+          <RouterLink class="primary button-link" :to="nextListTarget">查看我的预约　→</RouterLink>
+          <RouterLink class="link home-next__detail" :to="nextDetailTarget">预约详情</RouterLink>
+        </div>
+      </section>
 
       <div class="blockTitle">
         <h2>校园自习室</h2>

@@ -17,6 +17,7 @@ import {
   type TimeSelection,
 } from '../../lib/timeQuery'
 import { lastExploreQuery } from '../../stores/lastExplore'
+import { useReservationStore } from '../../stores/reservations'
 
 const route = useRoute()
 const router = useRouter()
@@ -57,6 +58,11 @@ onBeforeUnmount(() => {
 })
 
 const { rooms, total, loading, errorMessage, reload } = useRoomQuery(() => state.value)
+const { store: reservationState } = useReservationStore()
+
+watch(() => reservationState.coordinator.dataVersion, () => {
+  if (reservationState.coordinator.accountId) void reload()
+})
 
 const filteredRooms = computed(() => filterRooms(rooms.value, state.value))
 const filtersActive = computed(() => hasActiveFilters(state.value))

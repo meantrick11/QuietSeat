@@ -1,0 +1,27 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "真实 PostgreSQL quietseat_test 与回环测试档案服务：受控时钟真实创建 21760、签到 13:50、提前结束 15:00 得 60 分钟；真实取消 21761 与浏览器取消 21769 返回 CANCELLED 且返回弹窗无副作用；按需结算 21762 为 NO_SHOW 且 violations=1；双隔离身份真实 409 SEAT_TIME_CONFLICT 保留时段筛选并刷新为不可选（21764/21766）；存储写入失败阻止 POST（计数 0、数据库 0 行）；注入不完整分页两次重读后显示读取不完整且不作为成功；真实创建 21770 后首页下一场与探索余座同步为 3 座；清理后基线 users=302/rooms=5/reservations=10000/violations=800/sessions=0 一致（见 logs/m53-api-flow.txt、logs/m53-browser-flow.txt）",
+    "evidence": "logs/m53-api-flow.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 3393ms",
+    "evidence": "logs/build.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 114261ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 168ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "修复前 7 项失败反例（4 项动作回执、1 项存储失败、2 个新套件）保存原始输出；修复后前端 20 套件 101 项全部通过。真实 ego-browser 在 1440×900 与 390×844 重做全部证据：每次先设视口并记录 innerWidth/innerHeight/devicePixelRatio/scrollWidth，23 张 PNG 经 IHDR 核对实际尺寸全部为声明尺寸；桌面我的预约改为横向铺满票卡、主题插画、操作区与独立时间线面板及新预约入口，移动端保持紧凑无溢出；真实创建/签到/提前结束/取消/409/待核对强制刷新/存储失败/不完整分页/跨页同步均已验证（见 logs/frontend-logic.txt、logs/frontend-prefix-fail.txt、logs/m53-browser-flow.txt、logs/m53-png-dimensions.txt、report.md）",
+    "evidence": "current-ticket-desktop.png"
+  }
+}

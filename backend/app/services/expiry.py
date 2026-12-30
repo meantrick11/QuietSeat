@@ -8,6 +8,7 @@ import os
 
 from app import database
 from app.repositories import expiry as repository
+from app.services import audit as audit_service
 
 logger = logging.getLogger(__name__)
 INTERVAL_ENV = "QUIETSEAT_EXPIRY_INTERVAL_SECONDS"
@@ -25,6 +26,7 @@ def process_expired_reservations(*, now=None, user_id=None, profile: str = "app"
     if user_id is not None and (not isinstance(user_id, int) or user_id <= 0):
         raise ValueError("用户范围必须为正整数")
     with database.transaction(profile) as conn:
+        audit_service.bind_system(conn, audit_service.REASON_SYSTEM_SETTLEMENT)
         return repository.process_expired(conn, current, user_id)
 
 

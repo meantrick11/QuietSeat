@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta, timezone
 
+from app.repositories import audit as audit_repository
+
 SHANGHAI = timezone(timedelta(hours=8))
 
 ROOM_COLUMNS = ("id", "name", "building", "floor", "description", "status", "layout_config")
@@ -25,8 +27,11 @@ RESERVATION_COLUMNS = (
     "created_at", "updated_at",
 )
 
-OPERATOR_SETTING = "quietseat.operator_id"
-REASON_SETTING = "quietseat.audit_reason"
+OPERATOR_SETTING = audit_repository.OPERATOR_SETTING
+REASON_SETTING = audit_repository.REASON_SETTING
+VIOLATION_COLUMNS = (
+    "id", "reservation_id", "user_id", "username", "real_name", "type", "created_at",
+)
 ALLOWED_ROOM_FIELDS = ("name", "building", "floor", "description", "status")
 ALLOWED_SEAT_FIELDS = ("status", "has_power", "is_window", "is_quiet")
 
@@ -38,14 +43,11 @@ def _as_dict(columns, row):
 
 
 def set_write_context(conn, operator_id: int, reason: str) -> None:
-    conn.execute(
-        "SELECT set_config(%s, %s, true), set_config(%s, %s, true)",
-        (OPERATOR_SETTING, str(operator_id), REASON_SETTING, reason),
-    )
+    audit_repository.bind_actor(conn, "ADMIN", operator_id, reason)
 
 
 def begin_read_snapshot(conn) -> None:
-    conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+    audit_repository.begin_read_snapshot(conn)
 
 
 def find_room(conn, room_id: int):
@@ -504,4 +506,47 @@ def _reservation_where(filters: dict, local_lower: datetime | None, local_upper:
     if filters.get("q"):
         clauses.append("position(lower(%s) in lower(u.username || ' ' || u.real_name)) > 0")
         params.append(filters["q"])
+    return ((" WHERE " + " AND ".join(clauses)) if clauses else ""), params
+
+
+def count_violations(conn, filters: dict, lower, upper) -> int:
+    where, params = _violation_where(filters, lower, upper)
+    return conn.execute(
+        "SELECT count(*) FROM violations v"
+        " JOIN reservations r ON r.id = v.reservation_id"
+        " JOIN users u ON u.id = r.user_id"
+        + where,
+        params,
+    ).fetchone()[0]
+
+
+def list_violations(conn, filters: dict, lower, upper, limit: int, offset: int) -> list[dict]:
+    where, params = _violation_where(filters, lower, upper)
+    rows = conn.execute(
+        "SELECT v.id, v.reservation_id, r.user_id, u.username, u.real_name, v.type, v.created_at"
+        " FROM violations v"
+        " JOIN reservations r ON r.id = v.reservation_id"
+        " JOIN users u ON u.id = r.user_id"
+        + where
+        + " ORDER BY v.created_at DESC, v.id DESC LIMIT %s OFFSET %s",
+        (*params, limit, offset),
+    ).fetchall()
+    return [_as_dict(VIOLATION_COLUMNS, row) for row in rows]
+
+
+def _violation_where(filters: dict, lower, upper):
+    clauses = []
+    params = []
+    if lower is not None:
+        clauses.append("v.created_at >= %s")
+        params.append(lower)
+    if upper is not None:
+        clauses.append("v.created_at < %s")
+        params.append(upper)
+    if filters.get("user_id") is not None:
+        clauses.append("r.user_id = %s")
+        params.append(filters["user_id"])
+    if filters.get("reservation_id") is not None:
+        clauses.append("v.reservation_id = %s")
+        params.append(filters["reservation_id"])
     return ((" WHERE " + " AND ".join(clauses)) if clauses else ""), params

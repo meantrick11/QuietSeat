@@ -1,0 +1,186 @@
+{
+  "id": "M6.2",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m6.2-audit-triggers",
+  "base": "0412d01048b5586f8903e5f219eae58a485a180f",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2",
+    "M4.3",
+    "M4.4",
+    "M5.1",
+    "M5.2",
+    "M5.3",
+    "M5.4",
+    "M6.1"
+  ],
+  "required": [
+    "api",
+    "build",
+    "db",
+    "regression",
+    "static",
+    "ui"
+  ],
+  "round": 3,
+  "history": [
+    {
+      "time": "2026-12-30T11:24:04+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "用户原话：验收 M6.1，允许提交并推送任务分支；批准 M6.1 合入 develop；批准 M6.1 推送 develop。M6.1 已归档，要求从同步 develop 创建 M6.2 独立任务分支，仅准备数据库审计机制实施计划，完成计划校验后停在 PLAN_REVIEW，不授权执行 DDL、安装触发器或开始源码实施。"
+    },
+    {
+      "time": "2026-12-30T11:25:20+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T11:35:43+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "批准 M6.2 实施计划。实施前按 Harness 执行限定修订，补充以下四项要求：一、解决演示数据初始化兼容性；二、适配历史测试与新审计语义；三、强化事务原子性及真实故障注入；四、补充操作者归属与审计可信边界。以上为限定修订，按照 revise → plan 重新校验。"
+    },
+    {
+      "time": "2026-12-30T11:38:26+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T11:39:06+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "以上为限定修订，按照 revise → plan 重新校验。"
+    },
+    {
+      "time": "2026-12-30T11:39:18+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T11:39:45+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M6.2 实施计划。以上为限定修订，按照 revise → plan 重新校验。未出现新的范围变化时，依据本次批准直接 start，无需再次等待审批。"
+    },
+    {
+      "time": "2026-12-30T12:00:55+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T12:08:27+00:00",
+      "action": "fail",
+      "status": "FAILED",
+      "reason": "round-01 采集后预检发现 backend/tests/test_audit.py 末尾多余空行，规范化文件末尾后源码摘要变化，按流程开启新轮次重新采集证据。",
+      "number": 1,
+      "sealed": "9f437442799f686a34e1397a891a4377e160d94fddb096bf3ae7553a598e9842"
+    },
+    {
+      "time": "2026-12-30T12:08:40+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T12:08:52+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T12:16:12+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T12:16:26+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T12:22:20+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "M6.2 经 Codex 独立复核。本轮暂不验收，进行三项限定返工：一、修复审计清理越界风险；二、修正全新初始化审计基线；三、修复旧测试对全局空审计表的依赖。",
+      "number": 2,
+      "sealed": "f59fcfaa9e92a22e0d0bec21935dd131987195d27462e40287df556df5957254"
+    },
+    {
+      "time": "2026-12-30T12:22:38+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T12:31:48+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T12:41:34+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T12:41:53+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T12:53:03+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M6.2，允许提交并推送任务分支。批准 M6.2 合入 develop。批准 M6.2 推送 develop。",
+      "number": 3,
+      "sealed": "7ede5ba68cfb3f5c12d4ba18ddb2748008ff994c67396d0be4328c4d7276e6d2"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S15",
+    "S16"
+  ],
+  "plan_hash": "66c57b7fb536fc5e85da35dccfbd07dc8144dc44e2a179e56eba4a21d7e44554",
+  "snapshot": "6eaa95450f739b1d5d93f9f50f3bf35f40573dbcae9cc30ba55c9522f19a478a"
+}

@@ -16,6 +16,9 @@ DECLARE
     v_state text;
     v_constraint text;
 BEGIN
+    PERFORM set_config('quietseat.actor_role', 'SYSTEM', true);
+    PERFORM set_config('quietseat.operator_id', '', true);
+    PERFORM set_config('quietseat.audit_reason', '完整性测试夹具', true);
     INSERT INTO users (username, password_hash, real_name, role)
     VALUES ('it_user_a', 'test-hash', 'Alice', 'STUDENT') RETURNING id INTO v_alice;
     INSERT INTO users (username, password_hash, real_name, role)

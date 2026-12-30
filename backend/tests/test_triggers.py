@@ -9,6 +9,7 @@ import psycopg
 import pytest
 
 from app import database
+from audit_helpers import CLEANUP_REASON, bind_system, fixture_record_ids, purge_audit_logs
 
 SHANGHAI = timezone(timedelta(hours=8))
 OLD_TIME = datetime(2020, 1, 1, 0, 0, tzinfo=timezone.utc)
@@ -32,7 +33,12 @@ SEQUENCES = (
     "reservations_id_seq",
     "violations_id_seq",
 )
-TRIGGERS = ("reservations_state_guard", "reservations_updated_at", "users_updated_at")
+TRIGGERS = (
+    "reservations_state_guard", "reservations_updated_at", "users_updated_at",
+    "audit_users", "audit_study_rooms", "audit_seats", "audit_room_schedules",
+    "audit_room_closures", "audit_reservations", "audit_violations",
+)
+AUDIT_TABLES = ("sessions", "audit_logs")
 
 
 def _at(day: date, hour: int, minute: int = 0) -> datetime:
@@ -47,6 +53,10 @@ def test_trigger_script_and_init_order():
     text = triggers.read_text(encoding="utf-8")
     assert "guard_reservation_transition" in text
     assert "set_updated_at" in text
+    assert "write_audit_log" in text
+    for name in ("audit_users", "audit_study_rooms", "audit_seats", "audit_room_schedules",
+                 "audit_room_closures", "audit_reservations", "audit_violations"):
+        assert name in text
     assert "\\ir 06_triggers.sql" in init
     assert init.index("\\ir 05_functions.sql") < init.index("\\ir 06_triggers.sql")
 
@@ -71,6 +81,7 @@ def _snapshot():
 def _create_scenario():
     suffix = uuid.uuid4().hex[:8]
     with database.transaction("test") as conn:
+        bind_system(conn)
         user_id = conn.execute(
             "INSERT INTO users (username, password_hash, real_name, role, status, updated_at)"
             " VALUES (%s, 'unused-hash', 'M4.4临时用户', 'STUDENT', 'ACTIVE', %s) RETURNING id",
@@ -86,6 +97,7 @@ def _create_scenario():
             " VALUES (%s, 'A01', 0, 0) RETURNING id",
             (room_id,),
         ).fetchone()[0]
+        purge_audit_logs(conn, **fixture_record_ids(conn, user_ids=[user_id], room_ids=[room_id]))
     return {
         "user_id": user_id,
         "room_id": room_id,
@@ -96,6 +108,8 @@ def _create_scenario():
 
 def _cleanup(data: dict) -> None:
     with database.transaction("test") as conn:
+        bind_system(conn, CLEANUP_REASON)
+        ids = fixture_record_ids(conn, user_ids=[data["user_id"]], room_ids=[data["room_id"]])
         conn.execute(
             "DELETE FROM violations WHERE reservation_id IN ("
             "SELECT id FROM reservations WHERE user_id = %s OR seat_id = %s)",
@@ -107,6 +121,7 @@ def _cleanup(data: dict) -> None:
         )
         conn.execute("DELETE FROM seats WHERE room_id = %s", (data["room_id"],))
         conn.execute("DELETE FROM study_rooms WHERE id = %s", (data["room_id"],))
+        purge_audit_logs(conn, **ids)
         conn.execute("DELETE FROM users WHERE id = %s", (data["user_id"],))
 
 
@@ -135,6 +150,7 @@ def _insert_reservation(scenario: dict, status: str, offset: int) -> int:
     check_out = start + timedelta(hours=1) if status == "COMPLETED" else None
     cancelled_at = start - timedelta(hours=1) if status == "CANCELLED" else None
     with database.transaction("test") as conn:
+        bind_system(conn)
         return conn.execute(
             "INSERT INTO reservations"
             " (user_id, seat_id, start_time, end_time, status, check_in_time, check_out_time,"
@@ -159,18 +175,24 @@ def _row(reservation_id: int):
 def test_real_db_trigger_definitions_exist(scenario):
     with database.transaction("test") as conn:
         rows = conn.execute(
-            "SELECT tgname FROM pg_trigger"
-            " WHERE tgrelid IN ('reservations'::regclass, 'users'::regclass)"
-            "   AND NOT tgisinternal"
+            "SELECT tgname FROM pg_trigger WHERE NOT tgisinternal"
+        ).fetchall()
+        table_rows = conn.execute(
+            "SELECT c.relname, t.tgname FROM pg_trigger t"
+            " JOIN pg_class c ON c.oid = t.tgrelid"
+            " WHERE NOT t.tgisinternal AND c.relname = ANY(%s)",
+            (list(AUDIT_TABLES),),
         ).fetchall()
     names = {row[0] for row in rows}
-    assert set(TRIGGERS) <= names
+    assert names == set(TRIGGERS)
+    assert table_rows == []
 
 
 def test_real_db_legal_transitions_and_updated_at(scenario):
     booked_to_checked = _insert_reservation(scenario, "BOOKED", 0)
     day0 = BASE_DAY
     with database.transaction("test") as conn:
+        bind_system(conn)
         conn.execute(
             "UPDATE reservations SET status = 'CHECKED_IN', check_in_time = %s WHERE id = %s",
             (_at(day0, 13, 55), booked_to_checked),
@@ -183,6 +205,7 @@ def test_real_db_legal_transitions_and_updated_at(scenario):
     booked_to_cancelled = _insert_reservation(scenario, "BOOKED", 1)
     day1 = BASE_DAY + timedelta(days=1)
     with database.transaction("test") as conn:
+        bind_system(conn)
         conn.execute(
             "UPDATE reservations SET status = 'CANCELLED', cancelled_at = %s, updated_at = %s WHERE id = %s",
             (_at(day1, 13), EXPLICIT_TIME, booked_to_cancelled),
@@ -193,6 +216,7 @@ def test_real_db_legal_transitions_and_updated_at(scenario):
 
     booked_to_no_show = _insert_reservation(scenario, "BOOKED", 2)
     with database.transaction("test") as conn:
+        bind_system(conn)
         conn.execute(
             "UPDATE reservations SET status = 'NO_SHOW' WHERE id = %s",
             (booked_to_no_show,),
@@ -204,6 +228,7 @@ def test_real_db_legal_transitions_and_updated_at(scenario):
     checked_to_completed = _insert_reservation(scenario, "CHECKED_IN", 3)
     day3 = BASE_DAY + timedelta(days=3)
     with database.transaction("test") as conn:
+        bind_system(conn)
         conn.execute(
             "UPDATE reservations SET status = 'COMPLETED', check_out_time = %s WHERE id = %s",
             (_at(day3, 15), checked_to_completed),
@@ -215,6 +240,7 @@ def test_real_db_legal_transitions_and_updated_at(scenario):
 
     same_status = _insert_reservation(scenario, "BOOKED", 4)
     with database.transaction("test") as conn:
+        bind_system(conn)
         conn.execute(
             "UPDATE reservations SET cancel_reason = 'same status update' WHERE id = %s",
             (same_status,),
@@ -224,6 +250,7 @@ def test_real_db_legal_transitions_and_updated_at(scenario):
     assert row[5] > OLD_TIME
 
     with database.transaction("test") as conn:
+        bind_system(conn)
         conn.execute(
             "UPDATE users SET real_name = 'M4.4临时用户更新' WHERE id = %s",
             (scenario["user_id"],),
@@ -245,6 +272,7 @@ def test_real_db_legal_transitions_and_updated_at(scenario):
 def _expect_rejected(update_sql: str, params: tuple, reservation_id: int, expected_status: str):
     with pytest.raises(psycopg.errors.CheckViolation) as info:
         with database.transaction("test") as conn:
+            bind_system(conn)
             conn.execute(update_sql, params)
     assert "禁止" in str(info.value) or "不允许" in str(info.value) or "终态" in str(info.value)
     row = _row(reservation_id)

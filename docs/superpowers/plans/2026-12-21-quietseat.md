@@ -72,7 +72,7 @@ M0.1～M0.4 已归档，进入 M1 前先确认 [M0 阶段验收](../../milestone
 ## M6　管理端与审计
 
 - [x] M6.1 在 backend/app/api/admin.py、services/admin.py 实现空间创建、开放计划、临时闭馆、座位维护、用户限制与预约查询。维护与预约共享锁定顺序。
-- [ ] M6.2 在 database/06_triggers.sql 实现 write_audit_log，记录修改前后允许字段、操作人和原因。排除密码、令牌和会话明细，回滚操作不留日志。
+- [x] M6.2 在 database/06_triggers.sql 实现 write_audit_log，记录修改前后允许字段、操作人和原因。排除密码、令牌和会话明细，回滚操作不留日志。
 - [ ] M6.3 在 frontend/src/views/admin/ 接入列表、筛选、编辑、管理取消、违约及日志查询。tests/test_admin.py 执行 A14、A15，含维护与预约同时发生。
 
 **退出条件**　A14、A15 通过，保留维护成功、冲突拒绝、普通学生越权拒绝和脱敏审计样例。

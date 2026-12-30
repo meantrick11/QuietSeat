@@ -20,6 +20,14 @@ from app.main import create_app
 from app.repositories import admin as admin_repository
 from app.repositories import reservations as reservation_repository
 from app.services import reservations as reservation_service
+from audit_helpers import (
+    CLEANUP_REASON,
+    bind_admin,
+    bind_student,
+    bind_system,
+    fixture_record_ids,
+    purge_audit_logs,
+)
 
 TEST_PASSWORD = "M61-Conc-Pass-1234"
 SHANGHAI = timezone(timedelta(hours=8))
@@ -72,6 +80,7 @@ def _create_scenario():
         "other": f"m61ct{suffix}",
     }
     with database.transaction("test") as conn:
+        bind_system(conn)
         user_ids = {}
         for key, username in usernames.items():
             role = "ADMIN" if key.startswith("admin") else "STUDENT"
@@ -99,6 +108,9 @@ def _create_scenario():
                 " VALUES (%s, %s, %s, 0) RETURNING id",
                 (room_id, number, index),
             ).fetchone()[0]
+        purge_audit_logs(conn, **fixture_record_ids(
+            conn, user_ids=list(user_ids.values()), room_ids=[room_id],
+        ))
     return {
         "suffix": suffix,
         "room_id": room_id,
@@ -113,6 +125,8 @@ def _cleanup(data: dict) -> None:
     users = data["all_user_ids"]
     room_id = data["room_id"]
     with database.transaction("test") as conn:
+        bind_system(conn, CLEANUP_REASON)
+        ids = fixture_record_ids(conn, user_ids=users, room_ids=[room_id])
         conn.execute("DELETE FROM sessions WHERE user_id = ANY(%s)", (users,))
         conn.execute(
             "DELETE FROM violations WHERE reservation_id IN ("
@@ -129,6 +143,7 @@ def _cleanup(data: dict) -> None:
         conn.execute("DELETE FROM room_schedules WHERE room_id = %s", (room_id,))
         conn.execute("DELETE FROM seats WHERE room_id = %s", (room_id,))
         conn.execute("DELETE FROM study_rooms WHERE id = %s", (room_id,))
+        purge_audit_logs(conn, **ids)
         conn.execute("DELETE FROM users WHERE id = ANY(%s)", (users,))
 
 
@@ -171,6 +186,7 @@ async def _login(client, username: str) -> None:
 
 def _insert_reservation(data, user_key, seat_key, start, end, *, status="BOOKED", check_in_time=None):
     with database.transaction("test") as conn:
+        bind_system(conn)
         return conn.execute(
             "INSERT INTO reservations"
             " (user_id, seat_id, start_time, end_time, status, check_in_time)"
@@ -544,6 +560,13 @@ async def _run_admin_rollback(kind: str, scenario: dict, monkeypatch):
         student_attempting = threading.Event()
         pids = {}
         order = []
+        with database.transaction("test") as conn:
+            baseline_audit = {
+                row[0]: row for row in conn.execute(
+                    "SELECT id, operator_id, operation, table_name, record_id,"
+                    " old_data, new_data, reason FROM audit_logs"
+                ).fetchall()
+            }
         if kind == "seat":
             attr = "update_seat_fields"
         elif kind == "schedule":
@@ -584,11 +607,52 @@ async def _run_admin_rollback(kind: str, scenario: dict, monkeypatch):
         assert _config_snapshot(scenario) == _expected_config(kind, False)
         reconcile = _reconcile(scenario, expected_active=1)
         with database.transaction("test") as conn:
-            audit_count = conn.execute("SELECT count(*) FROM audit_logs").fetchone()[0]
-        assert audit_count == 0
+            current_rows = conn.execute(
+                "SELECT id, operator_id, operation, table_name, record_id,"
+                " old_data, new_data, reason FROM audit_logs ORDER BY id"
+            ).fetchall()
+        current_audit = {row[0]: row for row in current_rows}
+        assert set(baseline_audit) <= set(current_audit)
+        for row_id, row in baseline_audit.items():
+            assert current_audit[row_id] == row
+        new_rows = [row for row_id, row in current_audit.items() if row_id not in baseline_audit]
+        admin_id = scenario["user_ids"]["admin1"]
+        actor_id = scenario["user_ids"]["actor"]
+        student_reservation_id = student_response.json()["id"]
+        assert len(new_rows) == 1
+        audit = new_rows[0]
+        assert audit[1] == actor_id
+        assert audit[2] == "INSERT"
+        assert audit[3] == "reservations"
+        assert audit[4] == str(student_reservation_id)
+        assert audit[5] is None
+        assert audit[7] == "学生创建预约"
+        assert set(audit[6]) <= {
+            "user_id", "seat_id", "start_time", "end_time", "status",
+            "check_in_time", "check_out_time", "cancelled_at", "cancel_reason",
+        }
+        assert audit[6]["user_id"] == actor_id
+        assert audit[6]["seat_id"] == scenario["seat_ids"]["A01"]
+        assert audit[6]["status"] == "BOOKED"
+        assert not any(row[1] == admin_id for row in new_rows)
+        if kind == "seat":
+            assert not any(
+                row[3] == "seats" and row[4] == str(scenario["seat_ids"]["A01"]) and row[2] == "UPDATE"
+                for row in new_rows
+            )
+        elif kind == "schedule":
+            assert not any(
+                row[3] == "room_schedules" and row[4] == f"{scenario['room_id']}:2" and row[2] == "UPDATE"
+                for row in new_rows
+            )
+        else:
+            assert not any(row[3] == "room_closures" for row in new_rows)
+        assert [row[0] for row in new_rows] == [audit[0]]
+        audit_count = len(current_audit)
         _log(kind, "admin_rollback", admin_status=500, student_status=201,
-             order=order, audit_logs=audit_count, config=_config_snapshot(scenario),
-             **lock_evidence, **reconcile)
+             order=order, audit_logs=audit_count, audit_new=len(new_rows),
+             student_audit_operator=audit[1], student_audit_record_id=audit[4],
+             config=_config_snapshot(scenario), **lock_evidence, **reconcile)
     finally:
         await admin.aclose()
         await student.aclose()
@@ -925,6 +989,7 @@ def test_admin_cancel_waits_cross_deadline_checkin_terminal(scenario, monkeypatc
                 ))
                 await _wait_event(capture["event"])
                 lock_evidence = await _wait_target_lock(capture["pid"], holder_pid, "reservations")
+                bind_student(holder, scenario["user_ids"]["other"], "并发测试用户签到")
                 holder.execute(
                     "UPDATE reservations SET status = 'CHECKED_IN', check_in_time = %s WHERE id = %s",
                     (_at(DAY1, 13, 55), res_checkin),
@@ -956,6 +1021,7 @@ def test_admin_cancel_waits_cross_deadline_checkin_terminal(scenario, monkeypatc
                 ))
                 await _wait_event(capture["event"])
                 lock_evidence = await _wait_target_lock(capture["pid"], holder_pid, "reservations")
+                bind_student(holder, scenario["user_ids"]["actor"], "并发测试终态更新")
                 holder.execute("UPDATE reservations SET status = 'NO_SHOW' WHERE id = %s", (res_terminal,))
                 holder.commit()
                 response = await asyncio.wait_for(task, timeout=15)
@@ -998,6 +1064,7 @@ def test_admin_cancel_waiting_cancelled_is_idempotent_without_rewriting(scenario
                 ))
                 await _wait_event(capture["event"])
                 lock_evidence = await _wait_target_lock(capture["pid"], holder_pid, "reservations")
+                bind_student(holder, scenario["user_ids"]["actor"], "并发测试先行取消")
                 holder.execute(
                     "UPDATE reservations SET status = 'CANCELLED', cancelled_at = %s, cancel_reason = %s WHERE id = %s",
                     (_at(DAY1, 13, 20), "先行取消", res_id),
@@ -1080,6 +1147,7 @@ def test_admin_restriction_wait_clock_cross_and_stale_updated(scenario, monkeypa
                 }))
                 await _wait_event(capture["event"])
                 lock_evidence = await _wait_target_lock(capture["pid"], holder_pid, "users")
+                bind_admin(holder, scenario["user_ids"]["admin1"], "并发测试用户更新")
                 holder.execute(
                     "UPDATE users SET restricted_until = %s, updated_at = %s WHERE id = %s",
                     (_at(DAY1, 15), _at(DAY1, 13, 40), actor_id),

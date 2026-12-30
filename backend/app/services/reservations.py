@@ -7,6 +7,7 @@ import psycopg
 
 from app import database
 from app.repositories import reservations as repository
+from app.services import audit as audit_service
 from app.services import expiry as expiry_service
 
 SHANGHAI = timezone(timedelta(hours=8))
@@ -109,6 +110,7 @@ def create_reservation(
     duration_minutes = (end_time - start_time).total_seconds() / 60
     expiry_service.process_expired_reservations(now=current, user_id=user_id, profile=profile)
     with database.transaction(profile) as conn:
+        audit_service.bind_student(conn, user_id, audit_service.REASON_STUDENT_CREATE)
         user = repository.lock_user(conn, user_id)
         _require_eligible(user, current)
         room_id = repository.find_seat_room(conn, seat_id)
@@ -172,6 +174,7 @@ def cancel_reservation(
 ) -> dict:
     current = _current_time(now)
     with database.transaction(profile) as conn:
+        audit_service.bind_student(conn, user_id, audit_service.REASON_STUDENT_CANCEL)
         row = repository.find_own_reservation(conn, user_id, reservation_id, for_update=True)
         if row is None:
             raise ReservationNotFound()
@@ -190,6 +193,7 @@ def check_in_reservation(
 ) -> dict:
     current = _current_time(now)
     with database.transaction(profile) as conn:
+        audit_service.bind_student(conn, user_id, audit_service.REASON_STUDENT_CHECK_IN)
         row = repository.find_own_reservation(conn, user_id, reservation_id, for_update=True)
         if row is None:
             raise ReservationNotFound()
@@ -212,6 +216,7 @@ def finish_reservation(
 ) -> dict:
     current = _current_time(now)
     with database.transaction(profile) as conn:
+        audit_service.bind_student(conn, user_id, audit_service.REASON_STUDENT_FINISH)
         row = repository.find_own_reservation(conn, user_id, reservation_id, for_update=True)
         if row is None:
             raise ReservationNotFound()

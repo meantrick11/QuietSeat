@@ -11,6 +11,7 @@ import pytest
 from app import database
 from app.services import expiry
 from app.services import reservations as reservations_service
+from audit_helpers import CLEANUP_REASON, bind_system, fixture_record_ids, purge_audit_logs
 
 SHANGHAI = timezone(timedelta(hours=8))
 MONDAY = date(2026, 12, 28) - timedelta(days=date(2026, 12, 28).isoweekday() - 1)
@@ -62,6 +63,7 @@ def _snapshot():
 def _create_scenario():
     suffix = uuid.uuid4().hex[:8]
     with database.transaction("test") as conn:
+        bind_system(conn)
         user_id = conn.execute(
             "INSERT INTO users (username, password_hash, real_name, role, status)"
             " VALUES (%s, 'unused-hash', 'M4.3临时用户', 'STUDENT', 'ACTIVE') RETURNING id",
@@ -85,6 +87,7 @@ def _create_scenario():
                 " VALUES (%s, %s, %s, 0) RETURNING id",
                 (room_id, number, index),
             ).fetchone()[0]
+        purge_audit_logs(conn, **fixture_record_ids(conn, user_ids=[user_id], room_ids=[room_id]))
     return {
         "user_id": user_id,
         "room_id": room_id,
@@ -95,6 +98,8 @@ def _create_scenario():
 
 def _cleanup(data: dict) -> None:
     with database.transaction("test") as conn:
+        bind_system(conn, CLEANUP_REASON)
+        ids = fixture_record_ids(conn, user_ids=[data["user_id"]], room_ids=[data["room_id"]])
         conn.execute("DELETE FROM sessions WHERE user_id = %s", (data["user_id"],))
         conn.execute(
             "DELETE FROM violations WHERE reservation_id IN ("
@@ -108,6 +113,7 @@ def _cleanup(data: dict) -> None:
         conn.execute("DELETE FROM room_schedules WHERE room_id = %s", (data["room_id"],))
         conn.execute("DELETE FROM seats WHERE room_id = %s", (data["room_id"],))
         conn.execute("DELETE FROM study_rooms WHERE id = %s", (data["room_id"],))
+        purge_audit_logs(conn, **ids)
         conn.execute("DELETE FROM users WHERE id = %s", (data["user_id"],))
 
 
@@ -129,6 +135,7 @@ def scenario():
 
 
 def _insert_booked(conn, user_id: int, seat_id: int, start: datetime, end: datetime) -> int:
+    bind_system(conn)
     return conn.execute(
         "INSERT INTO reservations (user_id, seat_id, start_time, end_time, status)"
         " VALUES (%s, %s, %s, %s, 'BOOKED') RETURNING id",
@@ -220,6 +227,7 @@ def test_real_db_a10_process_expired_no_show_and_idempotent(scenario):
 
 def test_real_db_checked_in_expiry_settlement(scenario):
     with database.transaction("test") as conn:
+        bind_system(conn)
         reservation_id = conn.execute(
             "INSERT INTO reservations"
             " (user_id, seat_id, start_time, end_time, status, check_in_time)"

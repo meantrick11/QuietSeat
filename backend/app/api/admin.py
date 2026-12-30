@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, Strict
 
 from app.api.auth import database_profile, require_admin
 from app.services import admin as service
+from app.services import audit as audit_service
 from app.services.admin import AdminForbidden
 
 router = APIRouter(tags=["管理"])
@@ -349,4 +350,42 @@ def admin_cancel_reservation(
     return service.cancel_reservation_admin(
         reservation_id, payload.reason, payload.expected_status,
         operator_id=user["id"], profile=profile, clock=clock,
+    )
+
+
+@router.get("/admin/audit-logs")
+def admin_list_audit_logs(
+    operator_id: int | None = Query(None, ge=1),
+    table_name: str | None = None,
+    record_id: str | None = None,
+    operation: str | None = None,
+    from_date: str | None = Query(None, alias="from"),
+    to_date: str | None = Query(None, alias="to"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    _user: dict = Depends(require_admin),
+    profile: str = Depends(database_profile),
+) -> dict:
+    return audit_service.list_audit_logs(
+        operator_id=operator_id, table_name=table_name, record_id=record_id,
+        operation=operation, from_raw=from_date, to_raw=to_date,
+        page=page, page_size=page_size, profile=profile,
+    )
+
+
+@router.get("/admin/violations")
+def admin_list_violations(
+    user_id: int | None = Query(None, ge=1),
+    reservation_id: int | None = Query(None, ge=1),
+    from_date: str | None = Query(None, alias="from"),
+    to_date: str | None = Query(None, alias="to"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    _user: dict = Depends(require_admin),
+    profile: str = Depends(database_profile),
+) -> dict:
+    return service.list_violations(
+        user_id=user_id, reservation_id=reservation_id,
+        from_raw=from_date, to_raw=to_date, page=page, page_size=page_size,
+        profile=profile,
     )

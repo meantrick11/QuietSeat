@@ -2,12 +2,14 @@ from contextlib import asynccontextmanager
 import asyncio
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import auth, reservations, rooms
+from app.api import admin, auth, reservations, rooms
 from app.services import expiry as expiry_service
+from app.services.admin import AdminError
 from app.services.auth import AuthError
 from app.services.reservations import ReservationError
 from app.services.rooms import RoomQueryError
@@ -48,9 +50,16 @@ def create_app() -> FastAPI:
 
     app = FastAPI(title="静隅 QuietSeat", version="0.1.0", lifespan=lifespan)
     app.include_router(auth.router, prefix="/api")
+    app.include_router(admin.router, prefix="/api")
     app.include_router(rooms.router, prefix="/api")
     app.include_router(reservations.router, prefix="/api")
     app.add_api_route("/api/health", health, methods=["GET"], tags=["系统"])
+
+    @app.exception_handler(AdminError)
+    async def admin_error_handler(request: Request, exc: AdminError) -> JSONResponse:
+        content = {"code": exc.code, "message": exc.message}
+        content.update(exc.extra)
+        return JSONResponse(status_code=exc.status_code, content=jsonable_encoder(content))
 
     @app.exception_handler(AuthError)
     async def auth_error_handler(request: Request, exc: AuthError) -> JSONResponse:

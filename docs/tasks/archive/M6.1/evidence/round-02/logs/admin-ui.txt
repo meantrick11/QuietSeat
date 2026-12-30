@@ -1,0 +1,38 @@
+{
+  "admin": {
+    "url": "/pending",
+    "innerWidth": 1440,
+    "innerHeight": 900,
+    "devicePixelRatio": 1.0000000298023224,
+    "scrollWidth": 1440,
+    "overflowX": false,
+    "hasPlaceholder": true
+  },
+  "adminShot": "<repo>/.cache/m61-ui-evidence2/admin-pending-1440.png",
+  "studentDesktop": {
+    "url": "/home?date=2026-12-30&start=18:00&end=20:00",
+    "innerWidth": 1440,
+    "innerHeight": 900,
+    "devicePixelRatio": 1.0000000298023224,
+    "scrollWidth": 1440,
+    "overflowX": false,
+    "hasRooms": true
+  },
+  "desktopShot": "<repo>/.cache/m61-ui-evidence2/student-home-1440.png",
+  "homeErrors": [],
+  "studentMobile": {
+    "url": "/home",
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "devicePixelRatio": 1.0000000298023224,
+    "scrollWidth": 390,
+    "overflowX": false,
+    "hasRooms": true,
+    "navText": "首页探索空间我的预约"
+  },
+  "mobileShot": "<repo>/.cache/m61-ui-evidence2/student-home-390.png"
+}
+[18 "m61-ui-evidence-r2" ready: p1 "QuietSeat 静座 · 校园自习空间预约"]
+PNG admin-pending-1440.png 1440 900 31393
+PNG student-home-1440.png 1440 900 132146
+PNG student-home-390.png 390 844 71982

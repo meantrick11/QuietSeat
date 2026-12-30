@@ -1,6 +1,6 @@
 # 系统设计与接口约定
 
-已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability，以及预约接口 POST /api/reservations、GET /api/reservations、GET /api/reservations/{id}、POST /api/reservations/{id}/cancel、POST /api/reservations/{id}/check-in、POST /api/reservations/{id}/check-out。其余为后续开发契约。
+已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability，预约接口 POST /api/reservations、GET /api/reservations、GET /api/reservations/{id}、POST /api/reservations/{id}/cancel、POST /api/reservations/{id}/check-in、POST /api/reservations/{id}/check-out，以及 M6.1 管理端 `/api/admin/*` 后端接口（详见管理端接口与并发控制）。统计、审计日志查询、违约查询与管理界面为后续开发契约。
 
 ## 数据流
 
@@ -81,13 +81,24 @@ database/05_functions.sql 定义 STABLE SQL 函数 get_available_seats(p_room_id
 
 - POST /api/reservations 接收 seat_id、start_time、end_time（带偏移 ISO 8601），成功返回 201 与预约表示：id、seat_id、start_time、end_time、status、check_in_time、check_out_time、cancelled_at、cancel_reason、created_at、updated_at，不返回 user_id 等内部字段；规则错误 422 INVALID_RESERVATION，停用或受限 403 ACCOUNT_DISABLED 或 ACCOUNT_RESTRICTED，座位冲突、用户冲突与额度 409 SEAT_TIME_CONFLICT、USER_TIME_CONFLICT、DAILY_QUOTA_EXCEEDED。
 - GET /api/reservations 支持 page、page_size，默认第 1 页每页 20 条且上限 100，返回 items 与 total，仅含当前用户记录并按开始时间倒序；GET /api/reservations/{id} 仅本人可见，他人或不存在统一返回 404 NOT_FOUND。
-- POST /api/reservations/{id}/cancel、check-in、check-out 复用 M4.1 条件更新服务，成功返回 200 与更新后的预约表示；同一动作重复调用返回 200 当前记录且不改变终态与首次时间戳，跨状态动作返回 409 RESERVATION_STATE_CONFLICT，他人记录返回 404；管理取消、到期结算与限制触发分别属于后续任务。
+- POST /api/reservations/{id}/cancel、check-in、check-out 复用 M4.1 条件更新服务，成功返回 200 与更新后的预约表示；同一动作重复调用返回 200 当前记录且不改变终态与首次时间戳，跨状态动作返回 409 RESERVATION_STATE_CONFLICT，他人记录返回 404；管理取消由 M6.1 管理端接口提供，到期结算与限制触发由 M4.3 提供。
+
+## 管理端接口与并发控制
+
+M6.1 新增 backend/app/api/admin.py、services/admin.py 与 repositories/admin.py，挂载在 `/api/admin` 下。全部路由要求有效管理员会话：匿名、过期、停用返回 401，学生与受限学生返回 403，鉴权先于对象存在性检查；请求模型禁止额外字段，拒绝客户端传入 operator_id、role、审计时间与未授权列，JSON 整数与布尔严格区分且不做自动转换：座位坐标为 0–2147483647 的整数、楼层为 smallint 范围、设施仅接受布尔值、闭馆与限制时间仅接受带偏移 ISO 8601 字符串；日期查询无法构造合法区间（如超过 Python 可表示上界）统一返回 422 VALIDATION_ERROR；所有写请求要求非空白 reason（1–200 字），管理写方法核对同源 Origin，沿用 HttpOnly、SameSite=Lax 会话 Cookie。统一 AdminError 响应保留 `{code,message}`，管理错误额外返回白名单字段 `conflict_count`、`conflicts`、`current`、`existing_id`、`field`；学生既有错误体与状态码保持不变。
+
+- 房间：GET `/api/admin/rooms` 与房间详情支持包含停用房间的 q、status 查询及 `{items,total,page,page_size}` 分页；创建 `POST /api/admin/rooms` 在单事务内创建固定 DISABLED 房间、真实坐标初始座位与最多七条周计划，不接受客户端 status/layout_config，不生成默认规则布局，重复位置/座号/坐标/星期整笔回滚；PATCH 房间允许 name、building、floor、description、status 并使用 expected 对照锁内旧值；停用整间房检查全部 BOOKED/CHECKED_IN 预约。
+- 座位：PATCH `/api/admin/seats/{id}` 允许 status、has_power、is_window、is_quiet 与对应 expected；先读 room_id，锁房间 FOR UPDATE 后锁座位 FOR UPDATE 并复核归属；座位停用/维修（ACTIVE→非 ACTIVE）检查该座全部有效预约，冲突返回 409 ACTIVE_RESERVATION_CONFLICT；恢复为 ACTIVE 不因有效预约误拒且保留既有记录；房间/座位均无 updated_at，逐字段比较旧值，无变化不写库。
+- 周计划与闭馆：`PUT /api/admin/rooms/{id}/schedules/{weekday}` 接收 expected 原时段或 null 与 schedule 新时段或 null；按上海 isoweekday 检查全部受影响日期的有效预约，包含未来其他周同星期预约，起止恰好落在边界可接受，不同星期、其他房间与相邻边界不受影响。`GET/POST /api/admin/rooms/{id}/closures` 支持日期范围分页与临时闭馆创建；闭馆冲突按新闭馆与已有闭馆并集与有效预约相交判断，完全相同起止返回 409 DUPLICATE_RESOURCE 与 existing_id，不同合法请求允许分别成功。
+- 学生限制：GET `/api/admin/users` 仅返回 STUDENT 的 id、username、real_name、status、restricted_until、updated_at；PATCH 学生单项路径仅允许 restricted_until（必须晚于取得用户行锁后的当前时间或为 null）、expected_updated_at 与 reason，目标管理员或不存在统一 404，禁止修改角色/密码/状态；限制与解除不删除预约、违约或既有违约事件，重复过期扫描不重新处罚旧违约。
+- 预约与取消：GET `/api/admin/reservations` 支持 date（上海日区间相交）、room_id、seat_id、status、user_id、q 与稳定分页，行与总数在只读稳定快照读取；`POST /api/admin/reservations/{id}/cancel` 要求 reason 与 expected_status=BOOKED，取得目标预约行锁后重新取得服务端当前时间，仅 BOOKED 且早于开始后 15 分钟可取消，写入 cancel_reason 与 cancelled_at；CHECKED_IN、COMPLETED、NO_SHOW 与已超过截止的 BOOKED 返回 409 RESERVATION_STATE_CONFLICT（超期提示待结算且不触发全库扫描）；已 CANCELLED 重复请求返回原记录，不覆盖首次原因与时间。
+- 并发协议与时间边界：学生创建继续按用户 FOR UPDATE → 房间 FOR SHARE → 座位 FOR SHARE → 重查后插入；管理维护统一锁房间 FOR UPDATE（座位写再按 id 升序锁座位并复核归属），随后用新语句重读有效预约；管理取消只锁目标预约行，限制/解除只锁目标用户行，任何路径不反向申请学生锁或房间锁。READ COMMITTED 下等待结束后由新语句重新读取状态与业务时间；管理取消等待期间跨过签到截止、学生签到或预约进入终态时按锁后时间/状态重判，用户限制等待期间时间到期或行被更新时按锁后时间与 expected_updated_at 重判。管理写在同一连接同一事务内通过 repositories/admin.py 的 set_write_context 设置事务局部 `quietseat.operator_id` 与 `quietseat.audit_reason` 供 M6.2 审计触发器使用；M6.1 不创建审计触发器、不写 audit_logs。错误码沿用 401 UNAUTHENTICATED、403 FORBIDDEN、404 NOT_FOUND、422 VALIDATION_ERROR，并区分 409 ACTIVE_RESERVATION_CONFLICT、STALE_WRITE、DUPLICATE_RESOURCE 与 RESERVATION_STATE_CONFLICT；冲突明细最多返回 10 条并给出完整 conflict_count。管理界面、审计查询与统计分别留待 M6.3、M6.2 与 M7。
 
 ## 过期结算与学习时长
 
 database/05_functions.sql 提供 calculate_study_minutes 与 process_expired_reservations。calculate_study_minutes 对空值返回 0，其余按签到与计划开始较晚者至签退与计划结束较早者的区间向下取整分钟并最小为 0；R05 已完成分钟与后续统计共用该函数。
 
-process_expired_reservations(p_now, p_user_id DEFAULT NULL) 返回 no_show_count、completed_count、restricted_count：BOOKED 预约在开始后 15 分钟截止时刻仍无签到时置 NO_SHOW、updated_at 为 p_now，并写入 created_at 为截止时刻的唯一违约；按违约时间在 (违约时间减 30 天, 违约时间] 内达到第 3 次且 restricted_until 为空或不晚于该违约时间时设置 restricted_until 为违约时间加 7 天；CHECKED_IN 预约到计划结束时间结算为 COMPLETED 且 check_out_time 为计划结束时间。函数在调用方事务内执行，重复扫描幂等。p_user_id 为空时处理全部用户，用于周期任务；提供时只处理该用户，用于创建预约前的按需处理。应用层默认不启动周期任务，仅当 QUIETSEAT_EXPIRY_INTERVAL_SECONDS 为正整数时随生命周期周期调用，避免对演示或测试库按真实时间自动改写数据。A12 的管理员解除限制与原因审计由 M6 提供。
+process_expired_reservations(p_now, p_user_id DEFAULT NULL) 返回 no_show_count、completed_count、restricted_count：BOOKED 预约在开始后 15 分钟截止时刻仍无签到时置 NO_SHOW、updated_at 为 p_now，并写入 created_at 为截止时刻的唯一违约；按违约时间在 (违约时间减 30 天, 违约时间] 内达到第 3 次且 restricted_until 为空或不晚于该违约时间时设置 restricted_until 为违约时间加 7 天；CHECKED_IN 预约到计划结束时间结算为 COMPLETED 且 check_out_time 为计划结束时间。函数在调用方事务内执行，重复扫描幂等。p_user_id 为空时处理全部用户，用于周期任务；提供时只处理该用户，用于创建预约前的按需处理。应用层默认不启动周期任务，仅当 QUIETSEAT_EXPIRY_INTERVAL_SECONDS 为正整数时随生命周期周期调用，避免对演示或测试库按真实时间自动改写数据。A12 的管理员限制与解除由 M6.1 管理端接口提供；原因审计由 M6.2 审计触发器提供。
 
 ## 状态机与更新时间触发器
 

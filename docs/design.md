@@ -1,6 +1,6 @@
 # 系统设计与接口约定
 
-已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability，预约接口 POST /api/reservations、GET /api/reservations、GET /api/reservations/{id}、POST /api/reservations/{id}/cancel、POST /api/reservations/{id}/check-in、POST /api/reservations/{id}/check-out，M6.1 管理端 `/api/admin/*` 后端接口（详见管理端接口与并发控制），以及 M6.2 管理员只读审计查询 GET /api/admin/audit-logs 与 GET /api/admin/violations（详见审计触发器与可信边界）。学习统计与管理界面为后续开发契约。
+已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability，预约接口 POST /api/reservations、GET /api/reservations、GET /api/reservations/{id}、POST /api/reservations/{id}/cancel、POST /api/reservations/{id}/check-in、POST /api/reservations/{id}/check-out，M6.1 管理端 `/api/admin/*` 后端接口（详见管理端接口与并发控制），以及 M6.2 管理员只读审计查询 GET /api/admin/audit-logs 与 GET /api/admin/violations（详见审计触发器与可信边界）。管理端界面与审计查询已由 M6.2/M6.3 实现，学习统计与热力图留待 M7。
 
 ## 数据流
 

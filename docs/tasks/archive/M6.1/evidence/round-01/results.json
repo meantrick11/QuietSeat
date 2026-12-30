@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "tests/test_admin.py 9 passed（32.39s）：枚举全部管理路由的匿名/过期/停用/学生/受限学生 401/403，伪造 operator_id/role 与未知字段 422，同源 Origin 写防护，敏感字段不泄露；空间嵌套创建/重复资源整笔回滚/非法配置 422/房间与座位 expected 冲突；A14 非并发座位维修与停用冲突/恢复语义/房间停用/周计划未来同星期冲突与不同星期及边界允许/闭馆并集与重复请求/取消后乙重抢座再次维修被拒；学生限制与解除及旧值冲突；预约筛选稳定分页、取消截止边界、重复取消保留首次字段、签到竞态前置；事务局部上下文提交回滚不泄漏，无审计触发器且 audit_logs=0。真实 quietseat_test 临时夹具清理后基线一致（见 logs/admin-api.txt）。",
+    "evidence": "logs/admin-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 4455ms",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "tests/test_admin_concurrency.py 20 passed（40.13s）：真实 PostgreSQL 独立连接与同步屏障覆盖同座维修、计划缩短、临时闭馆的学生先提交（学生 201/维护 409、active=1、配置不变）、维护先提交（维护 200/201、学生 422 INVALID_RESERVATION、active=0、配置生效）、维护强制回滚（注入异常 500、学生 201、原配置保留、audit_logs=0）、两管理员 expected 冲突（200/409 STALE_WRITE）、相同闭馆重复（201/409 DUPLICATE_RESOURCE）、不同合法闭馆均 201；每次记录 lock_wait=1、锁获取顺序、HTTP 结果与独立对账 anomalies=0；限制与创建双向竞争、同学生两管理员限制旧值冲突、管理取消等待跨签到截止/已签到/终态重判及已取消幂等、用户限制等待时间到期/旧值冲突、签到与管理取消并发屏障仅一个合法转换；测试后九表基线 users=302、rooms=5、seats=216、schedules=35、reservations=10000、violations=800、audit_logs=0、sessions=0，触发器仅既有三个（见 logs/admin-db.txt）。",
+    "evidence": "logs/admin-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 206495ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 175ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "真实 ego-browser 以临时管理员/学生访问既有页面：管理员登录进入 /pending 既有占位页（hasPlaceholder=true，scrollWidth=1440 无横向溢出）；学生登录 /home 加载真实房间（hasRooms=true，1440×900 与 390×844 均无横向溢出，底部导航文字“首页探索空间我的预约”），Page 错误监听 homeErrors=[]；三张真实 PNG 读取 IHDR 与声明视口一致：admin-pending-1440.png 1440×900、student-home-1440.png 1440×900、student-home-390.png 390×844（见 logs/admin-ui.txt 与 PNG）。",
+    "evidence": "student-home-1440.png"
+  }
+}

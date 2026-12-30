@@ -1,0 +1,52 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.1.1, pluggy-1.7.0 -- <repo>\.venv\Scripts\python.exe
+rootdir: <repo>\backend
+plugins: anyio-4.16.0
+collecting ... collected 20 items
+
+tests/test_admin_concurrency.py::test_a14_concurrency_student_first[seat] CONCURRENCY {"active": 1, "admin_status": 409, "anomalies": 0, "config": {"closures": 0, "schedule_close": "22:00", "seat_status": "ACTIVE"}, "kind": "seat", "lock_wait": 1, "order": ["student_room_lock", "admin_lock_wait", "student_released"], "phase": "student_first", "student_status": 201}
+PASSED
+tests/test_admin_concurrency.py::test_a14_concurrency_student_first[schedule] CONCURRENCY {"active": 1, "admin_status": 409, "anomalies": 0, "config": {"closures": 0, "schedule_close": "22:00", "seat_status": "ACTIVE"}, "kind": "schedule", "lock_wait": 1, "order": ["student_room_lock", "admin_lock_wait", "student_released"], "phase": "student_first", "student_status": 201}
+PASSED
+tests/test_admin_concurrency.py::test_a14_concurrency_student_first[closure] CONCURRENCY {"active": 1, "admin_status": 409, "anomalies": 0, "config": {"closures": 0, "schedule_close": "22:00", "seat_status": "ACTIVE"}, "kind": "closure", "lock_wait": 1, "order": ["student_room_lock", "admin_lock_wait", "student_released"], "phase": "student_first", "student_status": 201}
+PASSED
+tests/test_admin_concurrency.py::test_a14_concurrency_admin_first[seat] CONCURRENCY {"active": 0, "admin_status": 200, "anomalies": 0, "config": {"closures": 0, "schedule_close": "22:00", "seat_status": "MAINTENANCE"}, "kind": "seat", "lock_wait": 1, "order": ["admin_room_lock", "student_lock_wait", "admin_released"], "phase": "admin_first", "student_code": "INVALID_RESERVATION", "student_status": 422}
+PASSED
+tests/test_admin_concurrency.py::test_a14_concurrency_admin_first[schedule] CONCURRENCY {"active": 0, "admin_status": 200, "anomalies": 0, "config": {"closures": 0, "schedule_close": "15:00", "seat_status": "ACTIVE"}, "kind": "schedule", "lock_wait": 1, "order": ["admin_room_lock", "student_lock_wait", "admin_released"], "phase": "admin_first", "student_code": "INVALID_RESERVATION", "student_status": 422}
+PASSED
+tests/test_admin_concurrency.py::test_a14_concurrency_admin_first[closure] CONCURRENCY {"active": 0, "admin_status": 201, "anomalies": 0, "config": {"closures": 1, "schedule_close": "22:00", "seat_status": "ACTIVE"}, "kind": "closure", "lock_wait": 1, "order": ["admin_room_lock", "student_lock_wait", "admin_released"], "phase": "admin_first", "student_code": "INVALID_RESERVATION", "student_status": 422}
+PASSED
+tests/test_admin_concurrency.py::test_a14_concurrency_admin_rollback[seat] CONCURRENCY {"active": 1, "admin_status": 500, "anomalies": 0, "audit_logs": 0, "config": {"closures": 0, "schedule_close": "22:00", "seat_status": "ACTIVE"}, "kind": "seat", "lock_wait": 1, "order": ["admin_update_seat_fields_done", "student_lock_wait", "admin_forced_rollback"], "phase": "admin_rollback", "student_status": 201}
+PASSED
+tests/test_admin_concurrency.py::test_a14_concurrency_admin_rollback[schedule] CONCURRENCY {"active": 1, "admin_status": 500, "anomalies": 0, "audit_logs": 0, "config": {"closures": 0, "schedule_close": "22:00", "seat_status": "ACTIVE"}, "kind": "schedule", "lock_wait": 1, "order": ["admin_upsert_schedule_done", "student_lock_wait", "admin_forced_rollback"], "phase": "admin_rollback", "student_status": 201}
+PASSED
+tests/test_admin_concurrency.py::test_a14_concurrency_admin_rollback[closure] CONCURRENCY {"active": 1, "admin_status": 500, "anomalies": 0, "audit_logs": 0, "config": {"closures": 0, "schedule_close": "22:00", "seat_status": "ACTIVE"}, "kind": "closure", "lock_wait": 1, "order": ["admin_insert_closure_done", "student_lock_wait", "admin_forced_rollback"], "phase": "admin_rollback", "student_status": 201}
+PASSED
+tests/test_admin_concurrency.py::test_two_admins_expected_concurrency[seat] CONCURRENCY {"config": {"closures": 0, "schedule_close": "22:00", "seat_status": "MAINTENANCE"}, "kind": "seat", "lock_order": [1, 2], "lock_wait": 1, "loser_code": "STALE_WRITE", "phase": "two_admins_expected", "statuses": [200, 409]}
+PASSED
+tests/test_admin_concurrency.py::test_two_admins_expected_concurrency[schedule] CONCURRENCY {"config": {"closures": 0, "schedule_close": "22:00", "seat_status": "ACTIVE"}, "kind": "schedule", "lock_order": [1, 2], "lock_wait": 1, "loser_code": "STALE_WRITE", "phase": "two_admins_expected", "statuses": [409, 200]}
+PASSED
+tests/test_admin_concurrency.py::test_two_admins_identical_closure_duplicate CONCURRENCY {"closures": 1, "kind": "closure", "lock_order": [1, 2], "lock_wait": 1, "loser_code": "DUPLICATE_RESOURCE", "phase": "two_admins_identical", "statuses": [409, 201]}
+PASSED
+tests/test_admin_concurrency.py::test_two_admins_different_legal_closures_both_succeed CONCURRENCY {"closures": 2, "kind": "closure", "lock_order": [1, 2], "lock_wait": 1, "phase": "two_admins_different_legal", "statuses": [201, 201]}
+PASSED
+tests/test_admin_concurrency.py::test_restriction_vs_create_admin_first CONCURRENCY {"active": 0, "admin_status": 200, "anomalies": 0, "kind": "restriction", "lock_wait": 1, "order": ["admin_user_lock", "student_user_wait"], "phase": "admin_first", "student_code": "ACCOUNT_RESTRICTED", "student_status": 403}
+PASSED
+tests/test_admin_concurrency.py::test_restriction_vs_create_student_first CONCURRENCY {"active": 1, "admin_status": 200, "anomalies": 0, "kind": "restriction", "lock_wait": 1, "order": ["student_user_lock", "admin_user_wait"], "phase": "student_first", "student_status": 201}
+PASSED
+tests/test_admin_concurrency.py::test_same_student_two_admin_restrictions_expected_conflict CONCURRENCY {"final_restricted_until": "2027-01-06T10:00:00+08:00", "kind": "restriction", "lock_order": [1, 2], "lock_wait": 1, "loser_code": "STALE_WRITE", "phase": "two_admins_expected", "statuses": [200, 409]}
+PASSED
+tests/test_admin_concurrency.py::test_admin_cancel_waits_cross_deadline_checkin_terminal CONCURRENCY {"final_status": "BOOKED", "kind": "cancel_time", "lock_wait": 1, "phase": "deadline_crossed_during_wait", "status": 409}
+CONCURRENCY {"final_status": "CHECKED_IN", "kind": "cancel_time", "lock_wait": 1, "phase": "checked_in_during_wait", "status": 409}
+CONCURRENCY {"final_status": "NO_SHOW", "kind": "cancel_time", "lock_wait": 1, "phase": "terminal_during_wait", "status": 409}
+PASSED
+tests/test_admin_concurrency.py::test_admin_cancel_waiting_cancelled_is_idempotent_without_rewriting CONCURRENCY {"final_reason": "先行取消", "kind": "cancel_time", "lock_wait": 1, "phase": "already_cancelled_during_wait", "status": 200}
+PASSED
+tests/test_admin_concurrency.py::test_admin_restriction_wait_clock_cross_and_stale_updated CONCURRENCY {"final": "unchanged", "kind": "restriction_time", "lock_wait": 1, "phase": "deadline_expired_during_wait", "status": 422}
+CONCURRENCY {"code": "STALE_WRITE", "kind": "restriction_time", "lock_wait": 1, "phase": "row_updated_during_wait", "status": 409}
+PASSED
+tests/test_admin_concurrency.py::test_check_in_vs_admin_cancel_concurrent_barrier CONCURRENCY {"kind": "checkin_race", "loser_code": "RESERVATION_STATE_CONFLICT", "phase": "admin_cancel_vs_student_checkin", "statuses": [200, 409], "winner": "cancel", "winner_status": "CANCELLED"}
+PASSED
+
+============================= 20 passed in 40.13s =============================
+BASELINE_AFTER_TESTS {'users': 302, 'study_rooms': 5, 'seats': 216, 'room_schedules': 35, 'room_closures': 0, 'reservations': 10000, 'violations': 800, 'audit_logs': 0, 'sessions': 0} DEMO (4, 300, 800, 300, 2, 60) TRIGGERS ['reservations_state_guard', 'reservations_updated_at', 'users_updated_at']

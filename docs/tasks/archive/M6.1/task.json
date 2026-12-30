@@ -1,0 +1,189 @@
+{
+  "id": "M6.1",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m6.1-admin-backend",
+  "base": "ac5f4677092dc2908fc5e98d85d87d7a68f12229",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2",
+    "M4.3",
+    "M4.4",
+    "M5.1",
+    "M5.2",
+    "M5.3",
+    "M5.4"
+  ],
+  "required": [
+    "api",
+    "build",
+    "db",
+    "regression",
+    "static",
+    "ui"
+  ],
+  "round": 3,
+  "history": [
+    {
+      "time": "2026-12-30T07:28:51+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "用户 M5.4 最终验收原话：验收 M5.4，允许提交并推送任务分支。批准 M5.4 合入 develop。批准 M5.4 推送 develop。M5.4 已归档，开始 M6.1 管理端后端与并发计划"
+    },
+    {
+      "time": "2026-12-30T07:31:52+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T08:32:58+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "用户批准 M6.1 实施计划并要求限定修订：AC03 周计划跨全部未来同星期日期并区分座位恢复/停用语义；AC04 按操作区分 expected 并发、相同闭馆重复与不同闭馆允许语义；增加管理取消后重新抢座自动化反例；增加锁等待跨越签到截止及受限时间失效的时间边界反例，修订后重新 plan 校验且无新增范围。"
+    },
+    {
+      "time": "2026-12-30T08:33:51+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T08:34:23+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "用户原话：批准 M6.1 实施计划。Codex 独立计划审查确认整体架构、权限设计、接口契约、事务方案及实施范围，批准五项技术决策和四项限定修订，明确完成 revise 与重新 plan 校验后可直接 start。现已完成限定修订并重新 plan 校验，无新增范围变化。"
+    },
+    {
+      "time": "2026-12-30T08:40:39+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "按用户批准继续 M6.1；预检规则会将计划中学生单项路径的原始斜杠误识为本地用户目录，仅将计划文本路径改为 HTML 实体写法，不改变范围、契约或实施步骤。"
+    },
+    {
+      "time": "2026-12-30T08:40:52+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T08:41:17+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "用户原话：批准 M6.1 实施计划。Codex 独立计划审查确认整体架构、权限设计、接口契约、事务方案及实施范围，批准五项技术决策和四项限定修订，明确完成 revise 与重新 plan 校验后可直接 start。现已完成限定修订、重新 plan 校验并仅修正计划路径文档编码，无新增范围变化。"
+    },
+    {
+      "time": "2026-12-30T08:59:31+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T09:10:36+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T09:10:58+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T09:25:51+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "用户原话：M6.1 经 Codex 独立复核，核心业务实现、事务锁顺序及上轮四项修订通过。本轮暂不验收，进行限定返工。仅处理日期查询上界溢出、请求模型与数据库字段类型不一致、并发测试锁等待证据、证据统计口径及返工要求，保留 round-01 历史证据并新增 round-02。",
+      "number": 1,
+      "sealed": "09571d31789ac1a9f7fae8064934437d1d1219bb1974268d461d561ab9c1dadf"
+    },
+    {
+      "time": "2026-12-30T09:26:03+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T09:32:40+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T09:40:56+00:00",
+      "action": "fail",
+      "status": "FAILED",
+      "reason": "round-02 证据采集后预检发现 backend/tests/test_admin_concurrency.py 末尾多出空行；删除测试文件末尾空白后源码哈希变化，按 Harness 保留 round-02 已采集证据并进入新轮次重测。",
+      "number": 2,
+      "sealed": "f477a9714a1f2e221cea5a23e23fbbde683e14a815fcbcc1ea2afb021e03271a"
+    },
+    {
+      "time": "2026-12-30T09:41:08+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T09:41:19+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T09:48:04+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T09:48:17+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-30T11:05:29+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M6.1，允许提交并推送任务分支。批准 M6.1 合入 develop。批准 M6.1 推送 develop。",
+      "number": 3,
+      "sealed": "e38471742b962abe27bd5ae46778e5b81c7fb05aa6d10fadba058d4257588ff4"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13",
+    "S14"
+  ],
+  "plan_hash": "51972e4ae2b84d7a5a1dc4072bf86b62125e204b66a72bc7bf10caa13d0cf542",
+  "snapshot": "34579da3420787782779ba1b8941b4fb3e883975a6d031ca50af093b880efb99"
+}

@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "tests/test_admin.py 11 passed（31.92s）：保留 round-01 原有 9 项管理 API 断言不删除不弱化，新增日期边界与严格 JSON 类型 2 项。日期查询正常日、跨年、闰日与 9999-12-30 返回 200，date=9999-12-31 与闭馆 from=2026-01-01&to=9999-12-31 等无法构造区间返回 422 VALIDATION_ERROR 且无 500；position_x=true、position_x=2147483648、position_y 上溢/负数、rotation 布尔/字符串、设施 1/\"false\"、floor 32768/-32769/true、weekday 布尔/字符串、open_time 数字均返回 422 且无数据库残余；边界合法值 position_x=2147483647、floor=-32768/32767 可创建或修改；闭馆数字时间戳/无偏移、学生限制与 expected_updated_at 数字/无偏移均 422 且无残余，有效带偏移字符串成功；其余鉴权、空间回滚、A14 冲突、取消后重抢座、限制解除、取消边界与事务上下文断言保持通过。清理后九表与演示基线一致（见 logs/admin-api.txt）。",
+    "evidence": "logs/admin-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 4615ms",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "tests/test_admin_concurrency.py 21 passed（28.85s）：保留 round-01 原 20 项并发测试不弱化，新增 1 项 LOCK_HELPER 无关锁等待反例。结构化日志实证：23 条 CONCURRENCY 事件全部记录 waiter_pid、blocker_pid、wait_event_type=Lock、blocking_pids（均包含目标 blocker_pid）与关系类别；其中 11 条（学生先提交/维护先提交/维护回滚各 3 类 + 限制与创建双向 2 类）包含 _reconcile 的 active/anomalies=0；其余 12 条按各自数据库终局断言核对：两管理员 expected 2 条核对配置与 loser current、相同/不同合法闭馆 2 条核对闭馆行数与 existing_id/不同 id、同学生两管理员限制 1 条核对最终 restricted_until、管理取消等待 4 条核对 status/首次取消字段、用户限制等待 2 条核对用户行未变/STALE_WRITE current、签到竞态 1 条核对唯一合法迁移及时间戳。LOCK_HELPER 反例在全局存在 1 条无关 Lock 等待时，目标 blocker 关系成立而错误 blocker 检查失败并按限时抛出 AssertionError。独立连接、同步屏障、有限超时、HTTP 200/201/409/422/500 注入回滚与基线核对保留；测试后 users=302、rooms=5、seats=216、schedules=35、closures=0、reservations=10000、violations=800、audit_logs=0、sessions=0，触发器仅既有三个（见 logs/admin-db.txt）。",
+    "evidence": "logs/admin-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 174168ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 174ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "round-03 重新以真实 ego-browser 与临时管理员/学生回归既有页面：管理员登录 /pending 既有占位页（hasPlaceholder=true，1440×900 scrollWidth=1440 无横向溢出）；学生登录 /home 加载真实房间（hasRooms=true，1440×900 与 390×844 scrollWidth 分别 1440/390 无横向溢出，390 底部导航文字“首页探索空间我的预约”），重新加载错误监听 homeErrors=[]；新采集三张 PNG 读取 IHDR：admin-pending-1440.png 1440×900、student-home-1440.png 1440×900、student-home-390.png 390×844（见 logs/admin-ui.txt 与 PNG）。",
+    "evidence": "student-home-1440.png"
+  }
+}

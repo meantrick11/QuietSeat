@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.1.1, pluggy-1.7.0 -- <repo>\.venv\Scripts\python.exe
+rootdir: <repo>\backend
+plugins: anyio-4.16.0
+collecting ... collected 9 items
+
+tests/test_admin.py::test_real_db_admin_auth_matrix_and_field_whitelist PASSED [ 11%]
+tests/test_admin.py::test_admin_auth_rejects_disabled_and_expired_sessions_scenario PASSED [ 22%]
+tests/test_admin.py::test_real_db_admin_rooms_create_query_validation_and_patch PASSED [ 33%]
+tests/test_admin.py::test_real_db_admin_conflicts_schedules_closures_and_cancel_rebook PASSED [ 44%]
+tests/test_admin.py::test_admin_seat_restore_semantics_does_not_reject_existing_records PASSED [ 55%]
+tests/test_admin.py::test_admin_room_disable_conflict_details_cap_ten PASSED [ 66%]
+tests/test_admin.py::test_real_db_admin_users_restriction_and_unlock PASSED [ 77%]
+tests/test_admin.py::test_real_db_admin_reservations_query_and_cancel_semantics PASSED [ 88%]
+tests/test_admin.py::test_real_db_admin_context_transaction_local_and_no_audit_writes PASSED [100%]
+
+============================= 9 passed in 32.39s ==============================

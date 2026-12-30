@@ -92,7 +92,7 @@ export function noticeMessage(notice: NoticeKind): string {
 }
 
 export function roleHome(role: Role | undefined): string {
-  return role === 'ADMIN' ? '/pending' : '/home'
+  return role === 'ADMIN' ? '/admin' : '/home'
 }
 
 export function sanitizeRedirect(raw: unknown): string {
@@ -124,6 +124,6 @@ export function sanitizeRedirect(raw: unknown): string {
 }
 
 export function resolvePostLoginTarget(role: Role, rawRedirect: unknown): string {
-  if (role === 'ADMIN') return '/pending'
+  if (role === 'ADMIN') return '/admin'
   return sanitizeRedirect(rawRedirect)
 }

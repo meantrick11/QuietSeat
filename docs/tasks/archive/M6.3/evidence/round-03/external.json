@@ -1,0 +1,18 @@
+{
+  "admin-ui.txt": {
+    "raw": "86c28e831756087fa790ea08ec1a0e9bab33a1591b368f321a6ef5f6b59e7482",
+    "delivery": "86c28e831756087fa790ea08ec1a0e9bab33a1591b368f321a6ef5f6b59e7482"
+  },
+  "admin-api.txt": {
+    "raw": "18858ee8d0260822eef4dcf25e45acc2d19b7af359b5bac3e45528d45c134a07",
+    "delivery": "18858ee8d0260822eef4dcf25e45acc2d19b7af359b5bac3e45528d45c134a07"
+  },
+  "admin-db.txt": {
+    "raw": "f3d5821c6da149ab21f501fc591b9ef0cc1ae93377f827ffc4d7b8f98d42cb11",
+    "delivery": "3f658be2fca920d29a330643600887af69837a12de3b39df342378d446e44030"
+  },
+  "frontend-tests.txt": {
+    "raw": "0829787a17ea2b8ac3ec3809598f53891cbc141b981ad9611c671853c0aa8bed",
+    "delivery": "0829787a17ea2b8ac3ec3809598f53891cbc141b981ad9611c671853c0aa8bed"
+  }
+}

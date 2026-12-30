@@ -1,0 +1,33 @@
+{
+  "screenshots": [
+    {
+      "file": "round04-01-disabled-during-baseline.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 129726,
+      "sha256": "a759891a853f7a7dca81fb661c5289b2e1ba1920fee5bb8d5c26d3da21abee1f"
+    },
+    {
+      "file": "round04-02-created-room.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 102182,
+      "sha256": "945da451f99bb76188d8cf6acd0c81dc423967c76dd34963876bbb4e20a2d95c"
+    },
+    {
+      "file": "round04-03-workbench-390.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 58599,
+      "sha256": "64b70e520b3df175994b09a1e7f42b0e0eba41f2260535f4893e6c5f03cd03f5"
+    },
+    {
+      "file": "round04-04-workbench-320.png",
+      "width": 320,
+      "height": 568,
+      "bytes": 30442,
+      "sha256": "56ce3e87f7423c25a0b8919983df8c54839391feebf8c5510619b2bd1685043e"
+    }
+  ],
+  "source": "final M6.3 round-04 source"
+}

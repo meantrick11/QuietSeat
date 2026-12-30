@@ -1,0 +1,215 @@
+M6.3 真实数据库、回归与清理对账证据（quietseat_test；正式 10 个触发器与 3 个函数保留）
+说明：后端业务代码、API 契约、数据库结构与正式审计触发器未在本任务修改；清理由临时唯一标记夹具按精确归属与精确审计主键执行，不按最大 ID/时间范围/全表/宽泛原因删除。
+
+## 夹具清理最终核对（幂等）
+$ python .cache/m63_fixture.py cleanup
+{"cleaned": true, "audit_logs": 0, "users_left": 0, "rooms_left": 0}
+exit=0
+
+## 最终九表与对象核对
+$ psql -X -h 127.0.0.1 -U postgres -d quietseat_test -c SELECT 'users' AS t, count(*) FROM users UNION ALL SELECT 'study_rooms', count(*) FROM study_rooms UNION ALL SELECT 'seats', count(*) FROM seats UNION ALL SELECT 'room_schedules', count(*) FROM room_schedules UNION ALL SELECT 'room_closures', count(*) FROM room_closures UNION ALL SELECT 'reservations', count(*) FROM reservations UNION ALL SELECT 'violations', count(*) FROM violations UNION ALL SELECT 'audit_logs', count(*) FROM audit_logs UNION ALL SELECT 'sessions', count(*) FROM sessions -c SELECT tgname FROM pg_trigger WHERE NOT tgisinternal ORDER BY tgname -c SELECT proname FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND (proname LIKE 'm63%' OR proname IN ('write_audit_log', 'guard_reservation_transition', 'set_updated_at')) ORDER BY proname -c SELECT count(*) AS residual_m63_triggers FROM pg_trigger WHERE tgname LIKE 'm63%' -c SELECT count(*) AS residual_m63_sequences FROM pg_class WHERE relkind = 'S' AND relname LIKE 'm63%' -c SELECT count(*) AS residual_m63_users FROM users WHERE username LIKE 'm63%' -c SELECT count(*) AS residual_m63_rooms FROM study_rooms WHERE building LIKE 'M63%' -c SELECT last_value, is_called FROM users_id_seq -c SELECT status, count(*) FROM reservations GROUP BY status ORDER BY status -c SELECT count(*) FILTER (WHERE status = 'MAINTENANCE') AS maintenance_seats FROM seats -c SELECT count(*) FILTER (WHERE restricted_until IS NOT NULL) AS restricted_users FROM users
+       t        | count
+----------------+-------
+ users          |   302
+ study_rooms    |     5
+ seats          |   216
+ room_schedules |    35
+ room_closures  |     0
+ reservations   | 10000
+ violations     |   800
+ audit_logs     |     0
+ sessions       |     0
+(9 rows)
+
+          tgname
+--------------------------
+ audit_reservations
+ audit_room_closures
+ audit_room_schedules
+ audit_seats
+ audit_study_rooms
+ audit_users
+ audit_violations
+ reservations_state_guard
+ reservations_updated_at
+ users_updated_at
+(10 rows)
+
+           proname
+------------------------------
+ guard_reservation_transition
+ set_updated_at
+ write_audit_log
+(3 rows)
+
+ residual_m63_triggers
+-----------------------
+                     0
+(1 row)
+
+ residual_m63_sequences
+------------------------
+                      0
+(1 row)
+
+ residual_m63_users
+--------------------
+                  0
+(1 row)
+
+ residual_m63_rooms
+--------------------
+                  0
+(1 row)
+
+ last_value | is_called
+------------+-----------
+       7352 | t
+(1 row)
+
+   status   | count
+------------+-------
+ BOOKED     |   300
+ CANCELLED  |   800
+ CHECKED_IN |   100
+ COMPLETED  |  8000
+ NO_SHOW    |   800
+(5 rows)
+
+ maintenance_seats
+-------------------
+                 4
+(1 row)
+
+ restricted_users
+------------------
+               60
+(1 row)
+exit=0
+
+## 真实数据库管理端回归（既有 M6.1/M6.2 与并发/审计测试）
+$ python -m pytest -q -p no:cacheprovider tests/test_admin.py tests/test_admin_concurrency.py tests/test_audit.py
+..........................................                               [100%]
+42 passed in 89.32s (0:01:29)
+exit=0
+
+## 完整性脚本（回滚）
+$ psql -X -h 127.0.0.1 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -f database/tests/integrity.sql
+BEGIN
+DO
+ROLLBACK
+DO
+ test_users | test_rooms | test_reservations
+------------+------------+-------------------
+          0 |          0 |                 0
+(1 row)
+
+             result
+---------------------------------
+ A03 A04 integrity checks passed
+(1 row)
+[stderr]
+psql:database/tests/integrity.sql:148: 注意:  A03 duplicate username rejected: 23505
+psql:database/tests/integrity.sql:148: 注意:  A03 duplicate seat number rejected: 23505
+psql:database/tests/integrity.sql:148: 注意:  A03 invalid foreign key rejected: 23503
+psql:database/tests/integrity.sql:148: 注意:  A03 end before start rejected: 23514
+psql:database/tests/integrity.sql:148: 注意:  A03 misaligned start rejected: 23514
+psql:database/tests/integrity.sql:148: 注意:  A03 legal control inserted: 24273
+psql:database/tests/integrity.sql:148: 注意:  A04 seat conflict rejected: 23P01 exclude_seat_time_overlap
+psql:database/tests/integrity.sql:148: 注意:  A04 user conflict rejected: 23P01 exclude_user_time_overlap
+psql:database/tests/integrity.sql:148: 注意:  A04 adjacent slot inserted
+psql:database/tests/integrity.sql:148: 注意:  A04 rebook after cancel inserted: 24277
+psql:database/tests/integrity.sql:148: 注意:  A03 A04 integrity checks passed
+exit=0
+
+## 查询基线 A05（只读）
+$ psql -X -h 127.0.0.1 -U postgres -d quietseat_test -v ON_ERROR_STOP=1 -f database/examples/baseline.sql
+== 1. 按房间统计 ==
+ room_id |    room    | building | floor | seats | active_seats | maintenance_seats | reservations | completed | cancelled | no_show | booked | checked_in
+---------+------------+----------+-------+-------+--------------+-------------------+--------------+-----------+-----------+---------+--------+------------
+       3 | 静思自习室 | 明德楼   |     2 |    48 |           48 |                 0 |         2203 |      1741 |       177 |     188 |     75 |         22
+       4 | 求知自习室 | 明德楼   |     3 |    44 |           44 |                 0 |         2021 |      1607 |       162 |     165 |     67 |         20
+       5 | 研读自习室 | 博学楼   |     1 |    44 |           44 |                 0 |         2016 |      1635 |       165 |     145 |     53 |         18
+       6 | 晨光自习室 | 博学楼   |     2 |    40 |           40 |                 0 |         1922 |      1533 |       159 |     155 |     53 |         22
+       7 | 阅览自习室 | 图书馆   |     4 |    40 |           36 |                 4 |         1838 |      1484 |       137 |     147 |     52 |         18
+(5 rows)
+
+== 2. 各表行数 ==
+   table_name   | row_count
+----------------+-----------
+ users          |       302
+ study_rooms    |         5
+ seats          |       216
+ room_schedules |        35
+ room_closures  |         0
+ reservations   |     10000
+ violations     |       800
+ audit_logs     |         0
+ sessions       |         0
+(9 rows)
+
+== 3. 账号与座位状态 ==
+      metric       | value
+-------------------+-------
+ accounts_total    | 302
+ students          | 300
+ admins            | 2
+ active_students   | 300
+ restricted_users  | 60
+ seats_active      | 212
+ seats_maintenance | 4
+ seats_disabled    | 0
+(8 rows)
+
+== 4. 预约状态分布 ==
+   status   | reservations
+------------+--------------
+ BOOKED     |          300
+ CANCELLED  |          800
+ CHECKED_IN |          100
+ COMPLETED  |         8000
+ NO_SHOW    |          800
+(5 rows)
+
+== 5. 违约记录一致性 ==
+ no_show_reservations | violations | unique_reservation_refs | non_no_show_links | wrong_type | missing_violations | duplicate_violations | orphan_violations
+----------------------+------------+-------------------------+-------------------+------------+--------------------+----------------------+-------------------
+                  800 |        800 |                     800 |                 0 |          0 |                  0 |                    0 |                 0
+(1 row)
+
+== 6. 孤儿引用检查 ==
+         reference         | orphans
+---------------------------+---------
+ reservations.user_id      |       0
+ reservations.seat_id      |       0
+ violations.reservation_id |       0
+ seats.room_id             |       0
+ room_schedules.room_id    |       0
+ room_closures.room_id     |       0
+ sessions.user_id          |       0
+ audit_logs.operator_id    |       0
+(8 rows)
+
+== 7. 有效重叠自连接检查（BOOKED 与 CHECKED_IN，R04 左闭右开）==
+     scope     | overlap_pairs
+---------------+---------------
+ user_overlaps |             0
+ seat_overlaps |             0
+(2 rows)
+
+== 8. A05 汇总判定 ==
+ rooms | seats | maintenance_seats | accounts | students | admins | reservations | completed | cancelled | no_show | booked | checked_in | violations | no_show_reservations | unique_refs | missing_violations | duplicate_violations | non_no_show_links | wrong_type | orphan_violations | orphan_total | effective_overlap_total | a05
+-------+-------+-------------------+----------+----------+--------+--------------+-----------+-----------+---------+--------+------------+------------+----------------------+-------------+--------------------+----------------------+-------------------+------------+-------------------+--------------+-------------------------+------
+     5 |   216 |                 4 |      302 |      300 |      2 |        10000 |      8000 |       800 |     800 |    300 |        100 |        800 |                  800 |         800 |                  0 |                    0 |                 0 |          0 |                 0 |            0 |                       0 | PASS
+(1 row)
+
+== 9. 异常判定验证（只读 CTE 模拟，不访问或修改真实数据）==
+         scenario         | expected | actual | matches_expected | no_show | violations | unique_refs | missing_violations | duplicate_violations | non_no_show_links | wrong_type | orphan_total | effective_overlap_total
+--------------------------+----------+--------+------------------+---------+------------+-------------+--------------------+----------------------+-------------------+------------+--------------+-------------------------
+ normal                   | PASS     | PASS   | t                |     800 |        800 |         800 |                  0 |                    0 |                 0 |          0 |            0 |                       0
+ violation_count_mismatch | FAIL     | FAIL   | t                |     800 |        799 |         799 |                  1 |                    0 |                 0 |          0 |            0 |                       0
+ violation_link_error     | FAIL     | FAIL   | t                |     800 |        800 |         799 |                  2 |                    1 |                 1 |          1 |            0 |                       0
+ orphan_reference         | FAIL     | FAIL   | t                |     800 |        800 |         800 |                  0 |                    0 |                 0 |          0 |            3 |                       0
+ effective_overlap        | FAIL     | FAIL   | t                |     800 |        800 |         800 |                  0 |                    0 |                 0 |          0 |            0 |                       2
+(5 rows)
+exit=0

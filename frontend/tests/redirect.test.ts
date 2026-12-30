@@ -25,8 +25,8 @@ describe('登录返回地址白名单', () => {
     assert.equal(sanitizeRedirect(null), '/home')
   })
 
-  it('管理员固定进入管理端占位页，忽略学生端返回地址', () => {
-    assert.equal(resolvePostLoginTarget('ADMIN', '/explore?date=2026-12-28'), '/pending')
+  it('管理员固定进入管理端工作台，忽略学生端返回地址', () => {
+    assert.equal(resolvePostLoginTarget('ADMIN', '/explore?date=2026-12-28'), '/admin')
     assert.equal(resolvePostLoginTarget('STUDENT', '/explore?date=2026-12-28'), '/explore?date=2026-12-28')
     assert.equal(resolvePostLoginTarget('STUDENT', 'https://evil.example'), '/home')
   })

@@ -1,5 +1,5 @@
 export type SeatStatus = 'ACTIVE' | 'MAINTENANCE' | 'DISABLED'
-export type SeatVisualState = 'available' | 'selected' | 'unavailable' | 'maintenance' | 'disabled' | 'mine' | 'filtered'
+export type SeatVisualState = 'available' | 'selected' | 'unavailable' | 'maintenance' | 'disabled' | 'mine' | 'filtered' | 'busy'
 
 export interface SeatRecord {
   id: number
@@ -39,6 +39,7 @@ const STATE_LABELS: Record<SeatVisualState, string> = {
   disabled: '停用',
   mine: '本人预约',
   filtered: '不符筛选',
+  busy: '有效预约',
 }
 
 export function seatStateLabel(state: SeatVisualState): string {

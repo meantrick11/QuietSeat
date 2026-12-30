@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "真实回环 HTTP/API 与独立数据库场景通过（logs/admin-api.txt，logs/admin-db.txt 中 42 项既有管理/并发/审计测试 89.32s）：权限矩阵匿名/过期 401、学生 403、管理员 200；两管理员同座位/同开放计划旧值竞争 200/409 STALE_WRITE 且 current 展示最新旧值、数据库终值与审计仅一条；A18 有效预约冲突 409 ACTIVE_RESERVATION_CONFLICT、A23 已签到不可强制取消 409、管理取消 200 且重复取消保留首次原因与时间、学生重新抢座 201 后管理员再次维修仍 409、二次取消后维修 200 且数据库 MAINTENANCE；临时闭馆冲突 409/成功 201/重复 409 DUPLICATE_RESOURCE existing_id；学生限制 200、旧值 409 STALE_WRITE、解除 200 且违约保留；管理维护后学生 /api/rooms/:id/seats 与 availability 与 get_available_seats 均为 20 且 A18 MAINTENANCE；审计表/复合键/操作者/原因/白名单前后值逐项核对，无 scrypt/password_hash/token_hash/cookie 泄漏；临时夹具精确清理后 audit_logs=0、users_left=0、rooms_left=0。正式错误解析（conflict_count/conflicts/current/existing_id/field、非法类型过滤、非 JSON 回退、401 全局处理）由 adminClient.test.ts 真实 HTTP 响应解析层测试覆盖。",
+    "evidence": "logs/admin-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 5096ms（vue-tsc --noEmit 与 vite build；未新增依赖，package-lock.json 未变化）",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "目标真实数据库回归 42 passed（tests/test_admin.py + tests/test_admin_concurrency.py + tests/test_audit.py，89.32s）；database/tests/integrity.sql 退出码 0、A03 A04 通过、残留计数 0 0 0；database/examples/baseline.sql 输出 a05 = PASS。最终 quietseat_test：users=302、study_rooms=5、seats=216（维修 4）、room_schedules=35、room_closures=0、reservations=10000（BOOKED 300/CHECKED_IN 100/COMPLETED 8000/CANCELLED 800/NO_SHOW 800）、violations=800、audit_logs=0、sessions=0，restricted_users=60；正式 10 个触发器与 3 个函数保留；residual m63 triggers、sequences、users、rooms 均为 0；users_id_seq=7131 仅前进未重置；临时夹具清理输出 cleaned=true、audit_logs=0、users_left=0、rooms_left=0；未修改后端业务代码、API 契约、数据库结构或正式触发器。",
+    "evidence": "logs/admin-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 210119ms（check_project + 后端 118 passed in 204.37s + vue-tsc/vite build；后端 108+10 项基线全部保留）。前端正式入口 npm test 输出 25 套件 116 项（既有 20 套件 101 项 + 新增 adminClient 7 项与 adminLogic 8 项）全部通过，fail=0、skipped=0（logs/frontend-tests.txt）；管理员默认目标断言按批准由 /pending 更新为 /admin，学生端安全规则保持不变。",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 200ms（check_project.py 574 files / 10 stages / 20 cases）",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "第二轮冻结源码后真实 ego-browser 五视口证据（52 张 PNG 与 logs/admin-ui.txt，errorEvents=0）：桌面 25 张覆盖工作台、空间列表、新建空间预览/重复资源/初始停用创建、座位维护地图、12 条冲突截断（共 12 条仅展示前 10）、已签到保护、A18 冲突→管理取消→学生重新抢座再次拒绝→二次取消→维修成功、STALE_WRITE 保留草稿并显示最新值、长中文审计详情、回执丢失未知→强刷待核对→只读核对证明成功→清除提示、存储失败禁止发送、双击仅 1 条审计、七日计划编辑、临时闭馆登记、预约详情、限制/解除弹窗、违约、审计列表与差异详情；移动端 390×844 13 张覆盖全部核心页面/抽屉/座位地图/弹窗/冲突/审计差异；1024×768、768×1024、320×568 各 4 张覆盖布局、滚动、控件 elementFromPoint 命中、弹窗焦点在框内、Esc 关闭归还焦点、长文本与差异弹窗；学生端维护后 A18/A04/A09 地图状态均为 maintenance，访问 /admin 被重定向 /home。第一轮自查后限定迭代移动地图紧凑布局、表格换行、移动空间行、弹窗初始焦点与移动 hero；所有证据为最终源码真实实现截图，未使用原型或修改前截图。",
+    "evidence": "desktop-01-workbench-1440.png"
+  }
+}

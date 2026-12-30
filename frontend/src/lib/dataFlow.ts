@@ -23,6 +23,7 @@ export interface ConsistentPagesOptions<T> {
   maxPages?: number
   maxAttempts?: number
   getId: (item: T) => number
+  label?: string
 }
 
 export async function fetchConsistentPages<T>(
@@ -35,6 +36,7 @@ export async function fetchConsistentPages<T>(
   if (!Number.isInteger(pageSize) || pageSize < 1) throw new Error('无效分页大小')
   if (!Number.isInteger(maxPages) || maxPages < 1) throw new Error('无效分页上限')
   if (!Number.isInteger(maxAttempts) || maxAttempts < 1) throw new Error('无效重读次数')
+  const label = options.label ?? '预约列表'
   let lastReason = '分页数据不完整'
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const seen = new Set<number>()
@@ -90,9 +92,9 @@ export async function fetchConsistentPages<T>(
       inconsistent = true
     }
     if (attempt < maxAttempts) continue
-    throw new IncompleteListError(`预约列表读取不完整：${lastReason}`)
+    throw new IncompleteListError(`${label}读取不完整：${lastReason}`)
   }
-  throw new IncompleteListError(`预约列表读取不完整：${lastReason}`)
+  throw new IncompleteListError(`${label}读取不完整：${lastReason}`)
 }
 
 export async function fetchAllPages<T>(

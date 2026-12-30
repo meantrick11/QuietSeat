@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "新建空间恢复：真实 recoverAdminIntent、API 客户端与受控 HTTP Response 测试覆盖 seat_count 16/16 confirmed、16/8 pending、缺失 pending、非法值（字符串/null/-1/0/16.5/布尔）均不 confirmed；其他恢复类型已持久化目标业务字段审查仅发现并修复 seatCount 同类缺陷（学生限制 expected_updated_at 为并发前置条件）。真实回环服务下受控慢审计查询验证：提交前 18 个可编辑控件全部 disabled、确认按钮禁用、基线查询期间不保存意图也不发送 POST；延迟期间程序化篡改名称/楼宇/楼层/布局/描述/时间/原因/设施后，实际 POST 仅 1 次且名称/楼宇/楼层/16 座坐标/7 日计划/设施/原因均保持确认时快照，意图仅含 name/building/floor/seatCount 且不含原因全文或描述，落库 GET 详情 seat_count=16 与审计 INSERT 原因一致。后端 118 项回归通过。",
+    "evidence": "logs/admin-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 5138ms",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "round-04 唯一标记 m63q 临时管理员与浏览器创建的两间 M63Q 临时空间（#3102、#3103）及其座位/7 日计划/会话/审计按精确归属清理，状态文件移除；最终 quietseat_test：users=302、study_rooms=5、seats=216（维修 4）、room_schedules=35、room_closures=0、reservations=10000（BOOKED 300/CHECKED_IN 100/COMPLETED 8000/CANCELLED 800/NO_SHOW 800）、violations=800、audit_logs=0、sessions=0、受限 60；正式 10 个触发器与 3 个函数保留；m63 残留触发器/函数/用户/房间与临时会话均为 0；users_id_seq 仅前进未重置；database/tests/integrity.sql 退出码 0 且回滚残留计数 0 0 0、A03 A04 通过；database/examples/baseline.sql 退出码 0；未修改后端、数据库结构、触发器或演示数据。",
+    "evidence": "logs/admin-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 209355ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 237ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "round-04 最终源码真实 ego-browser 证据（4 张 PNG、logs/admin-ui.txt、screenshots-manifest.json 独立清单，未覆盖 Harness manifest.json）：受控慢审计查询期间新空间弹窗 18 个可编辑控件显式 disabled，程序化篡改后实际 POST/落库/审计仍保持 16 座确认快照且仅 1 次 POST；390×844 与 320×568 工作台日期眉题均单行（kickerLineCount=1）且实际文本渲染行与插画零重叠、无横向溢出，390/320 工作台截图重采。既有 51 张 round-03 历史截图与前三轮证据完整保留。",
+    "evidence": "round04-01-disabled-during-baseline.png"
+  }
+}

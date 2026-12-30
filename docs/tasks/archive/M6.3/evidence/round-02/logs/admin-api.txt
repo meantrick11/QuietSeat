@@ -1,0 +1,203 @@
+M6.3 真实 API 与数据库一致性证据（quietseat_test 临时唯一标记夹具，真实回环 HTTP 与独立后端连接）
+覆盖：权限矩阵与过期会话 401、两管理员同座位/同计划旧值竞争（STALE_WRITE/current）、有效预约冲突、已签到禁止强制取消、管理取消与重复取消首次原因保留、取消后学生重新抢座再次拒绝、二次取消后维修成功、闭馆冲突/成功/重复资源、学生限制/旧值冲突/解除保留违约、管理维护后学生余量与地图与 get_available_seats 对账、审计白名单/操作者/原因/前后值与敏感字段扫描。
+正式清理：夹具按明确临时用户/房间/座位/计划/闭馆/预约/违约对象、临时操作者与精确审计键清理后输出 cleaned=true、audit_logs=0、users_left=0、rooms_left=0；当前测试库保持演示数据与 audit_logs=0 基线。
+
+{
+  "closures": {
+    "audit_new_keys": [
+      "end_time",
+      "room_id",
+      "start_time"
+    ],
+    "audit_reason": "闭馆成功",
+    "audit_total": 1,
+    "conflict": [
+      409,
+      "ACTIVE_RESERVATION_CONFLICT",
+      1
+    ],
+    "created": [
+      201,
+      "闭馆成功"
+    ],
+    "duplicate": [
+      409,
+      "DUPLICATE_RESOURCE",
+      true
+    ]
+  },
+  "conflict_cancel_rebook": {
+    "a18_audit_rows": [
+      {
+        "new": {
+          "status": "MAINTENANCE"
+        },
+        "old": {
+          "status": "ACTIVE"
+        },
+        "operator": 7349,
+        "reason": "最终维修A18",
+        "role": "ADMIN"
+      }
+    ],
+    "a18_audit_total": 1,
+    "booked_audit_rows": [
+      {
+        "new": {
+          "cancel_reason": "管理取消验证",
+          "cancelled_at": "2026-12-30T21:58:40.774849+08:00",
+          "status": "CANCELLED"
+        },
+        "operation": "UPDATE",
+        "reason": "管理取消验证"
+      }
+    ],
+    "booked_audit_total": 1,
+    "cancel_checked": [
+      409,
+      "RESERVATION_STATE_CONFLICT"
+    ],
+    "cancelled": [
+      200,
+      "CANCELLED",
+      "管理取消验证"
+    ],
+    "cancelled_again": [
+      200,
+      "CANCELLED"
+    ],
+    "conflict_a18": [
+      409,
+      "ACTIVE_RESERVATION_CONFLICT",
+      1,
+      24200
+    ],
+    "conflict_a23": [
+      409,
+      "CHECKED_IN"
+    ],
+    "conflict_again": [
+      409,
+      "ACTIVE_RESERVATION_CONFLICT",
+      24217
+    ],
+    "db_a18_status": "MAINTENANCE",
+    "db_cancelled": "CANCELLED",
+    "rebook": [
+      201,
+      24217
+    ],
+    "repaired": [
+      200,
+      "MAINTENANCE"
+    ],
+    "repeated_cancel": [
+      200,
+      "管理取消验证",
+      true
+    ]
+  },
+  "expired_session": [
+    401,
+    "UNAUTHENTICATED",
+    401
+  ],
+  "permissions": {
+    "admin_rooms": 200,
+    "anon_audit": 401,
+    "anon_rooms": 401,
+    "student_audit": 403,
+    "student_patch": 403,
+    "student_rooms": 403,
+    "student_violations": 403
+  },
+  "schedule_competition": {
+    "audit_keys": [
+      "close_time"
+    ],
+    "audit_reason": "管理员甲调整计划",
+    "audit_total": 1,
+    "first": 200,
+    "second": 409,
+    "second_code": "STALE_WRITE",
+    "second_current": {
+      "close_time": "21:00",
+      "open_time": "08:00",
+      "weekday": 4
+    }
+  },
+  "sensitive_scan": {
+    "audit_has_cookie": false,
+    "audit_has_password_hash": false,
+    "audit_has_scrypt": false,
+    "audit_has_token_hash": false,
+    "violations_has_password_hash": false,
+    "violations_has_scrypt": false
+  },
+  "student_availability_consistency": {
+    "admin_a18": "MAINTENANCE",
+    "db_a18": "MAINTENANCE",
+    "db_available_count": 20,
+    "student_a18_available": false,
+    "student_a18_status": "MAINTENANCE",
+    "student_availability_count": 20,
+    "student_seats_available_count": 20
+  },
+  "two_admins_seat": {
+    "audit_new": {
+      "status": "MAINTENANCE"
+    },
+    "audit_operator": 7349,
+    "audit_reason": "管理员甲维修",
+    "audit_total": 1,
+    "db_status": "MAINTENANCE",
+    "first": 200,
+    "second": 409,
+    "second_code": "STALE_WRITE",
+    "second_current": {
+      "has_power": true,
+      "is_quiet": false,
+      "is_window": false,
+      "status": "MAINTENANCE"
+    }
+  },
+  "user_restriction": {
+    "audit_rows": [
+      {
+        "new": {
+          "restricted_until": null
+        },
+        "old": {
+          "restricted_until": "2027-01-05T00:00:00+08:00"
+        },
+        "reason": "解除限制验证"
+      },
+      {
+        "new": {
+          "restricted_until": "2027-01-05T00:00:00+08:00"
+        },
+        "old": {
+          "restricted_until": null
+        },
+        "reason": "限制验证"
+      }
+    ],
+    "audit_total": 2,
+    "restrict": [
+      200,
+      true
+    ],
+    "stale": [
+      409,
+      "STALE_WRITE",
+      [
+        "restricted_until",
+        "updated_at"
+      ]
+    ],
+    "unlock": [
+      200,
+      null
+    ]
+  }
+}

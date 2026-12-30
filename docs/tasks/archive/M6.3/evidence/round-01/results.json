@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "NOT_RUN",
+    "actual": "",
+    "evidence": ""
+  },
+  "build": {
+    "result": "NOT_RUN",
+    "actual": "",
+    "evidence": ""
+  },
+  "db": {
+    "result": "NOT_RUN",
+    "actual": "",
+    "evidence": ""
+  },
+  "regression": {
+    "result": "NOT_RUN",
+    "actual": "",
+    "evidence": ""
+  },
+  "static": {
+    "result": "NOT_RUN",
+    "actual": "",
+    "evidence": ""
+  },
+  "ui": {
+    "result": "NOT_RUN",
+    "actual": "",
+    "evidence": ""
+  }
+}

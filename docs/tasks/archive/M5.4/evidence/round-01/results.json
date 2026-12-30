@@ -1,0 +1,27 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "真实 PostgreSQL quietseat_test：受控时钟完整创建/签到/提前结束 21973(COMPLETED 60分钟)、取消 21974/21975/21981、移动完成 21980；双隔离浏览器身份甲(127.0.0.1, user 2284)与乙(localhost, user 2285)同时竞争 A20 19:30-20:30 得到 409 SEAT_TIME_CONFLICT 与 201 id=21977，失败方保留日期/时段/电源筛选、清除选择并完整刷新后手选 A19 成功 id=21979；SQL 核对该座位时段 BOOKED/CHECKED_IN 有效记录仅 1 条；删除学生丙 sessions 后受保护页 401 跳转登录并提示会话过期；清理 m54x 夹具后 users=302/rooms=5/seats=216/schedules=35/reservations=10000/violations=800/sessions=0/audit_logs=0 与基线一致（见 logs/m54-api-flow.txt、logs/m54-browser-flow.txt）",
+    "evidence": "logs/m54-api-flow.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 5537ms",
+    "evidence": "logs/build.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 134144ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 208ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "真实 ego-browser 1440×900、390×844 完整业务流程与异常状态，1024×768、768×1024、320×568 布局/滚动/遮挡/触控/导航检查；完成登录→探索筛选→长名称地图→确认→创建→首页下一场→当前/详情→签到→提前结束→历史→取消→再次选座失效；真实双隔离浏览器身份并发 409/201 与数据库对账；加载/空态/断网重试/慢旧响应/会话过期/前进后退/刷新/深链/键盘与 Esc 焦点归还；修复 320 窄屏查询栏截断、首页 Hero 文本与插画重叠、短视口地图吸附确认栏遮挡座位点击三处 P2 问题并重采；37 张最终 PNG 经 IHDR 实测尺寸与设置视口一致；前端 20 套件 101 项通过（round-02 原有 89 项+新增 12 项，旧测试未删除）（见 logs/m54-browser-flow.txt、logs/m54-png-dimensions.txt、logs/frontend-logic.txt、report.md）",
+    "evidence": "current-multiple-desktop.png"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "frontend-logic.txt": {
+    "raw": "2119fa098248c02703c70d0d280496bc94cd1fa7987cf15e41fc4abf2ed93a74",
+    "delivery": "2119fa098248c02703c70d0d280496bc94cd1fa7987cf15e41fc4abf2ed93a74"
+  },
+  "m53-api-boundaries.txt": {
+    "raw": "94f9c386b3a1505ee0ff5de4c2f1ab66adb98402e372af11ae46d38509a4f565",
+    "delivery": "94f9c386b3a1505ee0ff5de4c2f1ab66adb98402e372af11ae46d38509a4f565"
+  },
+  "m53-browser-flow.txt": {
+    "raw": "b6f06bcbbebb4d3055105e8c2c691d718e0e939e13e73e6456c06e2a01bbbed6",
+    "delivery": "b6f06bcbbebb4d3055105e8c2c691d718e0e939e13e73e6456c06e2a01bbbed6"
+  },
+  "m53-concurrency.txt": {
+    "raw": "b99009d7723dbf8731d44adfdf9a076ef67467883ae68afa0f1ae85019b19528",
+    "delivery": "b99009d7723dbf8731d44adfdf9a076ef67467883ae68afa0f1ae85019b19528"
+  },
+  "m53-pending-recovery.txt": {
+    "raw": "c2075fcf082e9f6862a5719469d1d403fc843a1e0cf3fee688ee43995c6e6fe6",
+    "delivery": "c2075fcf082e9f6862a5719469d1d403fc843a1e0cf3fee688ee43995c6e6fe6"
+  },
+  "m53-clock-skew.txt": {
+    "raw": "e12a57cdb34727a2a0485c2d2a43310b128066d8e09fdb2a4308e5eb2dfa1935",
+    "delivery": "e12a57cdb34727a2a0485c2d2a43310b128066d8e09fdb2a4308e5eb2dfa1935"
+  },
+  "m53-mobile-viewport.txt": {
+    "raw": "eab0d1e9f71e7626b6aafa72f8af8ba9d9ae4d12b04bd54ccf827c53b5bdb9ba",
+    "delivery": "eab0d1e9f71e7626b6aafa72f8af8ba9d9ae4d12b04bd54ccf827c53b5bdb9ba"
+  }
+}

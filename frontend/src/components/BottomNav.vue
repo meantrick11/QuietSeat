@@ -7,6 +7,7 @@ import { lastExploreQuery } from '../stores/lastExplore'
 const route = useRoute()
 const exploreLink = computed(() => ({ path: '/explore', query: lastExploreQuery.value ?? {} }))
 const exploreActive = computed(() => route.name === 'explore' || route.name === 'room')
+const reservationsActive = computed(() => route.name === 'reservations' || route.name === 'reservation-detail')
 </script>
 
 <template>
@@ -28,6 +29,15 @@ const exploreActive = computed(() => route.name === 'explore' || route.name === 
     >
       <AppIcon name="compass" :size="19" />
       <span>探索空间</span>
+    </RouterLink>
+    <RouterLink
+      to="/reservations"
+      class="bottom-nav__item"
+      :class="{ 'is-active': reservationsActive }"
+      :aria-current="reservationsActive ? 'page' : undefined"
+    >
+      <AppIcon name="calendar" :size="19" />
+      <span>我的预约</span>
     </RouterLink>
   </nav>
 </template>

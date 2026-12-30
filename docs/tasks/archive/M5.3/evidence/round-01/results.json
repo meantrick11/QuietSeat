@@ -1,0 +1,27 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "真实 PostgreSQL quietseat_test、回环测试档案服务与受控时钟：四类 409（座位冲突、用户时间冲突、额度 8 小时、状态冲突）、相邻时段成功、受限账号 403 ACCOUNT_RESTRICTED、停用账号登录 401 INVALID_CREDENTIALS、已登录后停用受保护接口 401 UNAUTHENTICATED、会话过期 401、他人记录 404；两个隔离身份真实并发抢同一座位得到 201 与 409 且数据库仅 1 条有效记录；受控时钟验证 13:49:59 签到拒绝、13:50 成功、14:14:59 成功、14:15 拒绝、13:59:59 取消成功、14:00 取消拒绝、13:55→15:00 结束 60 分钟、15:30 重新预约 201、17:00 按需结算完成与违约写入；ACCOUNT_DISABLED 由既有服务层测试覆盖且完整 pytest 76 passed；清理后 9 表与基线一致（见 logs/m53-api-boundaries.txt、logs/m53-concurrency.txt、report.md）",
+    "evidence": "logs/m53-api-boundaries.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 3949ms",
+    "evidence": "logs/build.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 117093ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 173ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "真实 ego-browser 1440×900 与 390×844：地图提交与确认弹窗、首页下一场、当前/历史/详情、取消返回无副作用、409 保留时段筛选重新选座、13:50 提前签到时间线与 14:00 学习中及 15:00 提前结束 60 分钟、服务端与客户端时钟偏差时以服务端 409 裁决并回读恢复、测试注入真实 201 后丢弃响应并强制刷新定位既有记录且 POST 计数保持 1、已保存但未发出请求查无记录保持待核对并可显式放弃、账号切换不继承意图；桌面与手机均无横向溢出；前端 18 套件 89 项测试通过；22 张真实页面 PNG 截图与脱敏过程见 logs/frontend-logic.txt、logs/m53-browser-flow.txt、logs/m53-pending-recovery.txt、logs/m53-clock-skew.txt、logs/m53-mobile-viewport.txt 与 report.md",
+    "evidence": "current-ticket-desktop-1440.png"
+  }
+}

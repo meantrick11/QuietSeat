@@ -1,0 +1,2 @@
+pending-mobile.png 390x844
+pending-mobile-bottom.png 390x844

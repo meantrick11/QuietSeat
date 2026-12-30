@@ -18,6 +18,7 @@ const avatarText = computed(() => user.value?.real_name?.trim().slice(0, 1) || '
 
 function isActive(name: string): boolean {
   if (name === 'explore') return route.name === 'explore' || route.name === 'room'
+  if (name === 'reservations') return route.name === 'reservations' || route.name === 'reservation-detail'
   return route.name === name
 }
 
@@ -58,6 +59,15 @@ async function handleLogout() {
         >
           <AppIcon name="compass" />
           <span>探索空间</span>
+        </RouterLink>
+        <RouterLink
+          to="/reservations"
+          class="app-nav__item"
+          :class="{ 'is-active': isActive('reservations') }"
+          :aria-current="isActive('reservations') ? 'page' : undefined"
+        >
+          <AppIcon name="calendar" />
+          <span>我的预约</span>
         </RouterLink>
       </nav>
       <div class="profile">

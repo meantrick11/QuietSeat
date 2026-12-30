@@ -1,0 +1,30 @@
+M5.3 round-04 移动端待核对布局修正真实浏览器验证（ego-browser，脱敏）
+环境：127.0.0.1:5173 Vite + 127.0.0.1:8000 回环测试档案 uvicorn + 127.0.0.1:5432 quietseat_test；临时标记 m53r4 的唯一学生、房间 1036（M53验收临时室_m53r4）、周计划与座位验证后已清理，基线恢复；测试凭据仅运行时传入，未落盘/打印/进入截图；回执丢弃仅测试页面 fetch 注入，未进入产品源码；未修改系统时间。
+
+一、修复内容
+- 针对 round-03/pending-mobile.png 中待核对提示增高后底部吸附确认栏遮挡地图缩放控件的问题，仅在移动端（max-width:820px）对存在待核对意图（createPhase=pending/reconciling 且 intent 非空）的地图页为 .map-aside 增加 is-pending-collapsed，CSS 设为 display:none，收起无实际提交价值的吸附确认栏；待核对提示与“核对预约 →”入口保留在页面上方。
+- 桌面端、普通选座、409 冲突与已找到匹配预约状态均不改变：CSS 规则仅在移动端媒体查询生效，桌面端 .map-aside 仍为 block。
+
+二、真实浏览器布局与交互验证（390×844）
+1. 真实登录临时学生一，打开房间 1036 地图 2026-12-30 20:00-21:00（4 座可选）；选择 A18 提交时测试页面丢弃真实 POST 201 响应，页面进入待核对并显示“暂未收到提交结果，请核对我的预约，避免重复提交。”与可点击“核对预约 →”。
+2. 待核对顶部布局测量（视口明确设置为 390×844，截图前记录）：
+innerWidth=390, innerHeight=844, devicePixelRatio≈1.0, scrollWidth=390；
+scrollHeight=844, scrollY=0, scrollable=false（内容完整适配一屏，无需滚动即可访问全部控件）；
+.map-aside 计算样式 display=none，底部不再存在吸附确认栏与遮挡层；
+待核对提示 banner: x=12 y=220 width=367 height=93 bottom=314；
+图例 .legend: x=22 y=652 width=312 height=16 bottom=668；
+地图缩放控件组: x=156 y=676 width=211 height=44 bottom=720；
+底部导航: x=0 y=784 width=390 height=60 top=784 bottom=844；
+地图缩放控件底部 720 与底部导航顶部 784 之间有 64px 安全间隔，图例、缩放控件、底部确认区区域与底部导航均无重叠。
+3. 控件可点击性：用 document.elementFromPoint 命中缩放控件中心点返回 BUTTON aria-label=放大地图；真实点击“放大地图”后缩放输出变为 125%，再点击“恢复完整视图”回到 100%，交互正常。
+4. 页面滚动：window.scrollTo(0, document.documentElement.scrollHeight) 后 scrollHeight=844、scrollY=0（内容未被截断无需滚动），底部导航仍固定 y=784..844；地图、图例、缩放控件、待核对提示与“核对预约”按钮完整可见且不依赖滚动。
+5. 核对入口：点击“核对预约 →”后跳转 /reservations?tab=current&highlight=21838，显示“已找到匹配预约…A18 · 12/30 周三 20:00 – 21:00”，移动视口 innerWidth=390、scrollWidth=390；确认待核对入口保持可用且只读定位既有记录。
+6. 桌面不回归：同一待核对页面切到 1440×900 检查 .map-aside 计算样式 display=block，innerWidth=1440、innerHeight=900、devicePixelRatio≈1、scrollWidth=1425（纵向滚动条，无横向溢出），桌面布局保持原有确认区。
+
+三、最终截图与 PNG 实际尺寸
+- pending-mobile.png：390×844（PNG IHDR 实读 390x844），待核对顶部状态，确认栏已收起，提示与核对入口、地图、图例、缩放控件和底部导航完整可见。
+- pending-mobile-bottom.png：390×844（PNG IHDR 实读 390x844），滚动到底部后的同状态验证，确认无隐藏遮挡或截断。
+所有截图均在采集前明确调用 CDP 设置视口并记录 innerWidth/innerHeight/devicePixelRatio/scrollWidth，未缩放或修改图像。
+
+四、测试统计口径更正
+round-02 原有前端测试为 18 套件 89 项；round-03 新增 12 项（reservationCoordinator.test.ts 6 项、reservationPagination.test.ts 3 项、reservationStore.test.ts 3 项），当前共 20 套件 101 项；原有 89 项全部保留并通过，未删除任何旧测试。round-04 仅修改移动端待核对布局样式与计算属性，最终 frontend 20 套件 101 项全部通过（pass 101, fail 0, exit=0）；build、static、backend 76 passed 回归通过；临时夹具清理后 users=302、rooms=5、seats=216、schedules=35、reservations=10000、violations=800、sessions=0、audit_logs=0，与基线一致。

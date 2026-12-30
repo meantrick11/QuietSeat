@@ -1,0 +1,27 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "本轮仅修正移动端待核对布局样式与计算属性，未改动后端、接口契约、协调器、Store、分页或状态机制；真实浏览器测试页面在真实 POST 201 写入临时预约 21838 后丢弃回执，进入待核对并保留可点击“核对预约 →”，点击后只读定位 A18 既有记录；清理临时夹具后数据库基线 users=302/rooms=5/seats=216/reservations=10000/violations=800/sessions=0 一致；backend pytest 76 passed in 103.62s（见 logs/m53-mobile-pending.txt、logs/regression.txt）",
+    "evidence": "logs/m53-mobile-pending.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 3324ms",
+    "evidence": "logs/build.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 108273ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 157ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "移动 390×844 待核对状态仅在 max-width:820px 收起 .map-aside 吸附确认栏，保留待核对提示与可点击核对入口；真实浏览器测量 scrollWidth=390、scrollHeight=844、.map-aside display=none；图例 bottom=668、缩放控件 bottom=720、底部导航 top=784（64px 安全间隔），elementFromPoint 命中放大地图按钮且点击缩放至 125% 后可恢复；核对入口跳转 /reservations 并只读定位 A18；桌面 1440×900 检查 .map-aside display=block 不回归；2 张最终 PNG 实读尺寸均为 390×844；前端 20 套件 101 项通过（round-02 原有 89 项 + 新增 12 项，旧测试未删除）（见 logs/m53-mobile-pending.txt、logs/m53-png-dimensions.txt、logs/frontend-logic.txt、report.md）",
+    "evidence": "pending-mobile.png"
+  }
+}

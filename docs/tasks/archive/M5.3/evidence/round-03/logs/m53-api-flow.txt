@@ -1,0 +1,34 @@
+M5.3 round-03 真实 PostgreSQL quietseat_test API / 浏览器状态对账（脱敏）
+环境：项目内 PostgreSQL 127.0.0.1:5432 quietseat_test，回环测试档案 uvicorn 127.0.0.1:8000，Vite 127.0.0.1:5173；临时标记 m53r3 / m53r3b 夹具，验证后全部清理。受控时钟仅测试服务依赖覆盖。
+
+一、真实创建/取消/按需结算/提前结束状态
+1. 受控时钟 13:50:00，真实浏览器提交创建 A18 2026-12-30 14:00-16:00 -> HTTP 201 id=21760 status=BOOKED；随后点击签到 -> HTTP 200 status=CHECKED_IN check_in=2026-12-30T13:50:00+08:00；15:00 点击提前结束 -> HTTP 200 status=COMPLETED check_in=13:50:00 check_out=15:00:00。
+2. 13:50 API 创建 A19 18:00-19:00 -> HTTP 201 id=21761；立即取消 -> HTTP 200 status=CANCELLED cancelled_at=13:50:00。
+3. 15:00 创建 A20 17:00-18:00 -> HTTP 201 id=21762 BOOKED；17:15 创建 A21 18:00-19:00 -> HTTP 201 id=21763 BOOKED，同次创建触发临时用户 2082 按需过期结算；查询 21762 -> status=NO_SHOW，数据库 violations 关联 1 条。
+4. 18:05 创建 A18 20:30-21:30 -> HTTP 201 id=21769 BOOKED；真实浏览器取消二次确认返回无副作用，确认后历史记录显示已取消，SQL 核对 21769|CANCELLED|cancelled_at=2026-12-30 18:05:00+08。
+5. 数据库最终临时记录摘要：
+21760|u=2082|seat=2840|COMPLETED|14:00-16:00|in=13:50:00|out=15:00:00
+21761|u=2082|seat=2841|CANCELLED|18:00-19:00
+21762|u=2082|seat=2842|NO_SHOW|17:00-18:00
+21763|u=2082|seat=2843|CHECKED_IN|18:00-19:00|in=17:50:00
+21764|u=2083|seat=2841|BOOKED|19:00-20:00
+21766|u=2083|seat=2842|BOOKED|20:00-21:00
+21768|u=2082|seat=2840|CANCELLED|21:00-22:00
+21769|u=2082|seat=2840|CANCELLED|20:30-21:30
+violations=1
+
+二、真实 409 冲突与数据库对账
+1. 桌面：学生一预加载 A19 19:00-20:00 地图后，隔离学生二（user 2083）真实创建同座同时段 -> HTTP 201 id=21764；学生一提交 -> HTTP 409 {code: SEAT_TIME_CONFLICT, message: 该座位在所选时段已被预约}（页面记录），地图刷新后 A19 不可选、3 座可选、选择清除、保留时间与筛选，数据库该座位该时段仅 21764 一条有效记录。
+2. 移动：学生二创建 A20 20:00-21:00 -> HTTP 201 id=21766；学生一提交 -> 409 SEAT_TIME_CONFLICT，页面刷新为 3 座可选且 A20 不可选。
+
+三、存储失败不发送 POST 对账
+测试浏览器注入使 sessionStorage 对意图键 setItem 抛 QuotaExceededError，学生一在 A18 21:00-22:00 提交：页面显示“无法可靠保存待核对信息，本次预约未提交，请检查浏览器存储设置后重试。”，POST 计数 0，sessionStorage 意图为空，SQL 查询该用户该座位时段行数 0。
+
+四、不完整分页不确认结果对账
+测试浏览器注入 GET /api/reservations 分页第一页 100 条 total=101、第二页 2 条 total=102 且含重复 id：store 有限重读两次后显示读取不完整错误并可重试，列表条数 0，未把不完整结果作为成功或用于确认待核对创建；真实普通列表路径（<100 条）在创建、取消、历史、详情与跨页同步流程中均正常。
+
+五、跨页同步对账（m53r3b）
+真实浏览器创建临时房间 999 A18 19:00-20:00 -> 201 id=21770，/reservations?tab=current&highlight=21770 高亮；SPA 导航首页显示下一场预约 A18/M53验收临时室_m53r3b/19:00-20:00；导航探索空间显示该房间 3 座可选（创建前 4）。
+
+六、清理与基线
+清理 m53r3 与 m53r3b 临时账号、房间、座位、预约、违约与会话后 SQL 计数：users=302、rooms=5、seats=216、schedules=35、closures=0、reservations=10000、violations=800、audit_logs=0、sessions=0、maintenance=4，与测试前基线一致；序列未重置。

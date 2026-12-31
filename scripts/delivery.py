@@ -17,7 +17,7 @@ SECRET = re.compile(
     r"|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:ghp_|github_pat_)[a-zA-Z0-9_]{20,}"
     r"|://[^\s/]+:[^\s/]+@"
 )
-HOME = re.compile(r"(?i)(?:[a-z]:[/\\]users[/\\]|/(?:home|Users)/)[^/\\\s]+")
+HOME = re.compile(r"(?i)(?:[a-z]:[/\\]users[/\\]|/(?:home)/|(?<!/admin)/(?:users)/)[^/\\\s]+")
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
@@ -90,29 +90,36 @@ def preflight(root, name):
     return len(paths)
 
 
+# 固定命令白名单。只保留历史差异，后续治理任务默认执行完整套件。
+PY = [sys.executable, "-B"]
+STATIC = [(".", PY + ["scripts/check_project.py"])]
+BACKEND = [("backend", ["../.venv/Scripts/python.exe", "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider"])]
+FRONTEND = [("frontend", PY + ["../scripts/verification.py"])]
+BUILD = [("frontend", ["node", "node_modules/vue-tsc/bin/vue-tsc.js", "--noEmit"]),
+         ("frontend", ["node", "node_modules/vite/bin/vite.js", "build"])]
+LEGACY_UNIT = {"G02": None, "G03": None, "G04": None, "G05": "test_git_policy.py",
+               "G06": "test_plan.py", "G07": "test_plan*.py"}
+
+
+def suite(pattern):
+    return [(".", PY + ["-m", "unittest", "discover", "-s", "scripts", "-p", pattern, "-v"])]
+
+
+def full_regression():
+    return suite("test_*.py") + STATIC + FRONTEND + BACKEND + BUILD
+
+
 def commands(name, kind):
-    # 仅允许项目固定入口，不接受命令字符串或 shell 参数。
-    py = [sys.executable, "-B"]
-    unit = [".venv/Scripts/python.exe", "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
-    build = ["node", "node_modules/vue-tsc/bin/vue-tsc.js", "--noEmit"]
-    vite = ["node", "node_modules/vite/bin/vite.js", "build"]
-    table = {
-        "static": [(".", py + ["scripts/check_project.py"])],
-        "build": [("frontend", build), ("frontend", vite)],
-        "unit": [("backend", ["../" + unit[0], *unit[1:]])],
-    }
-    table["regression"] = table["static"] + table["unit"] + table["build"]
+    table = {"static": STATIC, "unit": BACKEND, "build": BUILD,
+             "regression": STATIC + FRONTEND + BACKEND + BUILD}
     if name == "M0.4":
-        table["api"] = [(".", py + ["scripts/probe_health.py"])]
+        table["api"] = [(".", PY + ["scripts/probe_health.py"])]
     if name.startswith("G"):
-        for test, pattern in [("unit", "test_delivery.py"), ("regression", "test_*.py")]:
-            table[test] = [(".", py + ["-m", "unittest", "discover", "-s", "scripts", "-p", pattern, "-v"])]
-    if name in {"G04", "G05", "G06", "G07"} and kind == "regression":
-        table[kind] += [("backend", ["../" + unit[0], *unit[1:]])] + table["build"]
-    if name in {"G05", "G06", "G07"} and kind == "unit":
-        table[kind].append((".", py + ["-m", "unittest", "discover", "-s", "scripts",
-                                      "-p", ("test_plan*.py" if name == "G07" else
-                                             "test_plan.py" if name == "G06" else "test_git_policy.py"), "-v"]))
+        extra = LEGACY_UNIT.get(name, "test_verification.py")
+        table["unit"] = suite("test_delivery.py") + (suite(extra) if extra else [])
+        table["regression"] = full_regression()
+        if name in LEGACY_UNIT:
+            table["regression"] = suite("test_*.py") + ([] if name in {"G02", "G03"} else BACKEND + BUILD)
     require(kind in table, "该测试需要专项授权或人工联调，不能自动运行")
     return table[kind]
 
@@ -157,6 +164,8 @@ def capture(root, folder, kind):
     require(kind not in manifest, "本轮已执行，请保留结果后按流程重测")
     raw_dir = raw_path(root, folder)
     raw_dir.mkdir(parents=True, exist_ok=True)
+    import evidence_policy
+    evidence_policy.check_receipts(raw_dir, manifest)
     source = source_id(root)
     stamp = datetime.now(timezone.utc).isoformat()
     start = monotonic()
@@ -201,6 +210,7 @@ def capture(root, folder, kind):
     target.parent.mkdir(exist_ok=True)
     target.write_bytes(log)
     entry["delivery_sha256"] = sha256(log).hexdigest()
+    evidence_policy.store_receipt(raw_dir, kind, entry)
     manifest[kind] = entry
     save(manifest_file, manifest)
     if code == 0:
@@ -233,6 +243,7 @@ def reproduce(root, folder, entry):
 
 
 def validate(root, folder, required):
+    import evidence_policy
     validate_external(root, folder)
     kinds = AUTO.intersection(required)
     if folder.parent.parent.name == "M0.4" and "api" in required:
@@ -240,6 +251,8 @@ def validate(root, folder, required):
     manifest = folder / "manifest.json"
     require(manifest.is_file(), "缺少自动采集清单")
     entries = load(manifest)
+    evidence_policy.check_receipts(raw_path(root, folder), entries)
+    require(set(entries) == kinds, "自动采集类别与任务不符")
     results = load(folder / "results.json")
     source = source_id(root)
     for kind in sorted(kinds):
@@ -257,48 +270,66 @@ def validate(root, folder, required):
         log = (folder / rel).read_bytes()
         checked_count(folder.parent.parent.name, kind, log)
         require(results[kind]["evidence"] == rel and results[kind]["result"] == "PASS"
+                and results[kind]["actual"] == f"exit=0, {entry['duration_ms']}ms"
                 and log == reproduce(root, folder, entry)
                 and sha256(log).hexdigest() == entry["delivery_sha256"], f"{kind} 证据不一致")
 
 
 def checked_count(name, kind, log):
+    import verification
+    if kind == "regression" and name not in LEGACY_UNIT:
+        verification.frontend_count(log)
     if name.startswith("G") and kind in {"unit", "regression"}:
         require(re.search(rb"(?m)^Ran [1-9]\d* tests? in ", log), "未运行有效的 unittest 用例")
-        if name in {"G05", "G06", "G07"} and kind == "unit":
+        if LEGACY_UNIT.get(name, True) and kind == "unit":
             counts = re.findall(rb"(?m)^Ran (\d+) tests? in ", log)
             require(len(counts) == 2 and all(int(n) > 0 for n in counts), "专项测试组缺失或零用例")
-        if name in {"G04", "G05", "G06", "G07"} and kind == "regression":
+        if name not in {"G02", "G03"} and kind == "regression":
             require(re.search(rb"\b[1-9]\d* passed\b", log), "缺少 pytest 成功摘要")
     elif kind in {"unit", "regression"}:
         require(re.search(rb"\b[1-9]\d* passed\b", log), "未运行有效的 pytest 用例")
 
 
 def collect(root, folder, filename):
-    """导入外部工具原始输出，只记录来源，不替人工操作判断 PASS。"""
-    require(re.fullmatch(r"[a-z0-9][a-z0-9_-]*\.txt", filename)
-            and filename[:-4] not in AUTO | {"api"}, "请使用独立的日志文件名")
-    src = raw_path(root, folder) / filename
+    """独立导入截图或日志，不代替操作者判断业务结果。"""
+    import evidence_policy as policy
+    require(re.fullmatch(r"[a-z0-9][a-z0-9_-]*\.(txt|png|jpg|jpeg)", filename)
+            and Path(filename).stem not in AUTO | {"api"}, "请使用独立的证据文件名")
+    raw_dir = raw_path(root, folder)
+    src = raw_dir / filename
     require(not src.is_symlink() and src.is_file(), "缺少本轮原始文件")
-    target = folder / "logs" / filename
-    require(not target.exists(), "禁止覆盖已生成的交付日志")
+    manual = folder / "manual"
+    require(not manual.is_symlink(), "外部目录不安全")
+    manual.mkdir(exist_ok=True)
+    validate_external(root, folder)
+    index = manual / "external.json"
+    entries = load(index) if index.is_file() else {}
+    target = manual / filename
+    require(not target.exists() and filename not in entries, "禁止覆盖已有证据")
     raw = src.read_bytes()
-    output = normalize(raw, root).encode()
-    require(output.strip(), "原始文件为空")
-    index = folder / "external.json"
-    entries = load(index) if index.exists() else {}
-    entries[filename] = {"raw": sha256(raw).hexdigest(), "delivery": sha256(output).hexdigest()}
-    target.parent.mkdir(exist_ok=True)
-    target.write_bytes(output)
+    output = normalize(raw, root).encode() if filename.endswith(".txt") else raw
+    entries[filename] = policy.manual_entry(filename, raw, output)
+    with target.open("xb") as f:
+        f.write(output)
     save(index, entries)
-    return "已导入日志，仍需人工核实实际操作"
+    return "已导入 manual/" + filename + "，仍需人工复核"
 
 
 def validate_external(root, folder):
-    index = folder / "external.json"
+    import evidence_policy as policy
+    manual = folder / "manual"
+    index = manual / "external.json"
+    require(not manual.is_symlink() and not index.is_symlink(), "外部目录不安全")
     entries = load(index) if index.is_file() else {}
+    require(isinstance(entries, dict), "外部清单格式错误")
+    require({p.name for p in manual.glob("*") if p != index} == set(entries), "外部证据清单不完整")
+    policy.check_images(folder, entries)
     for name, hashes in entries.items():
-        require(re.fullmatch(r"[a-z0-9][a-z0-9_-]*\.txt", name), "外部文件名非法")
-        raw = (raw_path(root, folder) / name).read_bytes()
-        log = (folder / "logs" / name).read_bytes()
-        require(sha256(raw).hexdigest() == hashes["raw"] and sha256(log).hexdigest() == hashes["delivery"]
-                and normalize(raw, root).encode() == log, "外部日志已变化")
+        require(re.fullmatch(r"[a-z0-9][a-z0-9_-]*\.(txt|png|jpg|jpeg)", name), "外部文件名非法")
+        source = raw_path(root, folder) / name
+        target = manual / name
+        require(not source.is_symlink() and not target.is_symlink(), "外部证据不允许链接")
+        raw = source.read_bytes()
+        output = normalize(raw, root).encode() if name.endswith(".txt") else raw
+        require(policy.manual_entry(name, raw, output) == hashes and output == target.read_bytes(),
+                "外部日志或截图已变化")

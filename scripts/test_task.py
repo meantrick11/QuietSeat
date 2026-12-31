@@ -33,6 +33,10 @@ class Workflow(unittest.TestCase):
         runner = patch("delivery.commands", return_value=[(".", [sys.executable, "-c", "print('Ran 1 test in 0.01s')"])])
         runner.start()
         self.addCleanup(runner.stop)
+        # 临时仓库没有前后端依赖，集成改走独立入口后仍使用同一命令替身。
+        suite = patch("delivery.full_regression", return_value=[(".", [sys.executable, "-c", "print(1)"])])
+        suite.start()
+        self.addCleanup(suite.stop)
         self.git("init", "--bare", str(self.remote))
         self.git("init", "-b", "develop")
         self.git("remote", "add", "origin", str(self.remote))

@@ -432,6 +432,8 @@ class Flow:
             done = re.findall(r"^- \[x\] (S\d+) \S", read(folder / "execution.md"), re.M)
             check(done == data["steps"], "步骤未逐项确认或顺序有误")
         if action == "testing":
+            # 开轮前检查与最终交付使用同一份规则。失败不写轮次或生成证据。
+            delivery.preflight(self.root, name)
             data["round"] += 1
             path = folder / "evidence" / f"round-{data['round']:02}"
             check(not path.exists(), "不得覆盖历史轮次")

@@ -9,6 +9,7 @@ import tempfile
 
 import archive_store as store
 import delivery
+import verification
 import git_adapter
 import git_policy
 from delivery import require
@@ -73,7 +74,7 @@ def regress(flow):
     """运行候选树中的工具。原始输出留在本机，摘要写入合并提交。"""
     root = flow.root
     folder = Path(tempfile.mkdtemp(dir=delivery.cache(root), prefix="integration-"))
-    programs = delivery.commands("G03", "regression") + delivery.commands("M0.1", "regression")
+    programs = delivery.full_regression()
     entries = []
     env = dict(os.environ, PYTHONUTF8="1", PYTHONNOUSERSITE="1", NO_COLOR="1")
     for key in ("PYTHONPATH", "PYTHONHOME", "NODE_PATH"):
@@ -91,10 +92,7 @@ def regress(flow):
         entries.append([index, result.returncode, sha256(raw).hexdigest()])
         store.save(folder / "results.json", entries)
         require(result.returncode == 0, f"集成回归失败，检查 {folder.name}/{index}")
-        if "unittest" in argv:
-            delivery.checked_count("G03", "regression", raw)
-        if "pytest" in argv:
-            require(re.search(rb"\b[1-9]\d* passed\b", raw), "pytest 缺少通过用例")
+        verification.check_step(argv, raw)
     flow.inventory()
     return folder.name, sha256((folder / "results.json").read_bytes()).hexdigest()
 

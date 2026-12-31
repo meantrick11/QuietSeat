@@ -108,7 +108,7 @@ Pop-Location
 npm.cmd --cache .cache/npm --prefix frontend run build
 ```
 
-前端纯逻辑用例使用 Node 内置测试运行器，覆盖上海时区与日期时段、查询参数、余座空值、分页完整性、旧响应丢弃、登录返回地址、匿名与过期区分、座位地图一致性，以及预约业务状态边界、请求协调器写锁与动作回执核对、存储失败拦截、严格分页重读、真实 Store 编排回执幂等与展示索引降级；它独立于 Harness 自动回归，可在构建前单独运行：
+前端纯逻辑用例覆盖时间、分页、会话、座位、预约与管理写入恢复。G08 起，任务与集成回归均核对 frontend/tests 下的测试文件和 package.json 的显式清单，并使用同组 Node 测试。新增测试文件须同步更新清单。正式规则见[测试采集与交付预检](docs/delivery-checks.md)。本地可单独运行：
 
 ```powershell
 npm.cmd --cache .cache/npm --prefix frontend run test

@@ -20,6 +20,8 @@
 
 ## 工具与权限
 
+- G08 起，testing 在创建轮次前检查文件与真实索引。任务与集成回归包含前端测试。自动清单和日志由工具生成，截图和外部日志先存入当轮原始目录，再经 collect 逐个导入 manual/。清单损坏保留现场并重测，禁止人工重建。
+
 - 全局技能按 [执行手册](docs/harness.md) 路由。UI 任务先读 ego-browser 的 SKILL.md 并运行 ego-browser skill。不能用构建成功、仅调 API 或截图样例代替真实浏览器交互。
 - 项目依赖、下载缓存与工具临时目录全部放入本项目，按 [依赖规范](docs/dependencies.md) 执行。不安装到全局，不复用全局 Python 包。已安装的系统运行时与全局 Agent 技能仅作为外部工具使用。
 - 禁止直接修改或提交至 main/master。遵循 [分支与 Conventional Commits](docs/git.md)。禁止擅自暂存、提交、推送或改写历史。保护所有既有未跟踪文件。

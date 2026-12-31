@@ -4,6 +4,8 @@ G06 的 unit 执行 test_delivery.py 和 test_plan.py。G07 第二组扩展到 t
 
 ## 操作顺序
 
+G08 起，testing 先以隔离索引检查本次变更，文件不合规时不分配新轮次。预检包含新增文件、空白、编码、敏感模式和任务边界。管理用户接口路径可原样记录，禁止用拼接绕过敏感信息检查。最后的 preflight 仍是必需步骤。
+
 以下子命令前加 python scripts/task.py。一次只操作当前任务。summary 是只读视图，不写看板文件，避免影响工作区摘要。G03 起新增门槛只影响新工具下的执行，不自动追认历史证据。
 
 1. 实施期先完成局部验证。进入 testing 后固定源码，在当前轮次运行 run 编号 类别。只允许预设命令，不接受任意命令行。
@@ -17,21 +19,26 @@ G06 的 unit 执行 test_delivery.py 和 test_plan.py。G07 第二组扩展到 t
 | 类别 | 固定入口 |
 |---|---|
 | static | 工程检查 |
-| 治理任务 unit / regression | 标准库 unittest，分别运行采集工具测试、全部脚本测试 |
+| G08 起治理任务 unit | test_delivery.py 与 test_verification.py 两组必须都有实际用例 |
+| G08 起治理任务 regression 及集成回归 | 全量 Harness unittest 加业务 regression |
 | 业务 unit | 项目 .venv 内 pytest，工作目录 backend |
 | build | 项目内 vue-tsc 和 Vite，先类型检查再构建 |
-| 业务 regression | 工程检查、项目内 pytest、类型检查和 Vite 构建 |
+| 业务 regression | 工程检查、前端 Node 测试、项目内 pytest、类型检查和 Vite 构建 |
 | M0.4 api | 仅在用户批准启动的回环服务正在运行时，校验经 Vite 代理的 HTTP 200 与完整 JSON |
 
 M0.4 新任务先在服务正常时采集 api，再按 A01 做真实断开与恢复，最后清理服务。其他 API、授权数据库、集成、端到端和 UI 暂由专项脚本或人工联调举证。业务测试如涉及写库，执行前必须取得专用库写入授权。run 不会安装依赖或主动创建数据库。未支持的测试不得伪报自动采集。
 
 ## 证据来源
 
+前端适配器 scripts/verification.py 核对 frontend/tests 下 test 或 spec 后缀的 JS/TS 文件与 package.json 的 test 清单，拒绝多余、重复、遗漏、空清单和任意 shell 参数。使用同一组文件和 Node 内置测试入口，固定 TAP 报告以便复核。当前项目不接受空文件占位、零用例、失败、取消、跳过或待办用例。改用其他测试框架时应先适配入口与结果判定。前端数量不硬编码。治理任务也会运行真实后端回归，须先取得相应测试库授权。
+
+自动项独占本轮 manifest.json 与 logs/。G08 起采集器另在本机原始目录独占写入每项 .receipt，后续采集和验证比对原始收据、交付清单与日志。原始收据或自动清单缺失、覆盖、改写均保留现场，按失败轮重采，禁止根据日志补造元数据。这里不能证明同权限操作者未同时改写所有副本。已有封存轮次按原协议读取，无需追补。
+
 每个进程保留 stdout、stderr 原始字节、参数、工作目录、退出码、总时长和输入摘要。治理测试 0 用例、业务 pytest 无通过项、命令非零退出、源码变化或原始输出不匹配均不可通过。自动项不允许在同轮覆盖。失败证据与历史轮次保留。
 
 原始文件在 .cache/harness/编号/round-NN/raw/，不入 Git。日志按 UTF-8 读取，移除 ANSI 显示码、统一 LF 和末尾换行，替换常见本机路径。出现凭据特征时暂停并排查，禁止把原始敏感日志上传。文本规则只能识别部分形式，必须人工检查用户名、截图和凭据。
 
-外部浏览器日志先存为该目录下独立文件，例如 browser-connected.txt。执行 collect 编号 browser-connected.txt，输出至本轮 logs/ 并记录 external.json。图片保留原始字节。导入不会自动填写 PASS，人工报告需明确首次验证与正式复测、进程对应和清理结果。
+浏览器日志和截图先在上述 raw/ 下保存独立原件，逐个执行 collect 编号 browser-connected.txt 或 collect 编号 home-390.png。文件名限小写字母、数字、下划线和短横线，扩展名为 txt、png、jpg 或 jpeg。交付副本写入 manual/，独立清单 manual/external.json 记录原始与交付摘要，PNG 另记尺寸。ui 的 evidence 填 manual/home-390.png。图片保留原始字节，未登记、清单不全或被篡改均拒绝。文件头和摘要不能证明交互已发生，需人工核实截图内容、浏览器行为和清理情况。导入不会自动填写 PASS。
 
 ## 预检边界
 

@@ -42,6 +42,10 @@ python scripts/task.py audit
 
 ## 测试与返工
 
+G08 起，testing 在写入本轮材料前先检查交付范围、敏感内容、换行与 Git 空白。拒绝时仍在实施中，修正后重新申请开轮。此处不替代最终 preflight。regression 包含前端测试和真实后端回归，涉及测试库时先确认隔离目标及授权。
+
+外部图片及日志先放在 .cache/harness/编号/round-NN/raw/，用 collect 编号 文件名 导入 manual/，例如 collect M7.1 smoke.png。人工 ui 的 evidence 写 manual/smoke.png。截图与自动项分开，禁止工具或人工覆盖根目录 manifest.json。旧归档仍按原轮次路径读取。
+
 每个子命令前加 python scripts/task.py。实施期间仅允许勾选有验证依据的步骤。计划的顺序步骤按 1.、2. 连续编号。execution.md 按顺序逐行记录 `- [x] S01 动作和结果`、`- [x] S02 动作和结果`，保留原始失败、修复、复测。在 review.md 记录差异、风险及解决结果。testing <编号> 创建 evidence/round-01/，每次重测递增。固定类别用 run 采集。人工类别在 results.json 中记录 result、actual 和 evidence。详细说明写 report.md。
 
 结果可记录 PASS、FAIL、BLOCKED、NOT_RUN。全部必测项都为 PASS 且本轮有真实非空原始文件才可 verify。不可将必测项删掉或改为 N/A。其余不适用项在计划与报告说明理由。ui 的 evidence 须为 PNG 或 JPEG，报告另附交互过程和脱敏请求。所有文本保存为 UTF-8 无 BOM、LF，日志使用 .txt，禁止引用其他轮次、临时缓存或被 Git 忽略的文件。

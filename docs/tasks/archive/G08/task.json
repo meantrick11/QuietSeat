@@ -1,0 +1,70 @@
+{
+  "id": "G08",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/g08-verification-evidence",
+  "base": "6c97b5565a6a49f5aa5820cef07ada5831d1d25c",
+  "dependencies": [],
+  "required": [
+    "regression",
+    "static",
+    "unit"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-31T15:00:04+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-31T15:01:03+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-31T15:02:00+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "可以，就按照你上述的方案先开始建设 G08 和 G09 轻量版本，注意各个 Engine 的解耦和历史兼容性，方便后续回流模板项目，不要让整个 Harness 过于臃肿，完成后进行完整的正反用例测试与验证，同步更新相关文档。"
+    },
+    {
+      "time": "2026-12-31T15:09:23+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-31T15:19:30+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-31T15:20:05+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-31T15:31:26+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 G08，允许提交并推送任务分支。",
+      "number": 1,
+      "sealed": "9cd28c3f6b1be85041a08f42d88ac9931187aa06d753ad7e1c8b6b74591dd76c"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05"
+  ],
+  "plan_hash": "32de09ffb7b60a51de7d20ed001c8d840d2f633805fb0e3163f275b111d45c4e",
+  "snapshot": "835c0d152d04cc024b2e2d4d3de1b0951c46a1c6a8b24f356fd3b573819ac881"
+}

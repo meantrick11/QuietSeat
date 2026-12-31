@@ -66,6 +66,60 @@ class Delivery(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.flow.run("run", "G03", kind="static")
 
+    def test_manifest_edit_and_overwrite(self):
+        self.flow.run("run", "G03", kind="static")
+        path = self.round / "manifest.json"
+        entries = delivery.load(path)
+        entries["static"]["duration_ms"] += 1
+        delivery.save(path, entries)
+        with self.assertRaises(ValueError):
+            delivery.validate(self.root, self.round, {"static"})
+        delivery.save(path, {"screenshots": []})
+        with self.assertRaises(ValueError):
+            self.flow.run("run", "G03", kind="unit")
+
+    def test_separate_screenshot(self):
+        import base64
+        raw = delivery.raw_path(self.root, self.round)
+        raw.mkdir(parents=True, exist_ok=True)
+        (raw / "sample.png").write_bytes(base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="))
+        self.flow.run("run", "G03", kind="static")
+        before = (self.round / "manifest.json").read_bytes()
+        self.flow.run("collect", "G03", kind="sample.png")
+        self.assertEqual(before, (self.round / "manifest.json").read_bytes())
+        delivery.validate(self.root, self.round, {"static"})
+        for bad in ["sample.png", "../sample.png", "manifest.json"]:
+            with self.assertRaises(ValueError):
+                self.flow.run("collect", "G03", kind=bad)
+        (self.round / "manual/sample.png").write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            delivery.validate(self.root, self.round, {"static"})
+
+    def test_unregistered_image_and_missing_receipt(self):
+        self.flow.run("run", "G03", kind="static")
+        raw = delivery.raw_path(self.root, self.round)
+        (raw / "broken.png").write_bytes(b"not png")
+        with self.assertRaises(ValueError):
+            self.flow.run("collect", "G03", kind="broken.png")
+        (raw / "static.receipt").unlink()
+        with self.assertRaisesRegex(ValueError, "收据"):
+            delivery.validate(self.root, self.round, {"static"})
+        (self.round / "loose.png").write_bytes(b"other")
+        with self.assertRaisesRegex(ValueError, "截图"):
+            delivery.validate_external(self.root, self.round)
+
+    def test_before_round(self):
+        self.flow.run("fail", "G03", reason="测试检查前移")
+        self.flow.run("retry", "G03")
+        bad = self.root / "scripts/bad.py"
+        bad.write_bytes(b"# bad\n\n")
+        before = self.git("ls-files", "--stage")
+        with self.assertRaisesRegex(ValueError, "bad.py"):
+            self.flow.run("testing", "G03")
+        self.assertFalse((self.round.parent / "round-02").exists())
+        self.assertEqual(before, self.git("ls-files", "--stage"))
+
     def test_success_and_provenance(self):
         self.flow.run("run", "G03", kind="static")
         original = task.read(self.round / "logs/static.txt")
@@ -110,11 +164,11 @@ class Delivery(unittest.TestCase):
         raw.mkdir(exist_ok=True, parents=True)
         (raw / "browser.txt").write_bytes(b"GET /api/health 200\r\n\r\n")
         self.flow.run("collect", "G03", kind="browser.txt")
-        self.assertEqual((self.round / "logs/browser.txt").read_bytes(), b"GET /api/health 200\n")
+        self.assertEqual((self.round / "manual/browser.txt").read_bytes(), b"GET /api/health 200\n")
         self.assertIn("0/3", self.flow.run("summary", "G03"))
         with self.assertRaises(ValueError):
             self.flow.run("collect", "G03", kind="../external.txt")
-        (self.round / "logs/browser.txt").write_bytes(b"forged")
+        (self.round / "manual/browser.txt").write_bytes(b"forged")
         with self.assertRaisesRegex(ValueError, "外部日志"):
             delivery.validate_external(self.root, self.round)
 

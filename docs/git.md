@@ -62,7 +62,7 @@ python scripts/task.py integrate G04 --publish --reason "批准 G04 推送 devel
 python scripts/task.py archive G04
 ```
 
-首次集成从已验收 G04 分支启动，脚本在切换前加载模块。仅允许 develop 是该任务唯一父提交。使用 no-ff、no-commit 形成候选，验证暂存树与任务树相同，再运行候选中的静态、Harness、pytest、类型和构建检查。历史任务由清单复核。全部通过才产生双亲合并提交，Regression 尾注绑定树对象与回归清单摘要。原始记录在 .cache/harness 下，发布前复核。禁止在 develop 直接做业务提交。
+首次集成从已验收 G04 分支启动，脚本在切换前加载模块。仅允许 develop 是该任务唯一父提交。使用 no-ff、no-commit 形成候选，验证暂存树与任务树相同。G08 起，候选树与新治理任务共用完整回归入口，覆盖 Harness、工程检查、前端测试清单与实际用例、pytest、类型和构建。历史任务由清单复核。全部通过才产生双亲合并提交，Regression 尾注绑定树对象与回归清单摘要。原始记录在 .cache/harness 下，发布前复核。禁止在 develop 直接做业务提交。
 
 失败保留现场。若 MERGE_HEAD 和候选树完整，可在 develop 用同一授权重试 apply。若切换中断且未合并，人工核对后返回任务分支重新预检。冲突、基线漂移、工作树损坏或本地发布证明缺失均停止，不重置、不强推。网络中断先核对远端，已发布同一 SHA 时可重试 publish 后恢复归档。若异常退出留下 quietseat/delivery.lock，核对所属工作树及进程，确认无活动写操作后由用户决定清理。禁止抢锁。
 

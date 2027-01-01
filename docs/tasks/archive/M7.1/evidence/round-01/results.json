@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "临时回环 uvicorn 测试档案 127.0.0.1:8000 既有 API 烟测：GET /api/health 200；匿名管理只读 401 UNAUTHENTICATED；临时管理员登录、/api/auth/me、管理房间只读（total=5）、管理预约只读（total=10000）、退出均 200；临时学生登录、房间只读（total=5）、本人预约空（total=0）、越权管理接口 403 FORBIDDEN、退出均 200；未输出 Cookie、令牌、口令；临时账号与会话清理后 remaining=0（见 manual/views-api.txt、manual/views-final.txt）。",
+    "evidence": "manual/views-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 4571ms",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "quietseat_test 单事务安装 database/04_views.sql 成功；重复执行退出码 0 且四视图 OID/列签名稳定；故意失败事务退出码 3、m71v_fail_probe=0 且四正式视图保留；database/tests/views.sql 退出码 0：目录签名、A16 四条明细推导 1/2、2/3、90 分钟、270 座分钟（仅下游可推导性）、空房容量 0 行、无预约日不生成行、仅取消日零计数分钟、同日跨房合并 150、提前签到 60、59 秒 0、维修保留 90、上海日边界与会话时区不变；错误候选捕获关联放大 4/2、空房漏计 0/1、完成分钟误算 120/60；integrity.sql 残留 0 0 0 且 A03 A04 通过；baseline.sql a05 = PASS；跨会话验证 preserved_other_session=true、baseline_restored=true；最终九表基线恢复、4 视图与 10 触发器保留、无 M71 标记残留（见 manual/views-db*.txt、manual/views-final.txt）。",
+    "evidence": "manual/views-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 231337ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 267ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "真实 ego-browser 经临时回环 Vite 5173 代理测试档案 uvicorn 8000：临时管理员登录进入既有 /admin 工作台，1440×900 下“空间一览”“今日预约”与真实空间静思自习室加载，scrollWidth=1425 无横向溢出；临时学生登录进入既有 /home，390×844 下真实空间加载，scrollWidth=390 无横向溢出，底部导航文字“首页探索空间我的预约”；管理员与学生页面错误事件均为 0；两张真实 PNG IHDR 分别 1440×900 与 390×844；未新增统计接口或页面（见 manual/views-ui.txt、manual/views-ui-admin-1440.png、manual/views-ui-student-390.png）。",
+    "evidence": "manual/views-ui-admin-1440.png"
+  }
+}

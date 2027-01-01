@@ -1,0 +1,36 @@
+deleted_users=2 deleted_sessions=1 remaining=0
+   table_name   | count
+----------------+-------
+ users          |   302
+ study_rooms    |     5
+ seats          |   216
+ room_schedules |    35
+ room_closures  |     0
+ reservations   | 10000
+ violations     |   800
+ audit_logs     |     0
+ sessions       |     0
+(9 rows)
+
+ formal_views
+--------------
+            4
+(1 row)
+
+ formal_triggers
+-----------------
+              10
+(1 row)
+
+ marker_smoke_users
+--------------------
+                  0
+(1 row)
+
+ marker_smoke_sessions
+-----------------------
+                     0
+(1 row)
+
+8000 closed
+5173 closed

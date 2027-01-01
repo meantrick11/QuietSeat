@@ -1,0 +1,30 @@
+{
+  "views-db.txt": {
+    "raw": "244b1fa00fe7755403251b0eae2cc9fd25c314233589a410c7ae0d612d81c7b0",
+    "delivery": "11adea68fb8b6b1a06da7d48e878e5aa9be24649bad62518ca8de5ad0ff3a1bb"
+  },
+  "views-final.txt": {
+    "raw": "483a0fdd9c107516a161062e344f0c9382808c5a1bb2ccc89e00d995b6226d5e",
+    "delivery": "909de7ddabbbe5e3315af6e275c6fe1fe958e84514631bb6b648a5a5391a5f73"
+  },
+  "views-api.txt": {
+    "raw": "52ce35ff006b578c72f91492d005259182d12a9203cb63d56d351ba120c25201",
+    "delivery": "cdb02eb37ce6fa78f9dc336a74add71f55062fbab4c936ea9ce9440aec3dd2c4"
+  },
+  "views-ui.txt": {
+    "raw": "edaf87dc6e14bc2351f223af09ee2aff8f1bfd65db44e64d03bbde753311e337",
+    "delivery": "edaf87dc6e14bc2351f223af09ee2aff8f1bfd65db44e64d03bbde753311e337"
+  },
+  "views-ui-admin-1440.png": {
+    "raw": "fc9ed16de0d71fc86428ba4e14f0a05485cb60d6ad868b5b81e711b8576cf61b",
+    "delivery": "fc9ed16de0d71fc86428ba4e14f0a05485cb60d6ad868b5b81e711b8576cf61b",
+    "width": 1440,
+    "height": 900
+  },
+  "views-ui-student-390.png": {
+    "raw": "2b598124d4de7a243840122d4d6225e761188f74fb202483a643691ddc46f43e",
+    "delivery": "2b598124d4de7a243840122d4d6225e761188f74fb202483a643691ddc46f43e",
+    "width": 390,
+    "height": 844
+  }
+}

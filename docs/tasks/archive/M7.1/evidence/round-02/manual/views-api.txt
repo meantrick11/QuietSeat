@@ -1,0 +1,13 @@
+{"label": "health", "status": 200, "summary": {"service": "quietseat", "status": "ok"}}
+{"label": "anonymous_admin_rooms", "status": 401, "summary": {"code": "UNAUTHENTICATED"}}
+{"label": "admin_login", "status": 200, "summary": {"id": 10362, "role": "ADMIN", "username": "m71s_admin"}}
+{"label": "admin_me", "status": 200, "summary": {"role": "ADMIN", "username": "m71s_admin"}}
+{"label": "admin_rooms", "status": 200, "summary": {"page": 1, "page_size": 1, "total": 5}}
+{"label": "admin_reservations", "status": 200, "summary": {"page": 1, "page_size": 1, "total": 10000}}
+{"label": "admin_logout", "status": 200, "summary": {"status": "ok"}}
+{"label": "student_login", "status": 200, "summary": {"id": 10363, "role": "STUDENT", "username": "m71s_student"}}
+{"label": "student_rooms", "status": 200, "summary": {"total": 5}}
+{"label": "student_reservations", "status": 200, "summary": {"total": 0}}
+{"label": "student_admin_denied", "status": 403, "summary": {"code": "FORBIDDEN"}}
+{"label": "student_logout", "status": 200, "summary": {"status": "ok"}}
+api_smoke=PASS

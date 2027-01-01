@@ -1,0 +1,148 @@
+{
+  "id": "M7.1",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m7.1-statistics-views",
+  "base": "f042643a105c42744a813298c8b2a044864d3fbe",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2",
+    "M4.3",
+    "M4.4",
+    "M5.1",
+    "M5.2",
+    "M5.3",
+    "M5.4",
+    "M6.1",
+    "M6.2",
+    "M6.3"
+  ],
+  "required": [
+    "api",
+    "build",
+    "db",
+    "regression",
+    "static",
+    "ui"
+  ],
+  "round": 2,
+  "history": [
+    {
+      "time": "2027-01-01T01:22:11+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "验收 M6 阶段，允许开始 M7.1 的计划建设。"
+    },
+    {
+      "time": "2027-01-01T01:24:48+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T01:26:01+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "根据 G09 统计口径提示，补充空组无预约日不生成稀疏行判据；同步复核初始化兼容与清理边界。"
+    },
+    {
+      "time": "2027-01-01T01:26:23+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T01:51:48+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M7.1 实施计划，按当前已审核计划开始逐项实施。"
+    },
+    {
+      "time": "2027-01-01T01:56:48+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T02:09:14+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T02:09:32+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T02:15:10+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "M7.1 Codex 独立复核完成，核心统计视图实现通过，本轮仅针对两项进行限定返工：一、补齐 AC04 数据库对象和数据不变的验证依据；二、加强 database/tests/views.sql 自身的隔离保护。按 Harness 执行 reject → retry，保留 round-01 全部历史证据，在原任务分支实施，不扩大业务范围。",
+      "number": 1,
+      "sealed": "5925bf80a4959627411aef30be8d3c8bd962a432487d382ad1e530ee87059239"
+    },
+    {
+      "time": "2027-01-01T02:15:26+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T02:17:25+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T02:25:58+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T02:26:15+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T02:29:38+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M7.1，允许提交并推送任务分支。批准 M7.1 合入 develop。批准 M7.1 推送 develop。",
+      "number": 2,
+      "sealed": "52a34084faf2ada9b98f89018e97ed434e0469c11acd77d00d76e4c04255e165"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+  ],
+  "plan_hash": "a4333b1e006b52c6bdce6f7a0de68ea830753f550e138d7abdf8f398aa39e757",
+  "snapshot": "f2b37f34e8e56b7e46518424f7aa40cab23df9082ed1819636b6a435456c2131"
+}

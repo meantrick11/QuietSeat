@@ -1,6 +1,6 @@
 # 系统设计与接口约定
 
-已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability，预约接口 POST /api/reservations、GET /api/reservations、GET /api/reservations/{id}、POST /api/reservations/{id}/cancel、POST /api/reservations/{id}/check-in、POST /api/reservations/{id}/check-out，M6.1 管理端 `/api/admin/*` 后端接口（详见管理端接口与并发控制），以及 M6.2 管理员只读审计查询 GET /api/admin/audit-logs 与 GET /api/admin/violations（详见审计触发器与可信边界）。管理端界面与审计查询已由 M6.2/M6.3 实现，学习统计与热力图留待 M7。
+已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability，预约接口 POST /api/reservations、GET /api/reservations、GET /api/reservations/{id}、POST /api/reservations/{id}/cancel、POST /api/reservations/{id}/check-in、POST /api/reservations/{id}/check-out，M6.1 管理端 `/api/admin/*` 后端接口（详见管理端接口与并发控制），以及 M6.2 管理员只读审计查询 GET /api/admin/audit-logs 与 GET /api/admin/violations（详见审计触发器与可信边界）。管理端界面与审计查询已由 M6.2/M6.3 实现；M7.1 已提供统计数据库视图，统计查询/API 与页面分别留待 M7.2/M7.3。
 
 ## 数据流
 
@@ -99,6 +99,17 @@ M6.1 新增 backend/app/api/admin.py、services/admin.py 与 repositories/admin.
 database/05_functions.sql 提供 calculate_study_minutes 与 process_expired_reservations。calculate_study_minutes 对空值返回 0，其余按签到与计划开始较晚者至签退与计划结束较早者的区间向下取整分钟并最小为 0；R05 已完成分钟与后续统计共用该函数。
 
 process_expired_reservations(p_now, p_user_id DEFAULT NULL) 返回 no_show_count、completed_count、restricted_count：BOOKED 预约在开始后 15 分钟截止时刻仍无签到时置 NO_SHOW、updated_at 为 p_now，并写入 created_at 为截止时刻的唯一违约；按违约时间在 (违约时间减 30 天, 违约时间] 内达到第 3 次且 restricted_until 为空或不晚于该违约时间时设置 restricted_until 为违约时间加 7 天；CHECKED_IN 预约到计划结束时间结算为 COMPLETED 且 check_out_time 为计划结束时间。函数在调用方事务内执行，重复扫描幂等。p_user_id 为空时处理全部用户，用于周期任务；提供时只处理该用户，用于创建预约前的按需处理。应用层默认不启动周期任务，仅当 QUIETSEAT_EXPIRY_INTERVAL_SECONDS 为正整数时随生命周期周期调用，避免对演示或测试库按真实时间自动改写数据。A12 的管理员限制与解除由 M6.1 管理端接口提供；原因与前后值审计由 M6.2 审计触发器在同一事务记录。
+
+## 统计视图与数据基础（M7.1）
+
+database/04_views.sql 定义四个只读普通视图，由 init.sql 在 05_functions.sql 之后、06_triggers.sql 之前加载（01→02→05→04→06），不读 sessions、密码摘要、自由文本或审计 JSON，不固化当前时钟、比率或历史容量：
+
+- v_reservation_details：每预约一行，含 reservation_id、user_id、room_id、seat_id、seat_number、计划与实际时间、status、check_in_time、check_out_time、study_date（start_time 按 Asia/Shanghai 的日期）、deadline（start_time 加 15 分钟）、attended（CHECKED_IN 或 COMPLETED）与 study_minutes（仅 COMPLETED 调用 calculate_study_minutes，其余 0）；内部事实源，不直接对外返回。
+- v_room_capacity：每空间一行，LEFT JOIN 保留空房且计数全 0；统计当前 ACTIVE、MAINTENANCE、DISABLED 座位数，不叠加周计划、闭馆、预约或历史容量。
+- v_user_study_stats：每学生每上海日一行，稀疏聚合非取消预约数、完成/违约场次与完成分钟；仅取消日保留计数/分钟为 0 的行，无预约日缺行，补零由 M7.2 查询负责。
+- v_daily_room_stats：每空间每上海日一行，稀疏聚合非取消预约数、取消数、完成/违约场次与完成分钟；仅取消日保留行，无预约日缺行，不存签到率、上座率或容量。
+
+A16 四条固定明细可推导当前上座 1/2、签到 2/3、完成 90 分钟与预约覆盖 270 座分钟，属于下游可推导性验证；M7.2 的日期补零、时段交集、排名/未预约查询与 `/api/me/statistics`、`/api/admin/dashboard`、`/api/admin/heatmap`，以及 M7.3 的页面与完整 A16 三方对账不在 M7.1 范围。
 
 ## 状态机与更新时间触发器
 

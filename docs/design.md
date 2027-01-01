@@ -1,6 +1,6 @@
 # 系统设计与接口约定
 
-已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability，预约接口 POST /api/reservations、GET /api/reservations、GET /api/reservations/{id}、POST /api/reservations/{id}/cancel、POST /api/reservations/{id}/check-in、POST /api/reservations/{id}/check-out，M6.1 管理端 `/api/admin/*` 后端接口（详见管理端接口与并发控制），以及 M6.2 管理员只读审计查询 GET /api/admin/audit-logs 与 GET /api/admin/violations（详见审计触发器与可信边界）。管理端界面与审计查询已由 M6.2/M6.3 实现；M7.1 已提供统计数据库视图，M7.2 已提供只读统计 SQL 示例与 `/api/me/statistics`、`/api/admin/dashboard`、`/api/admin/heatmap` 接口，M7.3 已交付学生学习足迹与管理员运营分析页面及前端统一请求/响应守卫，等待用户验收。
+已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability，预约接口 POST /api/reservations、GET /api/reservations、GET /api/reservations/{id}、POST /api/reservations/{id}/cancel、POST /api/reservations/{id}/check-in、POST /api/reservations/{id}/check-out，M6.1 管理端 `/api/admin/*` 后端接口（详见管理端接口与并发控制），以及 M6.2 管理员只读审计查询 GET /api/admin/audit-logs 与 GET /api/admin/violations（详见审计触发器与可信边界）。管理端界面与审计查询已由 M6.2/M6.3 实现；M7.1 已提供统计数据库视图，M7.2 已提供只读统计 SQL 示例与 `/api/me/statistics`、`/api/admin/dashboard`、`/api/admin/heatmap` 接口，M7.3 已交付学生学习足迹与管理员运营分析页面及前端统一请求/响应守卫，三项均已验收、集成并归档。
 
 ## 数据流
 
@@ -109,7 +109,7 @@ database/04_views.sql 定义四个只读普通视图，由 init.sql 在 05_funct
 - v_user_study_stats：每学生每上海日一行，稀疏聚合非取消预约数、完成/违约场次与完成分钟；仅取消日保留计数/分钟为 0 的行，无预约日缺行，补零由 M7.2 查询负责。
 - v_daily_room_stats：每空间每上海日一行，稀疏聚合非取消预约数、取消数、完成/违约场次与完成分钟；仅取消日保留行，无预约日缺行，不存签到率、上座率或容量。
 
-A16 四条固定明细可推导当前上座 1/2、签到 2/3、完成 90 分钟与预约覆盖 270 座分钟，属于下游可推导性验证；M7.2 已在 SQL/API 层按固定夹具对账，M7.3 页面与完整 A16 三方对账仍留待后续。
+A16 四条固定明细可推导当前上座 1/2、签到 2/3、完成 90 分钟与预约覆盖 270 座分钟，属于下游可推导性验证；M7.2 已在 SQL/API 层按固定夹具对账，M7.3 round-03 已完成页面与完整 A16 SQL/API/UI 三方及 168 格逐坐标对账，详见 [M7 阶段验收材料](milestones/M7.md) 与归档 round-03 报告。
 
 ## 统计 SQL 与只读 API（M7.2）
 
@@ -161,7 +161,7 @@ M6.3 在 `frontend/src/views/admin/`、`frontend/src/layouts/AdminLayout.vue`、
 - 本地联调代理：`frontend/vite.config.ts` 的 `/api` 代理保留浏览器 Host（`changeOrigin: false`），使管理端写请求的同源 Origin 校验在 Vite 开发代理下与生产同源行为一致，不绕过服务端防护。
 - 测试与联调：`frontend/package.json` test 脚本显式纳入新增 `adminClient.test.ts`、`adminLogic.test.ts` 与 `adminRecovery.test.ts`，既有 20 套件 101 项基线保留，管理员默认目标断言按批准由 `/pending` 更新为 `/admin` 并保留学生端安全规则；`adminRecovery.test.ts` 通过真实恢复控制器与受控 HTTP Response 覆盖基线与历史审计排除、反向变化、缺失字段、多候选/多资源、其他管理员、各写操作正向核对、新建房间 seat_count 16/16、16/8、缺失与非法值的独立正反用例、时区/可空/无效时间、意图覆盖保护、按身份清理与旧账号晚到响应作用域；真实联调仅在 `quietseat_test` 使用唯一标记临时管理员/学生/会话/空间/座位/计划/闭馆/预约/违约/审计夹具、独立连接、受控传输故障注入、临时回环 uvicorn 测试档案与 Vite、真实 ego-browser；清理仅按临时业务对象、临时操作者、精确审计主键与表名+record_id 精确键，不按最大 ID、时间范围、全表或宽泛原因删除，不修改演示数据、后端契约、数据库结构或正式审计触发器。面向管理员的工作台指标说明、最近操作对象名与各页提示使用业务中文表述（如“已启用空间占全部空间的比例”“今日待签到预约，含尚待结算记录”“所有空间中正在维修的座位”“当前处于预约限制期的学生”及学生账户、预约记录、违约记录等），接口参数与实现细节保留在本文与验收证据中。
 
-## 统计可视化界面（M7.3，待用户验收）
+## 统计可视化界面（M7.3）
 
 M7.3 在 `frontend/src/views/student/StudyStatistics.vue`、`frontend/src/views/admin/AdminStatistics.vue`、`frontend/src/components/statistics/`、`frontend/src/api/statistics.ts`、`frontend/src/lib/statistics*.ts`、`frontend/src/stores/statistics.ts` 与 `frontend/src/styles/statistics.css` 交付学生学习足迹 `/statistics` 与管理员运营分析 `/admin/statistics`；`AppHeader`、`BottomNav`、`AdminLayout`、`router/index.ts` 与 `sessionGuard.ts` 仅做导航、路由、标题与重定向白名单扩展。未修改后端、SQL、视图、表、触发器或索引，未新增前端依赖或锁文件变化；`frontend/package.json` 仅在 test 脚本显式加入 `statisticsLogic.test.ts` 与 `statisticsRequest.test.ts`。
 

@@ -1,6 +1,6 @@
 # 文档导航
 
-[项目入口](../README.md) → [需求](requirements.md) → [技术设计](design.md) → [数据库](../database/README.md) → [实施计划](superpowers/plans/2026-12-21-quietseat.md) → [验收用例](acceptance.md) → [M5 阶段验收与演示索引](m5-acceptance.md) → [M6 阶段验收与演示材料](milestones/M6.md) → [证据](evidence/README.md) → [期末交付](delivery.md)
+[项目入口](../README.md) → [需求](requirements.md) → [技术设计](design.md) → [数据库](../database/README.md) → [实施计划](superpowers/plans/2026-12-21-quietseat.md) → [验收用例](acceptance.md) → [M5 阶段验收与演示索引](m5-acceptance.md) → [M6 阶段验收与演示材料](milestones/M6.md) → [M7 阶段验收与演示材料](milestones/M7.md) → [证据](evidence/README.md) → [期末交付](delivery.md)
 
 数据模型、键、函数依赖与 3NF 说明见[数据字典](data-dictionary.md)。
 

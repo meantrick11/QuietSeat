@@ -1,0 +1,69 @@
+{
+  "id": "G09",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/g09-risk-guidance",
+  "base": "f357a6ee7a8210666ec188c91e2f2fae079afd40",
+  "dependencies": [],
+  "required": [
+    "regression",
+    "static",
+    "unit"
+  ],
+  "round": 1,
+  "history": [
+    {
+      "time": "2026-12-31T15:42:12+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "完成集成归档后，开始建设 G09 轻量版，注意各个 Engine 的解耦和历史兼容性，完成后进行完整测试与验证，同步更新相关文档。"
+    },
+    {
+      "time": "2026-12-31T15:42:57+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2026-12-31T15:43:49+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "完成集成归档后，开始建设 G09 轻量版，注意各个 Engine 的解耦和历史兼容性，完成后进行完整测试与验证，同步更新相关文档。"
+    },
+    {
+      "time": "2026-12-31T15:46:46+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T00:51:15+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T00:51:44+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T00:57:14+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 G09，允许提交并推送任务分支。",
+      "number": 1,
+      "sealed": "9fcccd8b8a5213d90eb3a31b8dbb6bbee2d79dc1d8060d2b5c9fb8e484b0a675"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04"
+  ],
+  "plan_hash": "e8052a289db1ec41a62c51ca199b66d5a8d45cf5adc47fb06dd91cf6c4a398a4",
+  "snapshot": "62df8a6aa1ba4bdb7115d3e7e0c5a3668653bc2f04ecf5e80f5e56c6000965d4"
+}

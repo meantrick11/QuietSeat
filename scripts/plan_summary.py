@@ -1,6 +1,8 @@
 """只读摘要。调用方负责验证证据；未验证的记录不能解释为覆盖。"""
 import re
 
+import plan_guidance
+
 
 def section(text, name):
     match = re.search(r"(?ms)^## " + re.escape(name) + r"\n(.*?)(?=^## |\Z)", text)
@@ -36,6 +38,7 @@ def describe(plan, parsed, required, execution, review, state="PLAN_REVIEW"):
         if line.strip().startswith(("风险：", "阻塞：")):
             rows.append(line.strip())
     rows.extend(map(str, parsed.warnings))
+    rows.extend(plan_guidance.hints(fields, state))
     if state == "PLAN_REVIEW" and fields:
         rows.append("待决策事项  " + fields["待决策事项"])
     return rows

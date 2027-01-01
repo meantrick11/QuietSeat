@@ -1,5 +1,7 @@
 # Qoder 复核与交接
 
+先从[专项反例](risk-guidance.md)挑选可能误过的情形。计划和验收摘要最多展开两条建议，按实际影响把相关反例和独立核对依据放入现有判据与审查记录，无关项不扩写。
+
 先核对当前工作树、分支、编号和[协作约定](../AGENTS.md)，按[执行手册](harness.md)读取 summary、audit、list。不要在其他工作树改状态或代替用户批准。已有计划或验收材料须核实对应的提交基线。
 
 启动时核对 git status -sb、项目静态检查及依赖边界。仅在同步的 develop 上运行 task.py ready，准入通过后才能 create。plan 后停在 PLAN_REVIEW，review 后停在 ACCEPTANCE。

@@ -1,0 +1,35 @@
+$ python -B -m unittest discover -s scripts -p test_delivery.py -v
+[stderr]
+test_api_expected_response (test_delivery.Delivery.test_api_expected_response) ... ok
+test_before_round (test_delivery.Delivery.test_before_round) ... ok
+test_empty_tests_are_not_success (test_delivery.Delivery.test_empty_tests_are_not_success) ... ok
+test_exit_and_tamper (test_delivery.Delivery.test_exit_and_tamper) ... ok
+test_external_log_and_summary (test_delivery.Delivery.test_external_log_and_summary) ... ok
+test_input_change_invalidates_pass (test_delivery.Delivery.test_input_change_invalidates_pass) ... ok
+test_manifest_edit_and_overwrite (test_delivery.Delivery.test_manifest_edit_and_overwrite) ... ok
+test_no_manual_pass (test_delivery.Delivery.test_no_manual_pass) ... ok
+test_normalize (test_delivery.Delivery.test_normalize) ... ok
+test_separate_screenshot (test_delivery.Delivery.test_separate_screenshot) ... ok
+test_success_and_provenance (test_delivery.Delivery.test_success_and_provenance) ... ok
+test_unregistered_image_and_missing_receipt (test_delivery.Delivery.test_unregistered_image_and_missing_receipt) ... ok
+test_untracked_and_index_isolation (test_delivery.Delivery.test_untracked_and_index_isolation) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 28.202s
+
+OK
+
+$ python -B -m unittest discover -s scripts -p test_verification.py -v
+[stderr]
+test_integration_refuses_empty_or_failing_node (test_verification.Verification.test_integration_refuses_empty_or_failing_node) ... ok
+test_inventory (test_verification.Verification.test_inventory) ... ok
+test_legacy_commands_and_missing_groups (test_verification.Verification.test_legacy_commands_and_missing_groups) ... ok
+test_new_regression_policy (test_verification.Verification.test_new_regression_policy) ... ok
+test_path_boundaries (test_verification.Verification.test_path_boundaries) ... ok
+test_real_node_positive_and_negative (test_verification.Verification.test_real_node_positive_and_negative) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.236s
+
+OK
+exit=0

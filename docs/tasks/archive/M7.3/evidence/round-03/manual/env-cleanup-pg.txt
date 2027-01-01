@@ -1,0 +1,4 @@
+M7.3 ROUND-03 POSTGRESQL CLEANUP
+pg_ctl stop -m fast executed after DB evidence and fixture cleanup
+postgres_stopped
+port_5432_not_listening

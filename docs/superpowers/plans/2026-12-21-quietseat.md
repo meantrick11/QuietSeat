@@ -81,7 +81,7 @@ M0.1～M0.4 已归档，进入 M1 前先确认 [M0 阶段验收](../../milestone
 
 - [x] M7.1 创建 database/04_views.sql，提供 v_reservation_details、v_room_capacity、v_user_study_stats、v_daily_room_stats。按依赖更新 init.sql。
 - [x] M7.2 编写 database/examples/statistics.sql，覆盖日期补零、时段交集、热门座位窗口排名和从未预约座位。实现 app/api/statistics.py 的个人、看板与热力图接口。
-- [ ] M7.3 接入学生学习日历、管理员趋势与时段热力图。tests/test_statistics.py 用 A16 固定数据核对 SQL、接口与页面，覆盖零分母。
+- [x] M7.3 接入学生学习日历、管理员趋势与时段热力图。tests/test_statistics.py 用 A16 固定数据核对 SQL、接口与页面，覆盖零分母。
 
 **退出条件**　A16 通过，每张图能指向对应 SQL、样本和实际结果。保存同一时间范围的三方对账。
 

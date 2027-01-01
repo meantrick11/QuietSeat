@@ -1,0 +1,8 @@
+M7.3 LOOPBACK SERVICE CLEANUP
+before:
+  TCP    127.0.0.1:5173         0.0.0.0:0              LISTENING       26508
+  TCP    127.0.0.1:8000         0.0.0.0:0              LISTENING       8384
+stop listener pid=26508
+stop listener pid=8384
+after:
+ports 8000/5173 not listening

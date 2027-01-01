@@ -1,0 +1,168 @@
+{
+  "a16-heatmap-168.txt": {
+    "raw": "1281d356269912a4341f2c840bb4ad8fc8d3cfece8275c7e364bf306b126c7f2",
+    "delivery": "1281d356269912a4341f2c840bb4ad8fc8d3cfece8275c7e364bf306b126c7f2"
+  },
+  "api-a16.txt": {
+    "raw": "b66ee47014bb92c9f27f669ba02087ea9d83f78b52afbf13b810c7431d4d74b6",
+    "delivery": "b66ee47014bb92c9f27f669ba02087ea9d83f78b52afbf13b810c7431d4d74b6"
+  },
+  "db-a16-sql-s1.txt": {
+    "raw": "33b17c7ceb38a466d1f6f416db97a7fe0fc432c7c11e945ec0b6c13cc1ed1cdb",
+    "delivery": "343344be29f531817758ee7486c2e738bd90db238e4f3343793955996c18abbc"
+  },
+  "db-a16-sql-s2.txt": {
+    "raw": "5425e444c31005a7f0c47245ee76b330a489b1632ac7c5a71d2fed77668bf994",
+    "delivery": "d639ddcae48ae8099def39f315e6077c3f23055577c19035cd1a8099164a6d09"
+  },
+  "db-cleanup.txt": {
+    "raw": "dd75707de2baeffb10cceac6039e8c65fa600b0bb4189965562afd7e75364ad5",
+    "delivery": "e06f125fb7e5f9e76acc3fc92364cccc2ab100be5f63501def8bda7f6f54c629"
+  },
+  "db-digest-after-cleanup.txt": {
+    "raw": "8890392b4ff5da6cd166d2a815eef74243e2340f709af0316f361953bab5f33e",
+    "delivery": "10f7e45d376cb41e2f011d5a9254ea408f671593da3b10d70befe5161b05f9bf"
+  },
+  "db-digest-baseline.txt": {
+    "raw": "4c546640714b17ab332db1e9c7201a59e0d7217928013311ccbc00553bb5f5f0",
+    "delivery": "ecbd2e2d3a29baba80ac1718efff99ce25edd02d291aceb3a1fe2345498f5369"
+  },
+  "db-digest-fixture.txt": {
+    "raw": "16bfd9f899c810341eb935ad5f062c01a60fcd784c7efa5b8804adca80f80f39",
+    "delivery": "075c14fe8d8473412c6d535fb0213d545b98098c13a8b78c4dd3a4ad46c3963d"
+  },
+  "env-cleanup-pg.txt": {
+    "raw": "2ec24ba06036cfe78e0c224f48b0d1082c2e24795745d450376c3a45b9f672d0",
+    "delivery": "8e98e956e76ffc82bf21b5a36d40430a93314a81f01280b60e37ed871f9e2f90"
+  },
+  "env-cleanup.txt": {
+    "raw": "ef76427a619491cb3eacd37cdf932b236d7121f9e7ad01243203b16ed4685442",
+    "delivery": "ef76427a619491cb3eacd37cdf932b236d7121f9e7ad01243203b16ed4685442"
+  },
+  "red-p1.txt": {
+    "raw": "2af6a2e3a0d2447735aaa88758e8bbd20851a6a7036dc07ddd1162e7db42f1ce",
+    "delivery": "05eb669b4c888529af00899d58aadf3ad1c464f5fe73946225fd0a626fef6f9d"
+  },
+  "red-p2.txt": {
+    "raw": "8053e9671809946cb1f71e9b5c47a7d60b5fe4bb7c4dce94c7f5fd48a7820871",
+    "delivery": "04385fe0f45f91d58c52919313e2718a9d7ed96f16f6314f7c816290440928f4"
+  },
+  "ui-evidence-index.txt": {
+    "raw": "8de4c9c6381b423797170fe0afe74622a963f819a964c0a3cf6e2b47511b079c",
+    "delivery": "8de4c9c6381b423797170fe0afe74622a963f819a964c0a3cf6e2b47511b079c"
+  },
+  "ui-month-history.txt": {
+    "raw": "a162df4f1b42a321b0a48831572df8c74a2b958c621d25b199b55da4f79b37bf",
+    "delivery": "a162df4f1b42a321b0a48831572df8c74a2b958c621d25b199b55da4f79b37bf"
+  },
+  "ui-r3-visual.txt": {
+    "raw": "f27261cd5ac06ce741e0a3d0fcdd1d39e0bf909e9841054c277479f07392a76f",
+    "delivery": "f27261cd5ac06ce741e0a3d0fcdd1d39e0bf909e9841054c277479f07392a76f"
+  },
+  "ui-roomlist-isolation.txt": {
+    "raw": "01df8aad18ef0a7ce3b2d8457108315ffad314b1f319bc0671d4f26d3b01b14f",
+    "delivery": "01df8aad18ef0a7ce3b2d8457108315ffad314b1f319bc0671d4f26d3b01b14f"
+  },
+  "ui-r3-admin-a16-1024x768.png": {
+    "raw": "9a4265a0d421daf1dfd4541b85237f7f585dc95c490e0dba5f55f519a7dc8bfa",
+    "delivery": "9a4265a0d421daf1dfd4541b85237f7f585dc95c490e0dba5f55f519a7dc8bfa",
+    "width": 1024,
+    "height": 768
+  },
+  "ui-r3-admin-a16-1440x900.png": {
+    "raw": "7ad292b98ca05324c7e2d1d71301493b88b8d074b387f9934bad5a300ff1dfc1",
+    "delivery": "7ad292b98ca05324c7e2d1d71301493b88b8d074b387f9934bad5a300ff1dfc1",
+    "width": 1440,
+    "height": 900
+  },
+  "ui-r3-admin-a16-320x568.png": {
+    "raw": "611cfa121e93ae92a31522fd6e1c5ad0253c67a64bf5a4e439053da9da84b13e",
+    "delivery": "611cfa121e93ae92a31522fd6e1c5ad0253c67a64bf5a4e439053da9da84b13e",
+    "width": 320,
+    "height": 568
+  },
+  "ui-r3-admin-a16-390x844.png": {
+    "raw": "47841d200fbf4f83a94049fa0afa0702b46876b83f55f49948a590471e360ed9",
+    "delivery": "47841d200fbf4f83a94049fa0afa0702b46876b83f55f49948a590471e360ed9",
+    "width": 390,
+    "height": 844
+  },
+  "ui-r3-admin-a16-768x1024.png": {
+    "raw": "030442add55a1f958273e912226d63e8e7f40b4b14cacab10584e657cb350568",
+    "delivery": "030442add55a1f958273e912226d63e8e7f40b4b14cacab10584e657cb350568",
+    "width": 768,
+    "height": 1024
+  },
+  "ui-r3-admin-custom-1440x900.png": {
+    "raw": "196055a9cbbfbd027eb4dc81a3b9ff281fe9035ebf6d6e53681b63ac1bf2be65",
+    "delivery": "196055a9cbbfbd027eb4dc81a3b9ff281fe9035ebf6d6e53681b63ac1bf2be65",
+    "width": 1440,
+    "height": 900
+  },
+  "ui-r3-admin-heat-1440x900.png": {
+    "raw": "9d2bfb8640a42b0d47c3805db1253db173a49187ad9340102c8ff6e2e28db2fa",
+    "delivery": "9d2bfb8640a42b0d47c3805db1253db173a49187ad9340102c8ff6e2e28db2fa",
+    "width": 1440,
+    "height": 900
+  },
+  "ui-r3-admin-heat-390x844.png": {
+    "raw": "a2ff0d8a66878278a9a0990904a56dade1ceef9cdbd87034d57889312761972f",
+    "delivery": "a2ff0d8a66878278a9a0990904a56dade1ceef9cdbd87034d57889312761972f",
+    "width": 390,
+    "height": 844
+  },
+  "ui-r3-roomlist-b.png": {
+    "raw": "c33e09e267f000bc840cc61c5ec422ea2b916c3692887277b1da05a3e6845edf",
+    "delivery": "c33e09e267f000bc840cc61c5ec422ea2b916c3692887277b1da05a3e6845edf",
+    "width": 1440,
+    "height": 900
+  },
+  "ui-r3-roomlist-expired.png": {
+    "raw": "87743ca8430a7d73463f866beeec68a807e5cab36ce917111366507b6fae4f97",
+    "delivery": "87743ca8430a7d73463f866beeec68a807e5cab36ce917111366507b6fae4f97",
+    "width": 1440,
+    "height": 900
+  },
+  "ui-r3-student-leap-1440x900.png": {
+    "raw": "9c079a819df7014f6d2571c4abaa6e3212f0809d55c82db0a6444c959b18dcee",
+    "delivery": "9c079a819df7014f6d2571c4abaa6e3212f0809d55c82db0a6444c959b18dcee",
+    "width": 1440,
+    "height": 900
+  },
+  "ui-r3-student-normalized-1440x900.png": {
+    "raw": "15ce720b6000c9761560ea37dfacf101426c9ac95636ee7bca133fde5c71d232",
+    "delivery": "15ce720b6000c9761560ea37dfacf101426c9ac95636ee7bca133fde5c71d232",
+    "width": 1440,
+    "height": 900
+  },
+  "ui-r3-student-s1-1024x768.png": {
+    "raw": "6be1653aee57077b9acf814afc74439e77e94168fe32527e4ea18127c27026fc",
+    "delivery": "6be1653aee57077b9acf814afc74439e77e94168fe32527e4ea18127c27026fc",
+    "width": 1024,
+    "height": 768
+  },
+  "ui-r3-student-s1-1440x900.png": {
+    "raw": "8b9eede063dd2cc37c513587a6c31ebc2a5febdcdba634ae71642791762aa5ed",
+    "delivery": "8b9eede063dd2cc37c513587a6c31ebc2a5febdcdba634ae71642791762aa5ed",
+    "width": 1440,
+    "height": 900
+  },
+  "ui-r3-student-s1-320x568.png": {
+    "raw": "d98c0bfa59e40ee8803c46e1418765435b1529c453a7c45b4cd4b7ba996ebdd9",
+    "delivery": "d98c0bfa59e40ee8803c46e1418765435b1529c453a7c45b4cd4b7ba996ebdd9",
+    "width": 320,
+    "height": 568
+  },
+  "ui-r3-student-s1-390x844.png": {
+    "raw": "ecdb34a4341c70b1bb2ef3f304c56c1391fa267f510d60f78bacd5571c507b89",
+    "delivery": "ecdb34a4341c70b1bb2ef3f304c56c1391fa267f510d60f78bacd5571c507b89",
+    "width": 390,
+    "height": 844
+  },
+  "ui-r3-student-s1-768x1024.png": {
+    "raw": "c219f179dc453c86c651f8e6592c9a10c94bc542267431a673703f2ea42eb505",
+    "delivery": "c219f179dc453c86c651f8e6592c9a10c94bc542267431a673703f2ea42eb505",
+    "width": 768,
+    "height": 1024
+  }
+}

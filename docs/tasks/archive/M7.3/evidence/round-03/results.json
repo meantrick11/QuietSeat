@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "真实回环固定时钟 API（T=2026-12-30T15:30:00+08:00）A16 夹具空间 5288：dashboard/heatmap 200 且 current 1/2/0.5、summary 3/90/1/2/3/66.7%、7 天覆盖、top A01=2/A02=1、168 格热力 5 非零 30/60/60/60/60 合计 270、unused=[]；真实 /api/admin/rooms?page=1&page_size=100 200 含夹具空间；学生 S1 90 分钟/1 天/1 场/1 明细、S2 0/0/0/违约1/sessions=[]；真实 HTTP 匿名 401、越权 403、未知空间 404、room_id=0/未来日期/未知参数 422 VALIDATION_ERROR；断言 API_A16_ASSERTIONS=PASS（见 manual/api-a16.txt）。",
+    "evidence": "manual/api-a16.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 4203ms",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "授权 quietseat_test 唯一标记 m733b9f5e3e 夹具（空间 5288 静思自习室 A01/A02，辅助长名称空间 5289）；SQL Q1 1/2=0.5、Q2 12-30 3/90/1/2/3/0.666… 其余 6 天 0、Q3 90 分钟/1 场与预约 27910 A02、Q4 168 格 5 非零合计 270、Q5 A01=2/A02=1、Q6/Q7 0；S2 SQL 0 分钟/0 完成/no_show=1；浏览器 DOM 全部 168 格坐标/读数与 SQL/API 逐坐标一致（unique168/nonzero5/zero163/sum270/mismatch0，见 manual/a16-heatmap-168.txt）；夹具清理保留 other 会话后清除，views_digest 稳定段与基线一致，最终九表基线/4 视图/10 触发器/marker 0；服务与 PostgreSQL 已停止（见 manual/db-a16-sql-s1.txt、db-a16-sql-s2.txt、a16-heatmap-168.txt、db-cleanup.txt、db-digest-*.txt、env-cleanup*.txt）。",
+    "evidence": "manual/db-a16-sql-s1.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 265722ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 203ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "round-03 最终源码真实 ego-browser 受控验证：P1 房间列表真实请求 /api/admin/rooms?page=1&page_size=100 受控延迟 401 解析在 A 卸载并切换 B 后到达，B 保持 /admin/statistics、M73admin2、8 空间选项、卡片与 0 错误且不跳登录；当前有效房间 401 正常过期跳转（manual/ui-roomlist-isolation.txt、ui-r3-roomlist-b.png、ui-r3-roomlist-expired.png）。P2 学生跨月/部分/闰月/跨年/当月深链规范为单月自然范围（历史整月/当月首日至今天），请求参数、标题、日历、选中日、摘要、常去空间一致；深链刷新保留 day=05/29；选中日/月份前后退恢复；管理端自定义 11-25..12-05 保持且 7/30 天与选中日连续前后退柱数/日期一致；S2 违约 1 见（manual/ui-month-history.txt 与 3 张截图）。A16 DOM 168 格逐坐标与 SQL/API 一致；五视口 1440/1024/768/390/320 双端 17 张最终源码 PNG 无页面横滚/无控制台错误、学生文本插画重叠 0、移动 controlsBelow44=[]、热力首列 sticky 且 390/320 首可见 08、320 上座率“· 此刻”nowrap 无孤字；round-01/02 历史证据未改（manual/ui-r3-visual.txt、ui-evidence-index.txt、所有 ui-r3-*.png）。",
+    "evidence": "manual/ui-r3-admin-a16-1440x900.png"
+  }
+}

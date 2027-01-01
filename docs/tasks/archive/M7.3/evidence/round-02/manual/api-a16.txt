@@ -1,0 +1,1382 @@
+M7.3 A16 REAL LOOPBACK API EVIDENCE (fixed server clock 2026-12-30T15:30:00+08:00)
+BASE=http://127.0.0.1:8000
+AUTH: admin/s1/s2 login status=200 (cookies omitted; fixture accounts only)
+
+SECTION admin-dashboard-a16 (GET /api/admin/dashboard?from=2026-12-24&to=2026-12-30&room_id=5167&include_heatmap=true) status=200
+{
+  "meta": {
+    "from": "2026-12-24",
+    "to": "2026-12-30",
+    "timezone": "Asia/Shanghai",
+    "as_of": "2026-12-30T15:30:00+08:00",
+    "room_id": 5167
+  },
+  "current": {
+    "occupied": 1,
+    "capacity": 2,
+    "occupancy_rate": 0.5
+  },
+  "summary": {
+    "reservations_count": 3,
+    "study_minutes": 90,
+    "no_show_count": 1,
+    "signed": 2,
+    "eligible": 3,
+    "attendance_rate": 0.6666666666666666
+  },
+  "days": [
+    {
+      "day": "2026-12-24",
+      "reservations_count": 0,
+      "study_minutes": 0,
+      "no_show_count": 0,
+      "signed": 0,
+      "eligible": 0,
+      "attendance_rate": null
+    },
+    {
+      "day": "2026-12-25",
+      "reservations_count": 0,
+      "study_minutes": 0,
+      "no_show_count": 0,
+      "signed": 0,
+      "eligible": 0,
+      "attendance_rate": null
+    },
+    {
+      "day": "2026-12-26",
+      "reservations_count": 0,
+      "study_minutes": 0,
+      "no_show_count": 0,
+      "signed": 0,
+      "eligible": 0,
+      "attendance_rate": null
+    },
+    {
+      "day": "2026-12-27",
+      "reservations_count": 0,
+      "study_minutes": 0,
+      "no_show_count": 0,
+      "signed": 0,
+      "eligible": 0,
+      "attendance_rate": null
+    },
+    {
+      "day": "2026-12-28",
+      "reservations_count": 0,
+      "study_minutes": 0,
+      "no_show_count": 0,
+      "signed": 0,
+      "eligible": 0,
+      "attendance_rate": null
+    },
+    {
+      "day": "2026-12-29",
+      "reservations_count": 0,
+      "study_minutes": 0,
+      "no_show_count": 0,
+      "signed": 0,
+      "eligible": 0,
+      "attendance_rate": null
+    },
+    {
+      "day": "2026-12-30",
+      "reservations_count": 3,
+      "study_minutes": 90,
+      "no_show_count": 1,
+      "signed": 2,
+      "eligible": 3,
+      "attendance_rate": 0.6666666666666666
+    }
+  ],
+  "top_seats": [
+    {
+      "rank": 1,
+      "room_id": 5167,
+      "room_name": "静思自习室",
+      "seat_id": 15030,
+      "seat_number": "A01",
+      "count": 2
+    },
+    {
+      "rank": 2,
+      "room_id": 5167,
+      "room_name": "静思自习室",
+      "seat_id": 15031,
+      "seat_number": "A02",
+      "count": 1
+    }
+  ],
+  "unused_seats": [],
+  "heatmap": {
+    "unit": "seat_minutes",
+    "cells": [
+      {
+        "weekday": 1,
+        "hour": 0,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 1,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 2,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 3,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 4,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 5,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 6,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 7,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 8,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 9,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 10,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 11,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 12,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 13,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 14,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 15,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 16,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 17,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 18,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 19,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 20,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 21,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 22,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 1,
+        "hour": 23,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 0,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 1,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 2,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 3,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 4,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 5,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 6,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 7,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 8,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 9,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 10,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 11,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 12,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 13,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 14,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 15,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 16,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 17,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 18,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 19,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 20,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 21,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 22,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 2,
+        "hour": 23,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 0,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 1,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 2,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 3,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 4,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 5,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 6,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 7,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 8,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 9,
+        "seat_minutes": 30
+      },
+      {
+        "weekday": 3,
+        "hour": 10,
+        "seat_minutes": 60
+      },
+      {
+        "weekday": 3,
+        "hour": 11,
+        "seat_minutes": 60
+      },
+      {
+        "weekday": 3,
+        "hour": 12,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 13,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 14,
+        "seat_minutes": 60
+      },
+      {
+        "weekday": 3,
+        "hour": 15,
+        "seat_minutes": 60
+      },
+      {
+        "weekday": 3,
+        "hour": 16,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 17,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 18,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 19,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 20,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 21,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 22,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 3,
+        "hour": 23,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 0,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 1,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 2,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 3,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 4,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 5,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 6,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 7,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 8,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 9,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 10,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 11,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 12,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 13,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 14,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 15,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 16,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 17,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 18,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 19,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 20,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 21,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 22,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 4,
+        "hour": 23,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 0,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 1,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 2,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 3,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 4,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 5,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 6,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 7,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 8,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 9,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 10,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 11,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 12,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 13,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 14,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 15,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 16,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 17,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 18,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 19,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 20,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 21,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 22,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 5,
+        "hour": 23,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 0,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 1,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 2,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 3,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 4,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 5,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 6,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 7,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 8,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 9,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 10,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 11,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 12,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 13,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 14,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 15,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 16,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 17,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 18,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 19,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 20,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 21,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 22,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 6,
+        "hour": 23,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 0,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 1,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 2,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 3,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 4,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 5,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 6,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 7,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 8,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 9,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 10,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 11,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 12,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 13,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 14,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 15,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 16,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 17,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 18,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 19,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 20,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 21,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 22,
+        "seat_minutes": 0
+      },
+      {
+        "weekday": 7,
+        "hour": 23,
+        "seat_minutes": 0
+      }
+    ]
+  }
+}
+
+SECTION admin-heatmap-a16 (GET /api/admin/heatmap) status=200; cells=168; total=270; same_as_dashboard=true
+
+SECTION admin-long-room-header (GET dashboard room_id=5168 include_heatmap=false) status=200; heatmap_absent=true; room_name=东区研修长廊·靠窗静音自习区（跨学院共享自习空间）
+
+SECTION student-s1 (GET /api/me/statistics?from=2026-12-01&to=2026-12-30) status=200
+{
+  "meta": {
+    "from": "2026-12-01",
+    "to": "2026-12-30",
+    "timezone": "Asia/Shanghai",
+    "as_of": "2026-12-30T15:30:00+08:00",
+    "room_id": null
+  },
+  "summary": {
+    "study_minutes": 90,
+    "study_days": 1,
+    "completed_count": 1,
+    "no_show_count": 0
+  },
+  "days": [
+    {
+      "day": "2026-12-01",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-02",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-03",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-04",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-05",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-06",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-07",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-08",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-09",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-10",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-11",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-12",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-13",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-14",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-15",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-16",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-17",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-18",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-19",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-20",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-21",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-22",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-23",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-24",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-25",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-26",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-27",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-28",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-29",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-30",
+      "study_minutes": 90,
+      "completed_count": 1,
+      "no_show_count": 0
+    }
+  ],
+  "sessions": [
+    {
+      "reservation_id": 27711,
+      "day": "2026-12-30",
+      "room_id": 5167,
+      "room_name": "静思自习室",
+      "seat_number": "A02",
+      "start_time": "2026-12-30T09:30:00+08:00",
+      "end_time": "2026-12-30T11:00:00+08:00",
+      "study_minutes": 90
+    }
+  ]
+}
+
+SECTION student-s2 (GET /api/me/statistics?from=2026-12-01&to=2026-12-30) status=200
+{
+  "meta": {
+    "from": "2026-12-01",
+    "to": "2026-12-30",
+    "timezone": "Asia/Shanghai",
+    "as_of": "2026-12-30T15:30:00+08:00",
+    "room_id": null
+  },
+  "summary": {
+    "study_minutes": 0,
+    "study_days": 0,
+    "completed_count": 0,
+    "no_show_count": 1
+  },
+  "days": [
+    {
+      "day": "2026-12-01",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-02",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-03",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-04",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-05",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-06",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-07",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-08",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-09",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-10",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-11",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-12",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-13",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-14",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-15",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-16",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-17",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-18",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-19",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-20",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-21",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-22",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-23",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-24",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-25",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-26",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-27",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-28",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-29",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 0
+    },
+    {
+      "day": "2026-12-30",
+      "study_minutes": 0,
+      "completed_count": 0,
+      "no_show_count": 1
+    }
+  ],
+  "sessions": []
+}
+
+SECTION real-http-negative-cases
+anonymous dashboard: status=401 code=UNAUTHENTICATED message=请先登录
+student dashboard: status=403 code=FORBIDDEN message=权限不足
+admin me statistics: status=403 code=FORBIDDEN message=权限不足
+unknown room: status=404 code=NOT_FOUND message=空间不存在
+zero room_id: status=422 code=VALIDATION_ERROR message=room_id 必须为正整数
+future date: status=422 code=VALIDATION_ERROR message=to 不得晚于上海今天
+unknown query key: status=422 code=VALIDATION_ERROR message=未知查询参数
+
+API_A16_ASSERTIONS=PASS

@@ -1,0 +1,11 @@
+loading-state: {"href":"http://127.0.0.1:5173/admin/statistics?from=2026-12-01&to=2026-12-30&room_id=5167","loadingText":"正在读取运营统计…","cardsHidden":true,"controlsPresent":true}
+network-error: {"href":"http://127.0.0.1:5173/admin/statistics?from=2026-12-01&to=2026-12-30&room_id=5167","title":"运营统计暂时不可用","message":"无法连接统计服务，请检查网络后重试。","retry":"重新加载","cardsHidden":true,"controlsPresent":true}
+network-retry-recovered: {"href":"http://127.0.0.1:5173/admin/statistics?from=2026-12-01&to=2026-12-30&room_id=5167&day=2026-12-30","sub":"12 月 1 日 — 12 月 30 日 · 截至 15:30","bars":30}
+missing-heatmap-always: {"href":"http://127.0.0.1:5173/admin/statistics?from=2026-12-24&to=2026-12-30&room_id=5167","calls":2,"title":"运营统计暂时不可用","message":"统计数据不一致，请稍后重试","cardsHidden":true}
+missing-heatmap-once: {"href":"http://127.0.0.1:5173/admin/statistics?from=2026-12-01&to=2026-12-30&room_id=5167&day=2026-12-30","calls":2,"sub":"12 月 1 日 — 12 月 30 日 · 截至 15:30","bars":30,"errors":[]}
+forbidden-403: {"href":"http://127.0.0.1:5173/admin/statistics?from=2026-12-24&to=2026-12-30&room_id=5167","title":"无权查看运营分析","message":"无权查看运营分析","retryButtons":[],"link":"返回工作台"}
+stale-success-discarded: {"href":"http://127.0.0.1:5173/admin/statistics?from=2026-12-24&to=2026-12-30&room_id=5167&day=2026-12-30","sub":"12 月 24 日 — 12 月 30 日 · 截至 15:30","bars":7}
+stale-401-discarded: {"href":"http://127.0.0.1:5173/admin/statistics?from=2026-12-24&to=2026-12-30&room_id=5167&day=2026-12-30","sub":"12 月 24 日 — 12 月 30 日 · 截至 15:30","cards":true,"errors":[]}
+current-valid-401: {"href":"http://127.0.0.1:5173/login?redirect=/admin/statistics?from=2026-12-01%26to=2026-12-30%26room_id=5167&reason=expired","path":"/login","reason":"expired","notice":"会话已过期，请重新登录。","errors":[]}
+final-page-errors: []
+RESULT: PASS

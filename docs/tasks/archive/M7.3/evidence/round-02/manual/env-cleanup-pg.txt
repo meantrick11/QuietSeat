@@ -1,0 +1,4 @@
+M7.3 POSTGRESQL CLEANUP
+pg_ctl stop -m fast executed after all DB evidence collected
+Get-Process postgres: none
+netstat port 5432 LISTENING: none

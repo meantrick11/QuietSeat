@@ -1,0 +1,45 @@
+▶ 统计 API 客户端复用 suppressUnauthorized
+  ✔ 统计请求 401 不触发全局 unauthorizedHandler，仍抛出 ApiError (17.7852ms)
+  ✔ dashboard 固定同请求 include_heatmap=true 且相对路径 (0.6777ms)
+✔ 统计 API 客户端复用 suppressUnauthorized (19.1156ms)
+▶ 统计请求协调、迟到响应与迟到 401 隔离
+  ✔ 账号切换后迟到成功与迟到 401 均丢弃，当前有效 401 不被吞掉 (1.0925ms)
+  ✔ 同账号筛选切换后旧普通错误/401 丢弃，新请求仍可成功 (0.4904ms)
+  ✔ 403/404/网络错误不自动重读，页面卸载后迟到响应不更新状态 (0.4811ms)
+  ✔ 响应一致性失败最多完整重读一次，第二次合法则成功、仍非法则脱敏错误 (0.3513ms)
+✔ 统计请求协调、迟到响应与迟到 401 隔离 (2.6867ms)
+▶ 统计错误码分流
+  ✔ 422 与 500 STATISTICS_INCONSISTENT 直接进入明确错误状态且不自动重读 (0.2395ms)
+✔ 统计错误码分流 (0.3302ms)
+▶ 管理端房间列表请求身份与生命周期隔离
+  ✖ 全部分页请求：迟到 401 在卸载/切号后解析不得触发全局 unauthorizedHandler (5.1778ms)
+✖ 管理端房间列表请求身份与生命周期隔离 (5.2843ms)
+ℹ tests 8
+ℹ suites 4
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139.4713
+
+✖ failing tests:
+
+test at tests\statisticsRequest.test.ts:292:3
+✖ 全部分页请求：迟到 401 在卸载/切号后解析不得触发全局 unauthorizedHandler (5.1778ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/statisticsRequest.test.ts:331:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

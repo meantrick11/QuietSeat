@@ -37,6 +37,12 @@ const router = createRouter({
       meta: { requiresAuth: true, roles: ['STUDENT'] },
     },
     {
+      path: '/statistics',
+      name: 'statistics',
+      component: () => import('../views/student/StudyStatistics.vue'),
+      meta: { requiresAuth: true, roles: ['STUDENT'] },
+    },
+    {
       path: '/reservations/:id',
       name: 'reservation-detail',
       component: () => import('../views/student/ReservationDetailView.vue'),
@@ -52,6 +58,7 @@ const router = createRouter({
         { path: 'rooms', name: 'admin-rooms', component: () => import('../views/admin/AdminRooms.vue') },
         { path: 'rooms/:id', name: 'admin-room-detail', component: () => import('../views/admin/AdminRoomDetail.vue') },
         { path: 'reservations', name: 'admin-reservations', component: () => import('../views/admin/AdminReservations.vue') },
+        { path: 'statistics', name: 'admin-statistics', component: () => import('../views/admin/AdminStatistics.vue') },
         { path: 'users', name: 'admin-users', component: () => import('../views/admin/AdminUsers.vue') },
         { path: 'violations', name: 'admin-violations', component: () => import('../views/admin/AdminViolations.vue') },
         { path: 'audit-logs', name: 'admin-audit-logs', component: () => import('../views/admin/AdminAuditLogs.vue') },

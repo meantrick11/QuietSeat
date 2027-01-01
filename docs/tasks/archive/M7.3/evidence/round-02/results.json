@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "真实回环固定时钟 uvicorn（127.0.0.1:8000，T=2026-12-30T15:30:00+08:00）A16 夹具空间 5167：dashboard?include_heatmap=true 200 且 current 1/2/0.5、summary 3/90/1/2/3/66.7%、7 天覆盖、top A01=2/A02=1、168 格热力 5 个非零格 30/60/60/60/60 合计 270、unused=[]；独立 heatmap 与 dashboard 一致；学生 S1 90 分钟/1 天/1 场/1 明细，S2 0/0/0/违约 1 且 sessions=[]；真实 HTTP 匿名 401、学生访问管理端 403、管理员访问个人统计 403、未知空间 999999 404、room_id=0/未来日期/未知参数 422 VALIDATION_ERROR；脚本独立断言 API_A16_ASSERTIONS=PASS，无 Cookie/令牌/口令输出（见 manual/api-a16.txt）。",
+    "evidence": "manual/api-a16.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 5224ms",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "授权 quietseat_test 唯一标记 m739a515d7c 固定夹具（空间 5167 静思自习室 A01/A02，辅助长名称空间 5168）；database/examples/statistics.sql 对 S1/rid=5167/d1=2026-12-24..30 输出 Q1 1/2=0.5、Q2 2026-12-30 3/90/1/2/3/0.666… 其余 6 天 0、Q3 90 分钟 1 场与预约 27711 A02 09:30–11:00、Q4 168 格 5 个非零 30/60/60/60/60 合计 270、Q5 A01=2/A02=1、Q6/Q7 0；S2 SQL 显示 0 分钟/0 完成且 12-30 no_show=1。夹具清理先保留 other 用户会话（other_session_preserved=true）再清除 other，views_digest 稳定数据/对象段清理后与基线一致（DIGEST_STABLE_MATCH=true），最终基线 users=302、study_rooms=5、seats=216、room_schedules=35、room_closures=0、reservations=10000、violations=800、audit_logs=0、sessions=0，4 正式视图/10 触发器保留、marker 残留 0；临时回环服务与 PostgreSQL 已停止（见 manual/db-a16-sql-s1.txt、db-a16-sql-s2.txt、db-cleanup.txt、db-digest-*.txt、env-cleanup*.txt）。",
+    "evidence": "manual/db-a16-sql-s1.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 203511ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 193ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "冻结源码后 round-02 真实 ego-browser 固定测试时钟（2026-12-30T15:30:00+08:00）与真实回环 API/Vite 两轮视觉证据：第一轮 5 张 ui-round1-*.png 与记录（发现并修复卡片等高、320px 标题/插画间距、热力首列遮挡滚动、长名称省略；round-01 因移动触控 40/43/30px 不达标按失败轮保留），round-02 36 张 PNG 实际像素与五视口一致（ui-evidence-index.txt）。A16 DOM 与 SQL/API 一致：管理端 50%/3/66.7%/1.5 小时(90 分钟)/热门 A01=2,A02=1/热力 10:00 60 座分钟且最大值 60/未预约 0；学生 S1 1 小时 30 分/1 天/1 场/日均 90 分钟与明细 90 分钟/常去空间 90 分钟；S2 0 分钟/0 天/0 场/违约 1 场（徽标与空态可见）且无 NaN/Infinity。五视口 1440/1024/768/390/320 双端无页面横滚、无控制台错误，热力首列 sticky，390/320 首可见小时 08 且步进 44px 更新读数，移动端 controlsBelow44=[]，390 学生 Hero 无重叠、标题单行、日历格≥44px；键盘日历/热力/趋势与弹窗 Esc 焦点归还通过；受控 fetch 替身验证加载/断网错误重试/缺 heatmap 最多 2 次读后脱敏错误与一次恢复/403 无重试/迟到成功与迟到 401 丢弃/当前 401 过期跳转/S1→S2 旧 401 不误清 S2；S3 长房间名换行、闰日 2024-02-29/跨月范围/零数据通过（见 manual/ui-admin-visual.txt、ui-admin-faults.txt、ui-student.txt、ui-auth-late401.txt、ui-round1-summary.txt、ui-evidence-index.txt 及全部 PNG）。",
+    "evidence": "manual/ui-admin-a16-1440x900.png"
+  }
+}

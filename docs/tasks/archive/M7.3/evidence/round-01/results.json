@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "NOT_RUN",
+    "actual": "",
+    "evidence": ""
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 5173ms",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "NOT_RUN",
+    "actual": "",
+    "evidence": ""
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 265937ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 198ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "NOT_RUN",
+    "actual": "",
+    "evidence": ""
+  }
+}

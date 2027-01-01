@@ -26,10 +26,11 @@ export const SESSION_HINT_KEY = 'quietseat.session.active'
 export const INITIAL_AUTH_SNAPSHOT: AuthSnapshot = { status: 'unknown', user: null, notice: 'none' }
 
 const ALLOWED_REDIRECT_PATHS = new Set(['/home', '/explore'])
-const ALLOWED_QUERY_KEYS = new Set(['date', 'start', 'end', 'q', 'power', 'window', 'quiet', 'from', 'tab', 'highlight', 'reselect'])
+const ALLOWED_QUERY_KEYS = new Set(['date', 'start', 'end', 'q', 'power', 'window', 'quiet', 'from', 'to', 'day', 'tab', 'highlight', 'reselect'])
 
 function isAllowedPath(pathname: string): boolean {
   if (ALLOWED_REDIRECT_PATHS.has(pathname)) return true
+  if (pathname === '/statistics') return true
   if (/^\/rooms\/[1-9]\d*$/.test(pathname)) return true
   if (pathname === '/reservations') return true
   return /^\/reservations\/[1-9]\d*$/.test(pathname)

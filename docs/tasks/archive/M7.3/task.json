@@ -1,0 +1,172 @@
+{
+  "id": "M7.3",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m7.3-statistics-ui",
+  "base": "06b0f4071eae49801e2d38f60dee84227ed1d96d",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2",
+    "M4.3",
+    "M4.4",
+    "M5.1",
+    "M5.2",
+    "M5.3",
+    "M5.4",
+    "M6.1",
+    "M6.2",
+    "M6.3",
+    "M7.1",
+    "M7.2"
+  ],
+  "required": [
+    "api",
+    "build",
+    "db",
+    "regression",
+    "static",
+    "ui"
+  ],
+  "round": 3,
+  "history": [
+    {
+      "time": "2027-01-01T04:15:47+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "M7.2 已验收、推送、集成、发布并归档，按用户要求创建 M7.3 独立任务分支并仅准备实施计划。"
+    },
+    {
+      "time": "2027-01-01T04:19:11+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T07:23:14+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "批准 M7.3 实施计划，附带四项限定修订：一、统计请求优先使用 suppressUnauthorized 与账号代次/请求版本校验，迟到 401 不清除新会话，仅当前有效会话真实 401 触发现行认证处理；二、响应应用前校验 meta 与冻结上下文，补充等量变化、同名座号、旧选中日/热力格/弹窗残留反例，并保留缺 heatmap 最多一次重读后显式报错；三、统一 A16 受控时钟 2026-12-30T15:30:00+08:00、管理端 2026-12-24..12-30 七天、学生月历 2026-12-01..12-30，核对 S2 no_show_count=1、整月常去空间与零学习日不出现 NaN/Infinity；四、严格两轮视觉验证与五视口/交互基线，不新增依赖。修订不扩大范围且校验通过后按预授权直接 start。"
+    },
+    {
+      "time": "2027-01-01T07:24:28+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T07:25:11+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "批准 M7.3 实施计划，附带以下四项限定修订。先按 Harness 执行 revise，完成限定修订，重新运行 plan 与 summary。校验通过且未扩大范围后，允许依据本次预授权直接 start 实施，无需再次等待审批。"
+    },
+    {
+      "time": "2027-01-01T08:04:27+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T08:16:11+00:00",
+      "action": "fail",
+      "status": "FAILED",
+      "reason": "正式轮次采集学生端五视口证据时发现 390/320px 月份切换按钮 40px、日历格 43px 与指标说明链接 30px 低于 AC08 的 44px 触控门槛；CSS 提高到 44px 后需重跑完整回归与人工证据，保留 round-01 自动项为失败轮。",
+      "number": 1,
+      "sealed": "97ce52e29f39cdf6b4548ec6a25fa0f6644216d8f8285295ede73f088d5b8b47"
+    },
+    {
+      "time": "2027-01-01T08:16:38+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": "已提高移动端月份切换按钮、日历格与指标说明链接触控高度到 44px，重新执行完整回归与两轮证据采集。"
+    },
+    {
+      "time": "2027-01-01T08:17:19+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T08:37:12+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T08:37:48+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T08:51:42+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "Codex 复核发现 P1 管理端房间列表 fetchAllAdminRooms 未纳入统计身份隔离可导致迟到 401 在新账号触发全局 unauthorizedHandler；P2 学生月度范围允许跨月/不完整月份导致月份标题、日历与统计范围不一致；要求限定返工并补充 168 格逐坐标对账、两轮视觉区分与浏览器前进后退验证。",
+      "number": 2,
+      "sealed": "a9228f69b040bfed9b879cfcfa9af77c27a6184b01556fdbf37b240e8726f9cb"
+    },
+    {
+      "time": "2027-01-01T08:52:11+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": "按用户限定范围修复 P1/P2，补充 168 格逐坐标对账、两轮截图说明、前进后退验证与必要五视口复核，保留既有 155 项前端与 130 项后端并新增反例。"
+    },
+    {
+      "time": "2027-01-01T09:02:13+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T09:20:59+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T09:21:16+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-01T09:29:20+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M7.3，允许提交并推送任务分支。批准 M7.3 合入 develop。批准 M7.3 推送 develop。",
+      "number": 3,
+      "sealed": "fbcdccdbc9b75eafcf10d3002973d0568c7e3f52b9a01d25d937cc789740ee3e"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "plan_hash": "27d69f3c408bd3350cb7f486d9000e6b69758cda42a39df59dca6bf3ac855e01",
+  "snapshot": "e3d47509a3ce7128f545269e409cec3a01c117d0ca468dbd9b2b7bfe9b7d6f61"
+}

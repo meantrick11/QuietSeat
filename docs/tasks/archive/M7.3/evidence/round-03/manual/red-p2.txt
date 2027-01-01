@@ -1,0 +1,102 @@
+▶ 统计日期与月历逻辑
+  ✔ 按上海自然日生成学生/管理员默认范围与月份范围 (0.9799ms)
+  ✔ 校验日期范围跨度、逆序、未来与非法日期 (0.1879ms)
+  ✔ 月历周一开头、空白补位并包含闰日 (0.2115ms)
+✔ 统计日期与月历逻辑 (2.0023ms)
+▶ 格式化、热力分档与汇总逻辑
+  ✔ 百分比最多一位小数、零分母暂无数据、零学习日不产生 NaN/Infinity (0.2715ms)
+  ✔ 热力图按当前最大值分五档且 0 单独一档，坐标与等量换格可追踪 (0.3533ms)
+  ✔ 默认热力格取首个最大值，坐标移动与旧选择失效可回退 (0.3902ms)
+  ✔ 常去空间按整月 sessions 汇总，同值按 room_id 排序，不依赖选中日 (0.1846ms)
+  ✔ 初始选中日与同名座号跨房标识稳定 (0.1908ms)
+✔ 格式化、热力分档与汇总逻辑 (1.6355ms)
+▶ 响应一致性与 A16 独立预期
+  ✔ 合法 A16 dashboard 7 天响应通过校验，S2 零完成但 no_show_count=1 通过 (0.7118ms)
+  ✔ 拒绝 meta 上下文不符、缺失 heatmap 与非法/等量篡改结构 (1.8151ms)
+  ✔ 学生 sessions 与逐日分钟/完成场次不一致时拒绝 (0.2058ms)
+✔ 响应一致性与 A16 独立预期 (2.8843ms)
+▶ URL 状态、辅助汇总与重定向白名单
+  ✔ 学生与管理员查询解析默认值、恢复合法参数并标记非法参数 (0.3109ms)
+  ✔ 选中日失效、跨月闰日、时间格式与未预约分组稳定 (0.4131ms)
+  ✔ 学生统计重定向白名单仅放开 /statistics 与受控查询键 (0.282ms)
+✔ URL 状态、辅助汇总与重定向白名单 (1.1023ms)
+▶ 学生月度统计范围规范化
+  ✖ 当前月与历史月收敛为完整自然月或当月首日至今天 (0.8945ms)
+  ✖ 跨月与跨年按结束日期所在月规范化，闰月使用 29 天 (0.2298ms)
+  ✔ 管理端自定义区间保持跨月与部分月份不被学生规则改写 (0.0725ms)
+✖ 学生月度统计范围规范化 (1.3301ms)
+ℹ tests 17
+ℹ suites 5
+ℹ pass 15
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.8892
+
+✖ failing tests:
+
+test at tests\statisticsLogic.test.ts:337:3
+✖ 当前月与历史月收敛为完整自然月或当月首日至今天 (0.8945ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      day: null,
+  +   from: '2026-12-05',
+  +   hadInvalid: false,
+  +   to: '2026-12-10'
+  -   from: '2026-12-01',
+  -   hadInvalid: true,
+  -   to: '2026-12-30'
+    }
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/statisticsLogic.test.ts:338:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { from: '2026-12-05', to: '2026-12-10', day: null, hadInvalid: false },
+    expected: { from: '2026-12-01', to: '2026-12-30', day: null, hadInvalid: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\statisticsLogic.test.ts:361:3
+✖ 跨月与跨年按结束日期所在月规范化，闰月使用 29 天 (0.2298ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      day: '2026-12-05',
+  +   from: '2026-11-25',
+  +   hadInvalid: false,
+  +   to: '2026-12-05'
+  -   from: '2026-12-01',
+  -   hadInvalid: true,
+  -   to: '2026-12-30'
+    }
+
+      at TestContext.<anonymous> (file:///D:/%E5%AD%94%E5%BA%B6/college/%E5%A4%A7%E4%B8%89/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%8E%9F%E7%90%86%E5%92%8C%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C/finalwork/quietseat-g06/frontend/tests/statisticsLogic.test.ts:362:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { from: '2026-11-25', to: '2026-12-05', day: '2026-12-05', hadInvalid: false },
+    expected: { from: '2026-12-01', to: '2026-12-30', day: '2026-12-05', hadInvalid: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

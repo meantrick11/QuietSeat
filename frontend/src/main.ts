@@ -7,6 +7,7 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/components.css'
 import './styles/admin.css'
+import './styles/statistics.css'
 
 setUnauthorizedHandler(() => {
   const expired = handleUnauthorized()

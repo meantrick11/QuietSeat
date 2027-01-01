@@ -7,12 +7,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import admin, auth, reservations, rooms
+from app.api import admin, auth, reservations, rooms, statistics
 from app.services import expiry as expiry_service
 from app.services.admin import AdminError
 from app.services.auth import AuthError
 from app.services.reservations import ReservationError
 from app.services.rooms import RoomQueryError
+from app.services.statistics import StatisticsError
 
 
 def health() -> dict[str, str]:
@@ -53,7 +54,12 @@ def create_app() -> FastAPI:
     app.include_router(admin.router, prefix="/api")
     app.include_router(rooms.router, prefix="/api")
     app.include_router(reservations.router, prefix="/api")
+    app.include_router(statistics.router, prefix="/api")
     app.add_api_route("/api/health", health, methods=["GET"], tags=["系统"])
+
+    @app.exception_handler(StatisticsError)
+    async def statistics_error_handler(request: Request, exc: StatisticsError) -> JSONResponse:
+        return JSONResponse(status_code=exc.status_code, content={"code": exc.code, "message": exc.message})
 
     @app.exception_handler(AdminError)
     async def admin_error_handler(request: Request, exc: AdminError) -> JSONResponse:

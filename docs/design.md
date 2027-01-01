@@ -1,6 +1,6 @@
 # 系统设计与接口约定
 
-已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability，预约接口 POST /api/reservations、GET /api/reservations、GET /api/reservations/{id}、POST /api/reservations/{id}/cancel、POST /api/reservations/{id}/check-in、POST /api/reservations/{id}/check-out，M6.1 管理端 `/api/admin/*` 后端接口（详见管理端接口与并发控制），以及 M6.2 管理员只读审计查询 GET /api/admin/audit-logs 与 GET /api/admin/violations（详见审计触发器与可信边界）。管理端界面与审计查询已由 M6.2/M6.3 实现；M7.1 已提供统计数据库视图，统计查询/API 与页面分别留待 M7.2/M7.3。
+已实现的 API 为 GET /api/health、认证接口 POST /api/auth/login、POST /api/auth/logout、GET /api/auth/me，房间只读接口 GET /api/rooms、GET /api/rooms/{id}、GET /api/rooms/{id}/schedule、GET /api/rooms/{id}/seats、GET /api/rooms/{id}/availability，预约接口 POST /api/reservations、GET /api/reservations、GET /api/reservations/{id}、POST /api/reservations/{id}/cancel、POST /api/reservations/{id}/check-in、POST /api/reservations/{id}/check-out，M6.1 管理端 `/api/admin/*` 后端接口（详见管理端接口与并发控制），以及 M6.2 管理员只读审计查询 GET /api/admin/audit-logs 与 GET /api/admin/violations（详见审计触发器与可信边界）。管理端界面与审计查询已由 M6.2/M6.3 实现；M7.1 已提供统计数据库视图，M7.2 已提供只读统计 SQL 示例与 `/api/me/statistics`、`/api/admin/dashboard`、`/api/admin/heatmap` 接口，M7.3 页面与完整 UI 三方对账留待后续。
 
 ## 数据流
 
@@ -109,7 +109,17 @@ database/04_views.sql 定义四个只读普通视图，由 init.sql 在 05_funct
 - v_user_study_stats：每学生每上海日一行，稀疏聚合非取消预约数、完成/违约场次与完成分钟；仅取消日保留计数/分钟为 0 的行，无预约日缺行，补零由 M7.2 查询负责。
 - v_daily_room_stats：每空间每上海日一行，稀疏聚合非取消预约数、取消数、完成/违约场次与完成分钟；仅取消日保留行，无预约日缺行，不存签到率、上座率或容量。
 
-A16 四条固定明细可推导当前上座 1/2、签到 2/3、完成 90 分钟与预约覆盖 270 座分钟，属于下游可推导性验证；M7.2 的日期补零、时段交集、排名/未预约查询与 `/api/me/statistics`、`/api/admin/dashboard`、`/api/admin/heatmap`，以及 M7.3 的页面与完整 A16 三方对账不在 M7.1 范围。
+A16 四条固定明细可推导当前上座 1/2、签到 2/3、完成 90 分钟与预约覆盖 270 座分钟，属于下游可推导性验证；M7.2 已在 SQL/API 层按固定夹具对账，M7.3 页面与完整 A16 三方对账仍留待后续。
+
+## 统计 SQL 与只读 API（M7.2）
+
+database/examples/statistics.sql 提供 Q1–Q7 只读参数化示例（`d1/d2/rid/uid/at`，`rid=0` 仅示例内部表示全部），单事务 `REPEATABLE READ READ ONLY` 执行；应用使用 Psycopg 绑定参数，不直接执行 psql 变量文件，Q7 全历史从未预约只在示例 SQL 与测试中交付，不新增 HTTP 字段。
+
+- `GET /api/me/statistics`（STUDENT 本人）：必填 `from/to`；返回 `meta`（from、to、timezone、as_of、room_id=null）、`summary{study_minutes,study_days,completed_count,no_show_count}`、按日补零的 `days[{day,study_minutes,completed_count,no_show_count}]` 与仅本人 `COMPLETED` 的 `sessions[{reservation_id,day,room_id,room_name,seat_number,start_time,end_time,study_minutes}]`；`study_days` 只计学习分钟大于 0 的天，0 分钟完成计完成场次，S2 的一条 NO_SHOW 计 `no_show_count=1` 且 `sessions=[]`。
+- `GET /api/admin/dashboard`（ADMIN）：必填 `from/to`，可选正整数 `room_id` 与 `include_heatmap=true`；返回 `meta`、`current{occupied,capacity,occupancy_rate}`、`summary{reservations_count,study_minutes,no_show_count,signed,eligible,attendance_rate}`、零填充 `days`、`top_seats` 与 `unused_seats`，启用 `include_heatmap` 时在同一快照附 `heatmap`。
+- `GET /api/admin/heatmap`（ADMIN）：必填 `from/to` 与可选 `room_id`；返回 `meta` 与 `heatmap{unit:"seat_minutes",cells:[{weekday,hour,seat_minutes}]}` 168 格，与 dashboard 复用同一仓储查询，但独立 HTTP 请求拥有自己的快照，不承诺与先前 dashboard 在并发写入下完全一致。
+
+所有接口只读 GET，沿用会话 Cookie、`{code,message}` 错误体与既有认证：匿名/失效/停用 401，角色越权 403，学生不能在 SQL 之外读取他人数据，管理员响应不返回学生身份、密码、会话或审计 JSON；`from/to` 必须为合法 `YYYY-MM-DD` 成对日期、区间 1–31 天、不倒序且上界不晚于采样时点 T 的上海今天；未知/重复/越权查询参数、`user_id`、`as_of`、`room_id=0`、非法布尔均返回 422，合法但不存在的空间返回 404。`room_id` 在转入整数前校验 `1–9223372036854775807` 范围内的纯数字与 19 位长度上限，最大值接受后按资源存在性返回 404，最大值加一、20 位或超长数字串及非数字均在任何统计仓储调用前返回 422 `VALIDATION_ERROR`。服务端每次请求只采样一个带时区 T，鉴权使用独立连接后，统计服务在首条业务查询前设置 `REPEATABLE READ READ ONLY` 并在同一连接读取当前、趋势、排行、未预约与可选热力图；同请求指标不混时点，dashboard 附带的 heatmap 与当前/汇总/日期/排行/未预约同连接同快照同 T；独立 heatmap 请求不与其他请求共享快照。服务层在返回响应前以内存轻量校验检查 current occupied/capacity 非负且 occupied 不超 capacity、signed/eligible 非负且 signed 不超 eligible、days 完整覆盖区间且无重复有序、heatmap 168 个唯一合法坐标和非负整数分钟、个人完成明细与逐日/汇总分钟和场次一致、汇总与逐日计数一致及零分母为 `null`；内部数据不一致时返回 500 `STATISTICS_INCONSISTENT` 与脱敏消息“统计数据不一致，请稍后重试”，不强制修正、不静默补零，也不额外查询数据库。Q1 使用当前启用容量叠加周计划与闭馆及 CHECKED_IN 实际占用，不把 `get_available_seats` 当分母；Q2 分开聚合日统计与签到分母后按日连接，跨日/跨房先汇总分子分母再相除；Q4 用半开小时交集累加 168 格座分钟；Q5 使用 `dense_rank` 并按稳定键截断前 5 行；Q6 包含停用/维修座位且排除取消。比例在分母为 0 时返回 `null`，分子 0 且分母正时为 0，缺日补零；`meta` 使用 `Asia/Shanghai` 与带偏移 ISO 时间点，计数与分钟为整数。
 
 ## 状态机与更新时间触发器
 

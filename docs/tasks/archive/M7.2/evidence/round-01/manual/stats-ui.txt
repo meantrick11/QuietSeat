@@ -1,0 +1,28 @@
+{
+  "admin": {
+    "url": "/admin",
+    "title": "QuietSeat 静座 · 校园自习空间预约",
+    "innerWidth": 1440,
+    "innerHeight": 900,
+    "devicePixelRatio": 1.0000000298023224,
+    "scrollWidth": 1425,
+    "overflowX": false,
+    "hasWorkbench": true,
+    "hasRooms": true
+  },
+  "student": {
+    "url": "/home",
+    "title": "QuietSeat 静座 · 校园自习空间预约",
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "devicePixelRatio": 1.0000000298023224,
+    "scrollWidth": 390,
+    "overflowX": false,
+    "hasRooms": true,
+    "navText": "首页探索空间我的预约"
+  },
+  "adminErrors": 0,
+  "studentErrors": 0,
+  "logoutStatus": 200
+}
+[12 "quietseat-m72-smoke" closed]

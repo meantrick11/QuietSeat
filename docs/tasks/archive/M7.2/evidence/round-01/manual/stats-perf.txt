@@ -1,0 +1,177 @@
+Pager usage is off.
+=== EXPLAIN Q2 趋势聚合（2026-12-01..2026-12-30，全部空间，T=2026-12-30T15:30:00+08:00） ===
+                                                                                                                                                                QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Merge Left Join  (cost=988.12..991.08 rows=30 width=44) (actual time=12.311..12.728 rows=30.00 loops=1)
+   Merge Cond: (('2026-12-01'::date + g.i) = (((r_1.start_time AT TIME ZONE 'Asia/Shanghai'::text))::date))
+   Buffers: shared hit=603
+   ->  Merge Left Join  (cost=472.13..474.33 rows=30 width=28) (actual time=7.477..7.527 rows=30.00 loops=1)
+         Merge Cond: ((('2026-12-01'::date + g.i)) = v_daily_room_stats.study_date)
+         Buffers: shared hit=303
+         ->  Sort  (cost=1.04..1.11 rows=30 width=4) (actual time=0.023..0.024 rows=30.00 loops=1)
+               Sort Key: (('2026-12-01'::date + g.i))
+               Sort Method: quicksort  Memory: 25kB
+               ->  Function Scan on generate_series g  (cost=0.00..0.30 rows=30 width=4) (actual time=0.007..0.009 rows=30.00 loops=1)
+         ->  GroupAggregate  (cost=471.09..472.29 rows=32 width=28) (actual time=7.452..7.494 rows=25.00 loops=1)
+               Group Key: v_daily_room_stats.study_date
+               Buffers: shared hit=303
+               ->  Sort  (cost=471.09..471.17 rows=32 width=28) (actual time=7.442..7.450 rows=125.00 loops=1)
+                     Sort Key: v_daily_room_stats.study_date
+                     Sort Method: quicksort  Memory: 30kB
+                     Buffers: shared hit=303
+                     ->  Subquery Scan on v_daily_room_stats  (cost=468.13..470.29 rows=32 width=28) (actual time=6.300..7.429 rows=125.00 loops=1)
+                           Buffers: shared hit=303
+                           ->  GroupAggregate  (cost=468.13..469.97 rows=32 width=52) (actual time=6.298..7.418 rows=125.00 loops=1)
+                                 Group Key: s.room_id, (((r.start_time AT TIME ZONE 'Asia/Shanghai'::text))::date)
+                                 Buffers: shared hit=303
+                                 ->  Sort  (cost=468.13..468.21 rows=32 width=53) (actual time=6.258..6.348 rows=2980.00 loops=1)
+                                       Sort Key: s.room_id, (((r.start_time AT TIME ZONE 'Asia/Shanghai'::text))::date)
+                                       Sort Method: quicksort  Memory: 294kB
+                                       Buffers: shared hit=303
+                                       ->  Hash Join  (cost=6.86..467.33 rows=32 width=53) (actual time=0.796..5.632 rows=2980.00 loops=1)
+                                             Hash Cond: (r.seat_id = s.id)
+                                             Buffers: shared hit=300
+                                             ->  Seq Scan on reservations r  (cost=0.00..460.23 rows=32 width=49) (actual time=0.751..4.498 rows=2980.00 loops=1)
+                                                   Filter: ((((start_time AT TIME ZONE 'Asia/Shanghai'::text))::date >= '2026-12-01'::date) AND (((start_time AT TIME ZONE 'Asia/Shanghai'::text))::date <= '2026-12-30'::date))
+                                                   Rows Removed by Filter: 7020
+                                                   Buffers: shared hit=298
+                                             ->  Hash  (cost=4.16..4.16 rows=216 width=16) (actual time=0.034..0.036 rows=216.00 loops=1)
+                                                   Buckets: 1024  Batches: 1  Memory Usage: 19kB
+                                                   Buffers: shared hit=2
+                                                   ->  Seq Scan on seats s  (cost=0.00..4.16 rows=216 width=16) (actual time=0.007..0.022 rows=216.00 loops=1)
+                                                         Buffers: shared hit=2
+   ->  GroupAggregate  (cost=515.99..516.27 rows=10 width=20) (actual time=4.831..5.192 rows=25.00 loops=1)
+         Group Key: (((r_1.start_time AT TIME ZONE 'Asia/Shanghai'::text))::date)
+         Buffers: shared hit=300
+         ->  Sort  (cost=515.99..516.02 rows=10 width=13) (actual time=4.812..4.894 rows=2767.00 loops=1)
+               Sort Key: (((r_1.start_time AT TIME ZONE 'Asia/Shanghai'::text))::date)
+               Sort Method: quicksort  Memory: 183kB
+               Buffers: shared hit=300
+               ->  Hash Join  (cost=6.86..515.83 rows=10 width=13) (actual time=0.074..4.525 rows=2767.00 loops=1)
+                     Hash Cond: (r_1.seat_id = s_1.id)
+                     Buffers: shared hit=300
+                     ->  Seq Scan on reservations r_1  (cost=0.00..508.89 rows=10 width=25) (actual time=0.036..3.573 rows=2767.00 loops=1)
+                           Filter: ((status <> 'CANCELLED'::text) AND ((start_time + '00:15:00'::interval) <= '2026-12-30 15:30:00+08'::timestamp with time zone) AND (((start_time AT TIME ZONE 'Asia/Shanghai'::text))::date >= '2026-12-01'::date) AND (((start_time AT TIME ZONE 'Asia/Shanghai'::text))::date <= '2026-12-30'::date))
+                           Rows Removed by Filter: 7233
+                           Buffers: shared hit=298
+                     ->  Hash  (cost=4.16..4.16 rows=216 width=8) (actual time=0.030..0.032 rows=216.00 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 17kB
+                           Buffers: shared hit=2
+                           ->  Seq Scan on seats s_1  (cost=0.00..4.16 rows=216 width=8) (actual time=0.008..0.019 rows=216.00 loops=1)
+                                 Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=546
+ Planning Time: 2.246 ms
+ Execution Time: 13.035 ms
+(61 rows)
+
+=== EXPLAIN Q4 热力图（2026-12-01..2026-12-30，全部空间） ===
+                                                                                                                                                          QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1475.24..1475.66 rows=168 width=16) (actual time=39.668..39.676 rows=168.00 loops=1)
+   Sort Key: w.weekday, k.h
+   Sort Method: quicksort  Memory: 30kB
+   Buffers: shared hit=303
+   ->  Hash Right Join  (cost=1430.78..1469.03 rows=168 width=16) (actual time=39.583..39.634 rows=168.00 loops=1)
+         Hash Cond: ((((EXTRACT(isodow FROM ('2026-12-01'::date + g.i)))::integer) = w.weekday) AND (k_1.h = k.h))
+         Buffers: shared hit=300
+         ->  HashAggregate  (cost=1424.82..1439.22 rows=720 width=40) (actual time=39.538..39.560 rows=98.00 loops=1)
+               Group Key: (EXTRACT(isodow FROM ('2026-12-01'::date + g.i)))::integer, k_1.h
+               Batches: 1  Memory Usage: 73kB
+               Buffers: shared hit=300
+               ->  Nested Loop  (cost=7.54..1323.33 rows=2388 width=28) (actual time=15.603..34.463 rows=6960.00 loops=1)
+                     Join Filter: ((r.end_time > ((('2026-12-01'::date + g.i) + make_time(k_1.h, 0, '0'::double precision)) AT TIME ZONE 'Asia/Shanghai'::text)) AND (r.start_time < (((('2026-12-01'::date + g.i) + make_time(k_1.h, 0, '0'::double precision)) AT TIME ZONE 'Asia/Shanghai'::text) + '01:00:00'::interval)))
+                     Rows Removed by Join Filter: 59448
+                     Buffers: shared hit=300
+                     ->  Function Scan on generate_series k_1  (cost=0.00..0.24 rows=24 width=4) (actual time=0.004..0.007 rows=24.00 loops=1)
+                     ->  Materialize  (cost=7.54..447.26 rows=896 width=20) (actual time=0.004..0.278 rows=2767.00 loops=24)
+                           Storage: Memory  Maximum Storage: 162kB
+                           Buffers: shared hit=300
+                           ->  Hash Join  (cost=7.54..442.78 rows=896 width=20) (actual time=0.082..4.564 rows=2767.00 loops=1)
+                                 Hash Cond: (r.seat_id = s.id)
+                                 Buffers: shared hit=300
+                                 ->  Hash Join  (cost=0.68..433.53 rows=896 width=28) (actual time=0.046..4.229 rows=2767.00 loops=1)
+                                       Hash Cond: (((r.start_time AT TIME ZONE 'Asia/Shanghai'::text))::date = ('2026-12-01'::date + g.i))
+                                       Buffers: shared hit=298
+                                       ->  Seq Scan on reservations r  (cost=0.00..379.11 rows=5970 width=24) (actual time=0.031..0.873 rows=9200.00 loops=1)
+                                             Filter: (status <> 'CANCELLED'::text)
+                                             Rows Removed by Filter: 800
+                                             Buffers: shared hit=298
+                                       ->  Hash  (cost=0.30..0.30 rows=30 width=4) (actual time=0.006..0.007 rows=30.00 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                             ->  Function Scan on generate_series g  (cost=0.00..0.30 rows=30 width=4) (actual time=0.003..0.003 rows=30.00 loops=1)
+                                 ->  Hash  (cost=4.16..4.16 rows=216 width=8) (actual time=0.030..0.031 rows=216.00 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 17kB
+                                       Buffers: shared hit=2
+                                       ->  Seq Scan on seats s  (cost=0.00..4.16 rows=216 width=8) (actual time=0.005..0.014 rows=216.00 loops=1)
+                                             Buffers: shared hit=2
+         ->  Hash  (cost=3.43..3.43 rows=168 width=8) (actual time=0.037..0.038 rows=168.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 15kB
+               ->  Nested Loop  (cost=0.01..3.43 rows=168 width=8) (actual time=0.008..0.025 rows=168.00 loops=1)
+                     ->  Function Scan on generate_series w  (cost=0.00..0.07 rows=7 width=4) (actual time=0.004..0.004 rows=7.00 loops=1)
+                     ->  Function Scan on generate_series k  (cost=0.00..0.24 rows=24 width=4) (actual time=0.001..0.001 rows=24.00 loops=7)
+ Planning:
+   Buffers: shared hit=57
+ Planning Time: 0.405 ms
+ Execution Time: 39.796 ms
+(46 rows)
+
+=== EXPLAIN Q5 热门座位（2026-12-01..2026-12-30，全部空间） ===
+                                                                                                                                  QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=488.05..488.36 rows=5 width=51) (actual time=6.040..6.042 rows=5.00 loops=1)
+   Buffers: shared hit=304
+   ->  Incremental Sort  (cost=488.05..489.88 rows=30 width=51) (actual time=6.039..6.041 rows=5.00 loops=1)
+         Sort Key: totals.n DESC, totals.room_id, totals.seat_id
+         Presorted Key: totals.n
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+         Buffers: shared hit=304
+         ->  WindowAgg  (cost=488.02..488.53 rows=30 width=51) (actual time=6.031..6.036 rows=6.00 loops=1)
+               Window: w1 AS (ORDER BY totals.n ROWS UNBOUNDED PRECEDING)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=304
+               ->  Sort  (cost=488.01..488.08 rows=30 width=43) (actual time=6.023..6.025 rows=6.00 loops=1)
+                     Sort Key: totals.n DESC
+                     Sort Method: quicksort  Memory: 38kB
+                     Buffers: shared hit=304
+                     ->  Subquery Scan on totals  (cost=485.40..487.27 rows=30 width=43) (actual time=4.454..6.000 rows=216.00 loops=1)
+                           Buffers: shared hit=304
+                           ->  GroupAggregate  (cost=485.40..487.27 rows=30 width=43) (actual time=4.453..5.985 rows=216.00 loops=1)
+                                 Group Key: s.room_id, h.name, r.seat_id, s.seat_number
+                                 Buffers: shared hit=304
+                                 ->  Incremental Sort  (cost=485.40..486.60 rows=30 width=35) (actual time=4.447..5.647 rows=2767.00 loops=1)
+                                       Sort Key: s.room_id, h.name, r.seat_id, s.seat_number
+                                       Presorted Key: s.room_id
+                                       Full-sort Groups: 5  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+                                       Pre-sorted Groups: 5  Sort Method: quicksort  Average Memory: 58kB  Peak Memory: 58kB
+                                       Buffers: shared hit=304
+                                       ->  Merge Join  (cost=485.29..485.77 rows=30 width=35) (actual time=4.107..4.446 rows=2767.00 loops=1)
+                                             Merge Cond: (s.room_id = h.id)
+                                             Buffers: shared hit=301
+                                             ->  Sort  (cost=484.12..484.20 rows=30 width=20) (actual time=4.092..4.167 rows=2767.00 loops=1)
+                                                   Sort Key: s.room_id
+                                                   Sort Method: quicksort  Memory: 205kB
+                                                   Buffers: shared hit=300
+                                                   ->  Hash Join  (cost=6.86..483.39 rows=30 width=20) (actual time=0.078..3.820 rows=2767.00 loops=1)
+                                                         Hash Cond: (r.seat_id = s.id)
+                                                         Buffers: shared hit=300
+                                                         ->  Seq Scan on reservations r  (cost=0.00..476.45 rows=30 width=8) (actual time=0.035..3.455 rows=2767.00 loops=1)
+                                                               Filter: ((status <> 'CANCELLED'::text) AND (((start_time AT TIME ZONE 'Asia/Shanghai'::text))::date >= '2026-12-01'::date) AND (((start_time AT TIME ZONE 'Asia/Shanghai'::text))::date <= '2026-12-30'::date))
+                                                               Rows Removed by Filter: 7233
+                                                               Buffers: shared hit=298
+                                                         ->  Hash  (cost=4.16..4.16 rows=216 width=20) (actual time=0.038..0.039 rows=216.00 loops=1)
+                                                               Buckets: 1024  Batches: 1  Memory Usage: 20kB
+                                                               Buffers: shared hit=2
+                                                               ->  Seq Scan on seats s  (cost=0.00..4.16 rows=216 width=20) (actual time=0.005..0.018 rows=216.00 loops=1)
+                                                                     Buffers: shared hit=2
+                                             ->  Sort  (cost=1.17..1.19 rows=7 width=23) (actual time=0.012..0.013 rows=5.00 loops=1)
+                                                   Sort Key: h.id
+                                                   Sort Method: quicksort  Memory: 25kB
+                                                   Buffers: shared hit=1
+                                                   ->  Seq Scan on study_rooms h  (cost=0.00..1.07 rows=7 width=23) (actual time=0.010..0.010 rows=5.00 loops=1)
+                                                         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=74
+ Planning Time: 0.852 ms
+ Execution Time: 6.125 ms
+(55 rows)

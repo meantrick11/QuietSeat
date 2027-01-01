@@ -184,7 +184,19 @@ psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/tests/view
 psql -X -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/tests/views_digest.sql
 ```
 
-首次安装前未采集的摘要不补造，首次安装与本轮复验的证据边界需在任务材料中分开披露；不得为重现首次安装删除正式视图或重建数据库。M7.2 的日期补零、时段交集、排名/未预约查询与 HTTP 接口，以及 M7.3 的页面与 A16 三方联调仍在后续任务。
+首次安装前未采集的摘要不补造，首次安装与本轮复验的证据边界需在任务材料中分开披露；不得为重现首次安装删除正式视图或重建数据库。
+
+## 统计查询示例（M7.2）
+
+`database/examples/statistics.sql` 是只读 Q1–Q7 对账与答辩示例，在单个 `REPEATABLE READ READ ONLY` 事务内依次输出当前上座率、趋势与签到率、个人日历/已完成明细、星期×小时座分钟热力图 168 格、热门座位 `dense_rank` 前 5 行、期间未预约座位 Q6 与全历史从未预约座位 Q7。示例参数为 `d1`、`d2`、`rid`、`uid`、`at`；`rid=0` 仅在示例中表示全部空间，生产 API 必须省略 `room_id` 表示全部并禁止传入 0，`uid` 必须来自会话，`at` 必须由服务端单次采样。应用层使用 Psycopg 绑定参数复用同口径 SQL，不直接执行 psql 变量文件，也不暴露 Q7 HTTP 字段：
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test ^
+  -v d1=2026-12-30 -v d2=2026-12-30 -v rid=0 -v uid=1 ^
+  -v at=2026-12-30T15:30:00+08:00 -f database/examples/statistics.sql
+```
+
+M7.2 的 HTTP 契约、严格参数校验、鉴权、单只读快照与指标口径见 [技术设计](../docs/design.md)；读取接口与既有回归测试使用授权 `quietseat_test` 的唯一标记临时夹具并按精确归属清理，不新增索引或修改四个正式视图。M7.2 的日期补零、时段交集、排名/未预约查询与 HTTP 接口，以及 M7.3 的页面与 A16 三方联调仍在后续任务。
 
 ## 后续脚本
 

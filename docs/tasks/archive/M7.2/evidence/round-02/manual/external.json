@@ -1,0 +1,42 @@
+{
+  "stats-rework-red.txt": {
+    "raw": "4234b5912c04db8fe622f1818bc07622b717b92da4e161ca35f4921af2ab21b9",
+    "delivery": "090e8ebe3048f03131d1fb89e69c886dbf11888b9ff9af932dba97da366cf504"
+  },
+  "stats-db.txt": {
+    "raw": "19a7f00a0dfaf6efe4a3e810f680c008d9065a64b47bb49e65dddf81d456be13",
+    "delivery": "e7e7ffe1e44820b3a9c8ccee722b88252483b9e73afe7e79cb74021c5f86ac72"
+  },
+  "stats-guard-injection.txt": {
+    "raw": "439f426a8b159968470aea03e726c7d9ab065caed9f24381317d8b05c5bd9a03",
+    "delivery": "a4216bc96067b083d15ea39f3182ed2fabed9aa90c733a6b17e4f89aa264f7e7"
+  },
+  "stats-room-id.txt": {
+    "raw": "8902bc63297ecadedbfdbf8feb7fbe985a3e5240e4626e6740a522f156dc53b3",
+    "delivery": "20ec345b6c4ded116084708b6b02b74a6766262ca6de2618c497a84bd3de5db6"
+  },
+  "stats-api.txt": {
+    "raw": "597230bdbf80ca99aee089cb367b6ab1efe055e384349cf8d97a4be174ae1900",
+    "delivery": "0210abac729f435e5b162356a1e6c1415d6c024a981a432cab8b30216a4e1a9b"
+  },
+  "stats-ui.txt": {
+    "raw": "2c107424a17eed032e86fdd41f3936e5db27c025a2dffc1cc81abf2fb0896f66",
+    "delivery": "2c107424a17eed032e86fdd41f3936e5db27c025a2dffc1cc81abf2fb0896f66"
+  },
+  "stats-ui-admin-1440.png": {
+    "raw": "d73d357489e1ddb041c29ed79b36a6f320ec351f3756d07c3c1307085b82abfa",
+    "delivery": "d73d357489e1ddb041c29ed79b36a6f320ec351f3756d07c3c1307085b82abfa",
+    "width": 1440,
+    "height": 900
+  },
+  "stats-ui-student-390.png": {
+    "raw": "434420d022088101d711522b64429f11e0b4229db255de1fdddd5b1514964fe2",
+    "delivery": "434420d022088101d711522b64429f11e0b4229db255de1fdddd5b1514964fe2",
+    "width": 390,
+    "height": 844
+  },
+  "stats-final.txt": {
+    "raw": "a5b35cf24bf142ae6eeb2151c2ded23dcbdd24256141378ab356ba67c0a878c3",
+    "delivery": "e9dc10b21c870d59ea1c5667fff99293d4d1789142e34fcc7e8762155f6989ed"
+  }
+}

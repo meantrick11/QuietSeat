@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "真实回环 uvicorn 测试档案（受控时钟 2026-12-30T15:30:00+08:00）经实时 HTTP 验证：管理员登录后 dashboard?room_id=A16&include_heatmap=true 返回 current 1/2=0.5、summary 3/90/1/2/3 与 2/3、days 单日、top A01=2/A02=1、unused=[]、heatmap 168 格 09/10/11/14/15=30/60/60/60/60 合计 270；独立 heatmap 与 dashboard cells 完全一致；仅取消房间 unused 返回 Q01；学生 S1 返回 7 天补零、summary 90/1/1/0 与 1 条 A02 完成明细，S2 返回 study_minutes=0、study_days=0、completed_count=0、no_show_count=1、days[].no_show_count=1、sessions=[]；匿名 401、管理员个人接口 403、学生管理接口 403、未知/重复/越权参数/room_id=0/非法布尔/未来/逆序/32天 422、不存在房间 404；未输出 Cookie/令牌/口令（见 manual/stats-api.txt）。",
+    "evidence": "manual/stats-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 7744ms",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "database/examples/statistics.sql 在 A16 唯一标记夹具上只读执行并独立解析断言 Q1=1/2、Q2=3/90/1/2/3、Q3=90/1/0 与 A02 明细、Q4 168 格合计 270 与五小时桶、Q5 A01=2/A02=1；Q6/Q7 在仅取消房间上 Q6 含 Q01 而 Q7 为空，A16 房间均为空；真实独立连接屏障验证 timeline=[snapshot_established_after_first_actual_read, other_connection_committed, stats_continues_after_other_commit]、stats_pid=3524 与 other_pid=23680 不同，旧请求保持旧快照、下一请求读最新；后端 8 项统计测试含 A16/S2修正、边界、排行、隐私、错误候选与只读快照通过，完整后端 126 passed；夹具清理及另一会话记录保留验证 preserved_other_session=true，清理前后 views_digest 稳定摘要一致、九表基线恢复、4 视图与 10 触发器保留、无 m72 标记或监听残留（见 manual/stats-db.txt、stats-concurrency.txt、stats-cleanup-boundary.txt、stats-final.txt）。",
+    "evidence": "manual/stats-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 240039ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 222ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "真实 ego-browser 经临时回环 Vite 5173 代理测试档案 uvicorn 8000：管理员登录进入既有 /admin 工作台，1440×900 下“空间一览”“今日预约”与真实空间加载，scrollWidth=1425 无横向溢出；学生登录进入既有 /home，390×844 下真实空间加载，scrollWidth=390 无横向溢出，底部导航文字“首页探索空间我的预约”；两页错误事件均为 0；真实 PNG IHDR 分别 1440×900 与 390×844；M7.2 不改前端，不冒充 M7.3 统计页面（见 manual/stats-ui.txt、manual/stats-ui-admin-1440.png、manual/stats-ui-student-390.png）。",
+    "evidence": "manual/stats-ui-admin-1440.png"
+  }
+}

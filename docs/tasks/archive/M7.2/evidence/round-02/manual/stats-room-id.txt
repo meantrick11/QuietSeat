@@ -1,0 +1,10 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.1.1, pluggy-1.7.0 -- <repo>\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <repo>\backend
+plugins: anyio-4.16.0
+collecting ... collected 1 item
+
+tests/test_statistics.py::test_room_id_bigint_and_length_validation_before_repository PASSED [100%]
+
+============================== 1 passed in 2.88s ==============================

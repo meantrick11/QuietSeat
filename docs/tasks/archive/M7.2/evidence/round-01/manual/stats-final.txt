@@ -1,0 +1,70 @@
+=== CLEANUP A16/API/UI FIXTURE ===
+fixture_cleaned marker=m72e
+=== FINAL DIGEST AFTER ALL M72 EVIDENCE ===
+STABLE_BEGIN
+allowed_new_formal_views|4|1d99298081d890cf793bd2256dd80e2490e5fcf3ba791d538dc464605c2f9d15
+data_audit_logs|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+data_reservations|10000|29815e7cce5d04e6d162598d49e836c546245301d803771df7682290ab5cb7d8
+data_room_closures|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+data_room_schedules|35|84655022328ed6ab5e7bc9ae81e1aed7fc18263f4fb1f2ea12fed4ae06595d31
+data_seats|216|ca3fdbdb197734043cdb45c9ede7dd78b200f37cfb45a3d06599957078542644
+data_sessions|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+data_study_rooms|5|94278bc592b4e0247e000cc25038ece54c26e68bfc4ff9539565b1cd9c514ccb
+data_users|302|f2041647aae209f94f7ef66f2da045eaf9d8e14ec85fce2af32d5128bf5601ad
+data_violations|800|a418b799eed07e6a3ccd27cb1ae7644a30583c627140907b4cd89f529dec6666
+existing_columns|67|8f0db0673c50c2e93f5377a494711b66a4215bbba43844856c7bdd15bfb78563
+existing_constraints|103|7fbb11f7555ae8da89cac3ce5198f356461bdb1d7a957b7aeef13b6ea3157f81
+existing_functions|218|60c650ef685211913ca8e1ad0eae3a44c505a36ab0ddd862e54ac5073c812e30
+existing_indexes|17|f46657fb871d9c4be4b5e04b00de258161aa2051b534df9bd4da12334cb4d0f5
+existing_sequences|8|85cd1fb72446320d405eedcfa503b641a698c8a38dcabdf70fb65f8f4d4897a8
+existing_tables|9|b8d0e4c57367bb9ac032b85cec80debe98e2103c2f7a61d2b3c5bd5336327bca
+existing_triggers|10|27eac80ed12dbff21072f478fdcd7d61313a566fd0fbda695f06e021900f91fd
+existing_views_excluding_new|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+STABLE_END
+ALLOWED_SEQUENCE_VALUES_BEGIN
+allowed_sequence_value|audit_logs_id_seq|53026
+allowed_sequence_value|reservations_id_seq|26217
+allowed_sequence_value|room_closures_id_seq|1359
+allowed_sequence_value|seats_id_seq|12644
+allowed_sequence_value|sessions_id_seq|3400
+allowed_sequence_value|study_rooms_id_seq|4290
+allowed_sequence_value|users_id_seq|11488
+allowed_sequence_value|violations_id_seq|2523
+ALLOWED_SEQUENCE_VALUES_END
+=== FINAL BASELINE COUNTS ===
+   table_name   | count
+----------------+-------
+ users          |   302
+ study_rooms    |     5
+ seats          |   216
+ room_schedules |    35
+ room_closures  |     0
+ reservations   | 10000
+ violations     |   800
+ audit_logs     |     0
+ sessions       |     0
+(9 rows)
+
+ formal_views
+--------------
+            4
+(1 row)
+
+ formal_triggers
+-----------------
+              10
+(1 row)
+
+ m72_marker_users
+------------------
+                0
+(1 row)
+
+ m72_marker_rooms
+------------------
+                0
+(1 row)
+
+8000 closed
+5173 closed
+post_cleanup_stable_match=true

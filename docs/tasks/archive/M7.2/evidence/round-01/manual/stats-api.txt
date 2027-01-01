@@ -1,0 +1,20 @@
+{"label": "anonymous_admin_dashboard", "status": 401, "summary": {"code": "UNAUTHENTICATED"}}
+{"label": "admin_login", "status": 200, "summary": {"role": "ADMIN"}}
+{"label": "admin_dashboard_a16", "status": 200, "summary": {"current": {"capacity": 2, "occupancy_rate": 0.5, "occupied": 1}, "days": [{"attendance_rate": 0.6666666666666666, "day": "2026-12-30", "eligible": 3, "no_show_count": 1, "reservations_count": 3, "signed": 2, "study_minutes": 90}], "heatmap_cells": 168, "heatmap_nonzero": [[9, 30], [10, 60], [11, 60], [14, 60], [15, 60]], "heatmap_total_seat_minutes": 270, "meta": {"as_of": "2026-12-30T15:30:00+08:00", "from": "2026-12-30", "room_id": 4287, "timezone": "Asia/Shanghai", "to": "2026-12-30"}, "summary": {"attendance_rate": 0.6666666666666666, "eligible": 3, "no_show_count": 1, "reservations_count": 3, "signed": 2, "study_minutes": 90}, "top_seats": [{"count": 2, "rank": 1, "room_id": 4287, "room_name": "M72E 静思", "seat_id": 12639, "seat_number": "A01"}, {"count": 1, "rank": 2, "room_id": 4287, "room_name": "M72E 静思", "seat_id": 12640, "seat_number": "A02"}], "unused_seats": []}}
+{"label": "admin_heatmap_a16", "status": 200, "summary": {"cells": 168, "meta": {"as_of": "2026-12-30T15:30:00+08:00", "from": "2026-12-30", "room_id": 4287, "timezone": "Asia/Shanghai", "to": "2026-12-30"}, "same_as_dashboard_cells": true, "unit": "seat_minutes"}}
+{"label": "admin_dashboard_only_cancelled_room", "status": 200, "summary": {"summary": {"attendance_rate": null, "eligible": 0, "no_show_count": 0, "reservations_count": 0, "signed": 0, "study_minutes": 0}, "unused_seats": [{"room_id": 4288, "room_name": "M72E 取消样本", "seat_id": 12641, "seat_number": "Q01"}]}}
+{"label": "missing_from", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "reversed_range", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "too_long_32_days", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "future_to", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "unknown_user_id", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "fake_as_of", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "room_zero", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "invalid_heatmap_bool", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "duplicate_from", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "unknown_room", "status": 404, "summary": {"code": "NOT_FOUND"}}
+{"label": "admin_me_statistics_denied", "status": 403, "summary": {"code": "FORBIDDEN"}}
+{"label": "student_admin_denied", "status": 403, "summary": {"code": "FORBIDDEN"}}
+{"label": "student_s1_statistics", "status": 200, "summary": {"days": 7, "days_first": {"completed_count": 0, "day": "2026-12-24", "no_show_count": 0, "study_minutes": 0}, "days_last": {"completed_count": 1, "day": "2026-12-30", "no_show_count": 0, "study_minutes": 90}, "meta": {"as_of": "2026-12-30T15:30:00+08:00", "from": "2026-12-24", "room_id": null, "timezone": "Asia/Shanghai", "to": "2026-12-30"}, "sessions": [{"day": "2026-12-30", "end_time": "2026-12-30T11:00:00+08:00", "reservation_id": 26209, "room_id": 4287, "room_name": "M72E 静思", "seat_number": "A02", "start_time": "2026-12-30T09:30:00+08:00", "study_minutes": 90}], "summary": {"completed_count": 1, "no_show_count": 0, "study_days": 1, "study_minutes": 90}}}
+{"label": "student_s2_statistics", "status": 200, "summary": {"days": [{"completed_count": 0, "day": "2026-12-30", "no_show_count": 1, "study_minutes": 0}], "meta": {"as_of": "2026-12-30T15:30:00+08:00", "from": "2026-12-30", "room_id": null, "timezone": "Asia/Shanghai", "to": "2026-12-30"}, "sessions": [], "summary": {"completed_count": 0, "no_show_count": 1, "study_days": 0, "study_minutes": 0}}}
+api_evidence=PASS

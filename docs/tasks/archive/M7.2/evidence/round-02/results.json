@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "round-02 真实回环 uvicorn HTTP 验证：管理员登录后 normal dashboard/heatmap 200（heatmap 168 格）、既有 room_id=3 200、bigint 最大值 9223372036854775807 经解析后按不存在返回 404；最大值加一、20 位数字、4500 位数字、非数字 12a 在 dashboard 与 heatmap 均返回 422 VALIDATION_ERROR（不再 500）；学生 me/statistics 200、匿名 401；未输出 Cookie/令牌/口令（见 manual/stats-api.txt）。",
+    "evidence": "manual/stats-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 5791ms",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "round-02 限定返工：修复前先复现失败，manual/stats-rework-red.txt 显示新增 4 项测试失败（4500 位 room_id 未按 422、受控仓储替身旧请求返回 200/2.0 且空 days/heatmap、守卫类未实现）；修复后真实数据库统计测试 12 passed，完整后端回归 130 passed（118 既有 + 12 统计）；manual/stats-room-id.txt 显示 room_id 正常正整数/最大值与最大值加一/20 位/4500 位/非数字正反例通过且非法值在进入统计仓储前被拒；manual/stats-guard-injection.txt 显示受控仓储替身触发 500 STATISTICS_INCONSISTENT 与脱敏消息、current/signed/eligible/days/heatmap/学生 sessions/汇总与零分母各反例通过，不将模拟注入描述为真实数据库故障；manual/stats-db.txt 显示真实数据库测试前后 views_digest 稳定摘要一致、九表基线恢复、4 正式视图/10 触发器保留且无 m72 标记残留（见 manual/stats-db.txt、stats-final.txt）。",
+    "evidence": "manual/stats-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 216981ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 201ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "round-02 真实 ego-browser 经临时回环 Vite 5173 代理测试档案 uvicorn 8000：管理员登录进入既有 /admin 工作台，1440×900 下“空间一览”“今日预约”与真实空间加载，scrollWidth=1425 无横向溢出；学生登录进入既有 /home，390×844 下真实空间加载，scrollWidth=390 无横向溢出，底部导航文字“首页探索空间我的预约”；两页错误事件均为 0；真实 PNG IHDR 分别 1440×900 与 390×844；M7.2 不改前端，不冒充 M7.3 页面（见 manual/stats-ui.txt、manual/stats-ui-admin-1440.png、manual/stats-ui-student-390.png）。",
+    "evidence": "manual/stats-ui-admin-1440.png"
+  }
+}

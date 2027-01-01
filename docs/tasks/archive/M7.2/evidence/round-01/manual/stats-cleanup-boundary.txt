@@ -1,0 +1,4 @@
+fixture_created marker=m72e room_a16=4291 q7_room=4292
+fixture_cleaned marker=m72e
+{"other_room_rows_after": 1, "other_room_rows_before": 1, "other_session_audit_rows": 2, "preserved_other_session": true, "residual": {"audit": 0, "rooms": 0}}
+post_boundary_cleanup_stable_match=true

@@ -1,0 +1,15 @@
+{"label": "anonymous_me_statistics", "status": 401, "summary": {"code": "UNAUTHENTICATED"}}
+{"label": "admin_dashboard_normal", "status": 200, "summary": {"current": {"capacity": 212, "occupancy_rate": 0.0, "occupied": 0}, "summary_keys": ["attendance_rate", "eligible", "no_show_count", "reservations_count", "signed", "study_minutes"]}}
+{"label": "admin_heatmap_normal", "status": 200, "summary": {"heatmap_cells": 168}}
+{"label": "admin_dashboard_existing_room", "status": 200, "summary": {"current": {"capacity": 48, "occupancy_rate": 0.0, "occupied": 0}, "summary_keys": ["attendance_rate", "eligible", "no_show_count", "reservations_count", "signed", "study_minutes"]}}
+{"label": "room_id_bigint_max", "status": 404, "summary": {"code": "NOT_FOUND"}}
+{"label": "room_id_max_plus_one_dashboard", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "room_id_max_plus_one_heatmap", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "room_id_20_digits_dashboard", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "room_id_20_digits_heatmap", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "room_id_4500_digits_dashboard", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "room_id_4500_digits_heatmap", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "room_id_non_digit_dashboard", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "room_id_non_digit_heatmap", "status": 422, "summary": {"code": "VALIDATION_ERROR"}}
+{"label": "student_statistics_normal", "status": 200, "summary": {"summary_keys": ["completed_count", "no_show_count", "study_days", "study_minutes"]}}
+rework_api_evidence=PASS

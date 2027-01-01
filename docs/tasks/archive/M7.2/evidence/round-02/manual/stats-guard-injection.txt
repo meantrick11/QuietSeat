@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.1.1, pluggy-1.7.0 -- <repo>\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <repo>\backend
+plugins: anyio-4.16.0
+collecting ... collected 12 items / 9 deselected / 3 selected
+
+tests/test_statistics.py::test_consistency_guard_rejects_reported_fault_injection PASSED [ 33%]
+tests/test_statistics.py::test_consistency_guard_admin_and_heatmap_cases PASSED [ 66%]
+tests/test_statistics.py::test_consistency_guard_student_cases PASSED    [100%]
+
+======================= 3 passed, 9 deselected in 3.85s =======================

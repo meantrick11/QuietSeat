@@ -1,0 +1,337 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+_________ test_room_id_bigint_and_length_validation_before_repository _________
+
+scenario = {'suffix': 'efaf45e8', 'marker': 'm72efaf45e8', 'building': 'M72楼-efaf45e8', 'room_a16': 4294, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000025577392D70>
+
+    def test_room_id_bigint_and_length_validation_before_repository(scenario, monkeypatch):
+        clock = {"now": A16_NOW}
+
+        async def run():
+            admin, _ = _make_client(clock)
+            try:
+                await _login(admin, scenario["usernames"]["admin"])
+                valid = await admin.get("/api/admin/dashboard", params={
+                    "from": "2026-12-30", "to": "2026-12-30",
+                    "room_id": str(scenario["room_a16"]),
+                })
+                assert valid.status_code == 200, valid.text
+                max_bigint = await admin.get("/api/admin/dashboard", params={
+                    "from": "2026-12-30", "to": "2026-12-30",
+                    "room_id": str(2**63 - 1),
+                })
+                assert max_bigint.status_code == 404, max_bigint.text
+                assert max_bigint.json()["code"] == "NOT_FOUND"
+
+                invalid_values = [
+                    str(2**63),
+                    "10000000000000000000",
+                    "9" * 4500,
+                    "12a",
+                    "-1",
+                    "0",
+                ]
+                for value in invalid_values:
+                    for path in ("/api/admin/dashboard", "/api/admin/heatmap"):
+                        response = await admin.get(path, params={
+                            "from": "2026-12-30", "to": "2026-12-30", "room_id": value,
+                        })
+                        assert response.status_code == 422, (path, len(value), response.status_code, response.text[:200])
+                        assert response.json()["code"] == "VALIDATION_ERROR"
+
+                def forbidden_repo(*args, **kwargs):
+                    raise AssertionError("invalid room_id entered statistics repository")
+
+                for name in (
+                    "begin_read_snapshot", "find_room", "current_occupancy",
+                    "daily_trend", "top_seats", "unused_seats", "heatmap",
+                ):
+                    monkeypatch.setattr(statistics_repository, name, forbidden_repo)
+                for value in ["9" * 4500, str(2**63), "0", "abc"]:
+                    for path in ("/api/admin/dashboard", "/api/admin/heatmap"):
+                        response = await admin.get(path, params={
+                            "from": "2026-12-30", "to": "2026-12-30", "room_id": value,
+                        })
+                        assert response.status_code == 422, (path, value[:20], response.status_code)
+            finally:
+                await admin.aclose()
+
+>       asyncio.run(run())
+
+tests\test_statistics.py:1015:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\programinstallers\python_installers\Lib\asyncio\runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+D:\programinstallers\python_installers\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\programinstallers\python_installers\Lib\asyncio\base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests\test_statistics.py:992: in run
+    response = await admin.get(path, params={
+..\.venv\Lib\site-packages\httpx\_client.py:1768: in get
+    return await self.request(
+..\.venv\Lib\site-packages\httpx\_client.py:1540: in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\httpx\_client.py:1629: in send
+    response = await self._send_handling_auth(
+..\.venv\Lib\site-packages\httpx\_client.py:1657: in _send_handling_auth
+    response = await self._send_handling_redirects(
+..\.venv\Lib\site-packages\httpx\_client.py:1694: in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\httpx\_client.py:1730: in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\httpx\_transports\asgi.py:170: in handle_async_request
+    await self.app(scope, receive, send)
+..\.venv\Lib\site-packages\fastapi\applications.py:1163: in __call__
+    await super().__call__(scope, receive, send)
+..\.venv\Lib\site-packages\starlette\applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+..\.venv\Lib\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+..\.venv\Lib\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+..\.venv\Lib\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+..\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+..\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+..\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+..\.venv\Lib\site-packages\starlette\routing.py:697: in __call__
+    await self.middleware_stack(scope, receive, send)
+..\.venv\Lib\site-packages\fastapi\routing.py:2734: in app
+    await route.handle(scope, receive, send)
+..\.venv\Lib\site-packages\fastapi\routing.py:1780: in handle
+    await self.original_router.handle(scope, receive, send)
+..\.venv\Lib\site-packages\fastapi\routing.py:2789: in handle
+    await included_router._handle_selected(scope, receive, send)
+..\.venv\Lib\site-packages\fastapi\routing.py:1800: in _handle_selected
+    await original_route.handle(scope, receive, send)
+..\.venv\Lib\site-packages\fastapi\routing.py:1279: in handle
+    await app(scope, receive, send)
+..\.venv\Lib\site-packages\fastapi\routing.py:158: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+..\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+..\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+..\.venv\Lib\site-packages\fastapi\routing.py:144: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\fastapi\routing.py:706: in app
+    raw_response = await run_endpoint_function(
+..\.venv\Lib\site-packages\fastapi\routing.py:354: in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\starlette\concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\.venv\Lib\site-packages\anyio\to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+..\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+..\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+app\api\statistics.py:62: in admin_dashboard
+    return service.get_admin_dashboard(
+app\services\statistics.py:221: in get_admin_dashboard
+    room_id = _parse_room_id(room_id_raw)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = '999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999...9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999'
+
+    def _parse_room_id(raw):
+        if raw is None:
+            return None
+        if isinstance(raw, bool):
+            raise StatisticsValidationError("room_id 必须为正整数")
+        if isinstance(raw, int):
+            value = raw
+        elif isinstance(raw, str):
+            text = raw.strip()
+            if not _POSITIVE_INT_RE.fullmatch(text):
+                raise StatisticsValidationError("room_id 必须为正整数")
+>           value = int(text)
+                    ^^^^^^^^^
+E           ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4500 digits; use sys.set_int_max_str_digits() to increase the limit
+
+app\services\statistics.py:76: ValueError
+___________ test_consistency_guard_rejects_reported_fault_injection ___________
+
+scenario = {'suffix': 'c2fb24fc', 'marker': 'm72c2fb24fc', 'building': 'M72楼-c2fb24fc', 'room_a16': 4295, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000255778BF950>
+
+    def test_consistency_guard_rejects_reported_fault_injection(scenario, monkeypatch):
+        clock = {"now": A16_NOW}
+        _stub_admin_repo(
+            monkeypatch,
+            current={"occupied": 2, "capacity": 1},
+            trend=[],
+            cells=[],
+        )
+
+        async def run():
+            admin, _ = _make_client(clock)
+            try:
+                await _login(admin, scenario["usernames"]["admin"])
+                response = await admin.get("/api/admin/dashboard", params={
+                    "from": "2026-12-30", "to": "2026-12-30",
+                    "include_heatmap": "true",
+                })
+                assert response.status_code == 500, response.text
+                body = response.json()
+                assert set(body) == {"code", "message"}
+                assert body["code"] == "STATISTICS_INCONSISTENT"
+                assert body["message"] == "统计数据不一致，请稍后重试"
+                assert "2.0" not in response.text and "occupied" not in response.text
+            finally:
+                await admin.aclose()
+
+>       asyncio.run(run())
+
+tests\test_statistics.py:1044:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\programinstallers\python_installers\Lib\asyncio\runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+D:\programinstallers\python_installers\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\programinstallers\python_installers\Lib\asyncio\base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def run():
+        admin, _ = _make_client(clock)
+        try:
+            await _login(admin, scenario["usernames"]["admin"])
+            response = await admin.get("/api/admin/dashboard", params={
+                "from": "2026-12-30", "to": "2026-12-30",
+                "include_heatmap": "true",
+            })
+>           assert response.status_code == 500, response.text
+E           AssertionError: {"meta":{"from":"2026-12-30","to":"2026-12-30","timezone":"Asia/Shanghai","as_of":"2026-12-30T15:30:00+08:00","room_id":null},"current":{"occupied":2,"capacity":1,"occupancy_rate":2.0},"summary":{"reservations_count":0,"study_minutes":0,"no_show_count":0,"signed":0,"eligible":0,"attendance_rate":null},"days":[],"top_seats":[],"unused_seats":[],"heatmap":{"unit":"seat_minutes","cells":[]}}
+E           assert 200 == 500
+E            +  where 200 = <Response [200 OK]>.status_code
+
+tests\test_statistics.py:1035: AssertionError
+_______________ test_consistency_guard_admin_and_heatmap_cases ________________
+
+scenario = {'suffix': '0ad40f11', 'marker': 'm720ad40f11', 'building': 'M72楼-0ad40f11', 'room_a16': 4296, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000255785FA7B0>
+
+    def test_consistency_guard_admin_and_heatmap_cases(scenario, monkeypatch):
+        from copy import deepcopy
+
+        clock = lambda: A16_NOW
+        _stub_admin_repo(monkeypatch)
+        valid = service_module.get_admin_dashboard(
+            "2026-12-30", "2026-12-30", include_heatmap_raw="true", clock=clock, profile="test",
+        )
+        assert valid["current"]["occupancy_rate"] == 0.5
+        assert len(valid["days"]) == 1
+        assert len(valid["heatmap"]["cells"]) == 168
+
+        bad_cases = [
+            {"current": {"occupied": 3, "capacity": 2}},
+            {"current": {"occupied": -1, "capacity": 2}},
+            {"current": {"occupied": 1, "capacity": -2}},
+            {"current": {"occupied": True, "capacity": 2}},
+            {"trend": [{"day": A16_DATE, "reservations_count": 3, "study_minutes": 90,
+                        "no_show_count": 1, "signed": 4, "eligible": 3}]},
+            {"trend": [{"day": A16_DATE, "reservations_count": 3, "study_minutes": 90,
+                        "no_show_count": -1, "signed": 2, "eligible": 3}]},
+            {"trend": []},
+            {"trend": [
+                {"day": A16_DATE, "reservations_count": 1, "study_minutes": 0,
+                 "no_show_count": 0, "signed": 0, "eligible": 0},
+            ]},
+            {"cells": _valid_cells()[:-1]},
+            {"cells": [
+                {"weekday": 1, "hour": 0, "seat_minutes": 0},
+                *[{"weekday": 1, "hour": 0, "seat_minutes": 0} for _ in range(167)],
+            ]},
+            {"cells": [
+                {"weekday": 8, "hour": 0, "seat_minutes": 0},
+                *[{"weekday": 1, "hour": 0, "seat_minutes": 0} for _ in range(167)],
+            ]},
+            {"cells": [
+                {"weekday": 1, "hour": 24, "seat_minutes": 0},
+                *[{"weekday": 1, "hour": 0, "seat_minutes": 0} for _ in range(167)],
+            ]},
+            {"cells": [
+                {"weekday": 1, "hour": 0, "seat_minutes": -1},
+                *[{"weekday": 2, "hour": 0, "seat_minutes": 0} for _ in range(167)],
+            ]},
+            {"cells": [
+                {"weekday": 1, "hour": 0, "seat_minutes": True},
+                *[{"weekday": 2, "hour": 0, "seat_minutes": 0} for _ in range(167)],
+            ]},
+        ]
+        for case in bad_cases:
+            _stub_admin_repo(monkeypatch, **case)
+>           with pytest.raises(service_module.StatisticsInconsistent):
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'app.services.statistics' has no attribute 'StatisticsInconsistent'
+
+tests\test_statistics.py:1097: AttributeError
+____________________ test_consistency_guard_student_cases _____________________
+
+scenario = {'suffix': 'a92d7e1d', 'marker': 'm72a92d7e1d', 'building': 'M72楼-a92d7e1d', 'room_a16': 4297, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002557862ECF0>
+
+    def test_consistency_guard_student_cases(scenario, monkeypatch):
+        from copy import deepcopy
+
+        clock = lambda: A16_NOW
+        _stub_student_repo(monkeypatch)
+        valid = service_module.get_student_statistics(
+            1, "2026-12-30", "2026-12-30", clock=clock, profile="test",
+        )
+        assert valid["summary"]["study_minutes"] == 90
+        assert len(valid["sessions"]) == 1
+
+        bad_cases = [
+            {"daily": [{"day": A16_DATE, "study_minutes": 90, "completed_count": 0, "no_show_count": 0}]},
+            {"daily": [{"day": A16_DATE, "study_minutes": -1, "completed_count": 1, "no_show_count": 0}]},
+            {"sessions": [{
+                "reservation_id": 1, "day": A16_DATE, "room_id": 1, "room_name": "stub",
+                "seat_number": "A01", "start_time": _at(A16_DATE, 9),
+                "end_time": _at(A16_DATE, 11), "study_minutes": 60,
+            }]},
+            {"sessions": [{
+                "reservation_id": 1, "day": date(2026, 12, 29), "room_id": 1, "room_name": "stub",
+                "seat_number": "A01", "start_time": _at(date(2026, 12, 29), 9),
+                "end_time": _at(date(2026, 12, 29), 11), "study_minutes": 90,
+            }]},
+            {"sessions": [{
+                "reservation_id": 1, "day": A16_DATE, "room_id": 1, "room_name": "stub",
+                "seat_number": "A01", "start_time": _at(A16_DATE, 9),
+                "end_time": _at(A16_DATE, 11), "study_minutes": -1,
+            }]},
+        ]
+        for case in bad_cases:
+            _stub_student_repo(monkeypatch, **case)
+>           with pytest.raises(service_module.StatisticsInconsistent):
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'app.services.statistics' has no attribute 'StatisticsInconsistent'
+
+tests\test_statistics.py:1167: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_statistics.py::test_room_id_bigint_and_length_validation_before_repository
+FAILED tests/test_statistics.py::test_consistency_guard_rejects_reported_fault_injection
+FAILED tests/test_statistics.py::test_consistency_guard_admin_and_heatmap_cases
+FAILED tests/test_statistics.py::test_consistency_guard_student_cases - Attri...
+4 failed, 8 deselected in 4.35s

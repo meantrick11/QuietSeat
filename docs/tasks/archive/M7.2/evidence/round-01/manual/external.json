@@ -1,0 +1,42 @@
+{
+  "stats-db.txt": {
+    "raw": "50db37ddf9212ba62a8638b0a7dfa6a67fd1ecc30955e665131a9e28a3c27517",
+    "delivery": "97fe4a3cc7825c703b92cd3dc8899c5f40d0d604966b83511072db6c289d3816"
+  },
+  "stats-concurrency.txt": {
+    "raw": "025d591130f36e3a815f4544b69f030f9e0ed1c1106b893e10146fe44be11e8a",
+    "delivery": "6d983d7cac23665f4bf17c7d5f54cfdb52d607d36bc92fc1e65f06725e5b4b45"
+  },
+  "stats-api.txt": {
+    "raw": "f2939e86f0a9f7eb9e65efada26220f87530a015697f07ea305a77dc7e64b4e2",
+    "delivery": "e91e807871f3224d6499fd6e127c179ab44a4bb124347c8e42decea9a4acee36"
+  },
+  "stats-ui.txt": {
+    "raw": "50bd60e15ff6bd6915ae59d64297583fc0a35cd8e68decf7d9d4cb0e7ab89692",
+    "delivery": "50bd60e15ff6bd6915ae59d64297583fc0a35cd8e68decf7d9d4cb0e7ab89692"
+  },
+  "stats-ui-admin-1440.png": {
+    "raw": "7268400e10d8e2cb19dedbb4ff674313873330aba692fae61054ded74e374c93",
+    "delivery": "7268400e10d8e2cb19dedbb4ff674313873330aba692fae61054ded74e374c93",
+    "width": 1440,
+    "height": 900
+  },
+  "stats-ui-student-390.png": {
+    "raw": "e458214e7472830205a5fa6c4f70f0b5c063224ca5ea888fbe6cb7585f503f75",
+    "delivery": "e458214e7472830205a5fa6c4f70f0b5c063224ca5ea888fbe6cb7585f503f75",
+    "width": 390,
+    "height": 844
+  },
+  "stats-final.txt": {
+    "raw": "dc83b0247ab3031bfa5dddae82d780b0548151f57aff7dd2c93ca882424f6d98",
+    "delivery": "062e5ed22f7f39b9b604111f2ba4d601da60e5daabd74bfd9ae17bb016b5065a"
+  },
+  "stats-perf.txt": {
+    "raw": "b11db7afc7ed125b32aba9287c641972263d4036ce04fad3474ce676064d6525",
+    "delivery": "27a94ba1b4c833f615fd72c7949bf447e2d4db3890d91d7b984431e84a7c8353"
+  },
+  "stats-cleanup-boundary.txt": {
+    "raw": "37dea0a70552402287991ae3d60c1c3b34b17e4beea5e7ae6a149319753eceb6",
+    "delivery": "4653382b5f638c7482fadbbf4c1171f962193146036268a5883915198461aa75"
+  }
+}

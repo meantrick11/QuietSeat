@@ -8,7 +8,7 @@
 
 学生按时段选座，管理员维护空间和查询使用情况。课程重点是 PostgreSQL 时间范围排斥约束、事务并发、审计及查询优化。
 
-**当前集成基线为 develop。** 通过 task.py list 查看归档状态。后续任务从 develop 经 task.py create 创建独立分支。已完成数据库初始化、演示数据、认证会话、房间与可用座位查询、预约与过期处理及触发器；M6.1 已提供管理端后端接口（管理员鉴权、空间与座位维护、周计划、临时闭馆、学生限制与解除、跨用户预约查询与管理取消，以及维护与预约的固定锁序和真实数据库并发测试）；学生端已提供 QuietSeat 静座登录页、首页、空间探索页、数据库驱动的 SVG 座位地图与学生预约闭环（真实地图提交、我的预约当前/历史、详情、取消、签到、提前结束、409 冲突重选、回执丢失与强制刷新只读核对及跨页面同步），并完成学生端端到端验收、五视口与窄屏体验打磨；M6.2 数据库审计触发器与管理员只读审计/违约查询后端已实现；M6.3 已提供真实数据驱动的管理端前端（ADMIN 登录进入 `/admin`，含工作台、空间与座位维护、七日计划、临时闭馆、预约管理取消、学生限制、违约与审计差异，旧 `/pending` 重定向兼容）；学习统计与热力图留待 M7。实际验收状态见 [验收记录](docs/evidence/README.md)，M5 阶段验收矩阵、代表性截图与 5 分钟演示路线见 [M5 验收与演示索引](docs/m5-acceptance.md)；M6 阶段的三项任务交付/集成、A14/A15 依据、代表性截图索引、管理端答辩演示路线与已知边界见 [M6 管理端与审计阶段验收材料](docs/milestones/M6.md)。
+**当前集成基线为 develop。** 通过 task.py list 查看归档状态。后续任务从 develop 经 task.py create 创建独立分支。已完成数据库初始化、演示数据、认证会话、房间与可用座位查询、预约与过期处理及触发器；M6.1 已提供管理端后端接口（管理员鉴权、空间与座位维护、周计划、临时闭馆、学生限制与解除、跨用户预约查询与管理取消，以及维护与预约的固定锁序和真实数据库并发测试）；学生端已提供 QuietSeat 静座登录页、首页、空间探索页、数据库驱动的 SVG 座位地图与学生预约闭环（真实地图提交、我的预约当前/历史、详情、取消、签到、提前结束、409 冲突重选、回执丢失与强制刷新只读核对及跨页面同步），并完成学生端端到端验收、五视口与窄屏体验打磨；M6.2 数据库审计触发器与管理员只读审计/违约查询后端已实现；M6.3 已提供真实数据驱动的管理端前端（ADMIN 登录进入 `/admin`，含工作台、空间与座位维护、七日计划、临时闭馆、预约管理取消、学生限制、违约与审计差异，旧 `/pending` 重定向兼容）；M7.1 已提供四个统计普通视图与独立反例，统计查询/API 与页面分别留待 M7.2/M7.3。实际验收状态见 [验收记录](docs/evidence/README.md)，M5 阶段验收矩阵、代表性截图与 5 分钟演示路线见 [M5 验收与演示索引](docs/m5-acceptance.md)；M6 阶段的三项任务交付/集成、A14/A15 依据、代表性截图索引、管理端答辩演示路线与已知边界见 [M6 管理端与审计阶段验收材料](docs/milestones/M6.md)。
 
 ## 简短审核
 
@@ -95,6 +95,10 @@ database/05_functions.sql 提供 calculate_study_minutes 与 process_expired_res
 database/06_triggers.sql 在数据库层阻止预约非法状态转换与终态回退：仅允许 BOOKED 转 CHECKED_IN、CANCELLED、NO_SHOW 与 CHECKED_IN 转 COMPLETED，COMPLETED、CANCELLED、NO_SHOW 终态行拒绝任何更新，非法操作返回 check_violation 且原记录不变。users 与 reservations 的更新时间触发器在 UPDATE 未显式指定 updated_at 时设为当前时间，显式指定值保持不变。
 
 M6.2 在同一脚本追加 write_audit_log() 与七表审计触发器，按显式白名单记录 INSERT/UPDATE/DELETE 前后字段（UPDATE 仅实际变化字段），排除 password_hash、令牌、会话、layout_config、image_url；sessions 与 audit_logs 不设审计触发器。ADMIN、STUDENT、SYSTEM 上下文通过事务局部 set_config 绑定并由触发器校验身份、角色匹配与业务归属，SYSTEM 使用空 operator_id 与明确原因；契约、直接 SQL 上下文与演示数据导入兼容说明见 [数据库说明](database/README.md)，可信边界与 operator_role 推导局限见 [技术设计](docs/design.md)。演示数据生成器在实际写入事务内绑定 SYSTEM 原因“演示数据初始化”；按生成器实际产出与触发器覆盖离线计算，全新初始化并导入演示数据的预期审计基线为 11120 条（基础阶段 256：study_rooms 5、seats 216、room_schedules 35，users 为 INSERT 不设审计触发；预约阶段 10864：reservations 10000、violations 800、users 限制更新 60、seats 维修状态 4；operator_id 全为 NULL），该值不是真实全量导入实测结果；当前测试库清理后的既有基线为 audit_logs=0，本轮未执行真实全新空库重建。
+
+## 统计数据库视图
+
+M7.1 在 `database/04_views.sql` 提供四个只读普通视图：`v_reservation_details`（每预约一行）、`v_room_capacity`（每空间一行并保留空房）、`v_user_study_stats`（每学生每上海日一行）与 `v_daily_room_stats`（每空间每上海日一行）。两个日聚合保持稀疏且不固化当前时钟、比率或历史容量；仅取消日保留行且非取消计数/完成分钟为 0，无预约日不生成行；`study_date` 固定按 `Asia/Shanghai`，`deadline` 为绝对时间点。`init.sql` 在 `05_functions.sql` 后、`06_triggers.sql` 前加载 `04_views.sql`，存量库单事务安装与重复执行说明及 `database/tests/views.sql` 独立反例见 [数据库说明](database/README.md)；A16 四条明细只能证明下游可推导性，M7.2 统计 SQL/API 与 M7.3 页面不在本项范围。
 
 ## 管理端接口
 

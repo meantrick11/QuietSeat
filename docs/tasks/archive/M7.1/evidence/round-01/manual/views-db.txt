@@ -1,0 +1,436 @@
+=== 1. 当前四视图与对象基线 ===
+ current_database | current_user | current_schema
+------------------+--------------+----------------
+ quietseat_test   | postgres     | public
+(1 row)
+
+      table_name       | ordinal_position |    column_name     |        data_type         | character_maximum_length |  udt_name
+-----------------------+------------------+--------------------+--------------------------+--------------------------+-------------
+ v_daily_room_stats    |                1 | room_id            | bigint                   |                          | int8
+ v_daily_room_stats    |                2 | study_date         | date                     |                          | date
+ v_daily_room_stats    |                3 | reservations_count | bigint                   |                          | int8
+ v_daily_room_stats    |                4 | cancelled_count    | bigint                   |                          | int8
+ v_daily_room_stats    |                5 | completed_count    | bigint                   |                          | int8
+ v_daily_room_stats    |                6 | no_show_count      | bigint                   |                          | int8
+ v_daily_room_stats    |                7 | study_minutes      | bigint                   |                          | int8
+ v_reservation_details |                1 | reservation_id     | bigint                   |                          | int8
+ v_reservation_details |                2 | user_id            | bigint                   |                          | int8
+ v_reservation_details |                3 | room_id            | bigint                   |                          | int8
+ v_reservation_details |                4 | seat_id            | bigint                   |                          | int8
+ v_reservation_details |                5 | seat_number        | character varying        |                       16 | varchar
+ v_reservation_details |                6 | start_time         | timestamp with time zone |                          | timestamptz
+ v_reservation_details |                7 | end_time           | timestamp with time zone |                          | timestamptz
+ v_reservation_details |                8 | status             | text                     |                          | text
+ v_reservation_details |                9 | check_in_time      | timestamp with time zone |                          | timestamptz
+ v_reservation_details |               10 | check_out_time     | timestamp with time zone |                          | timestamptz
+ v_reservation_details |               11 | study_date         | date                     |                          | date
+ v_reservation_details |               12 | deadline           | timestamp with time zone |                          | timestamptz
+ v_reservation_details |               13 | attended           | boolean                  |                          | bool
+ v_reservation_details |               14 | study_minutes      | integer                  |                          | int4
+ v_room_capacity       |                1 | room_id            | bigint                   |                          | int8
+ v_room_capacity       |                2 | room_name          | character varying        |                      100 | varchar
+ v_room_capacity       |                3 | room_status        | text                     |                          | text
+ v_room_capacity       |                4 | total_seats        | bigint                   |                          | int8
+ v_room_capacity       |                5 | active_seats       | bigint                   |                          | int8
+ v_room_capacity       |                6 | maintenance_seats  | bigint                   |                          | int8
+ v_room_capacity       |                7 | disabled_seats     | bigint                   |                          | int8
+ v_user_study_stats    |                1 | user_id            | bigint                   |                          | int8
+ v_user_study_stats    |                2 | study_date         | date                     |                          | date
+ v_user_study_stats    |                3 | reservations_count | bigint                   |                          | int8
+ v_user_study_stats    |                4 | completed_count    | bigint                   |                          | int8
+ v_user_study_stats    |                5 | no_show_count      | bigint                   |                          | int8
+ v_user_study_stats    |                6 | study_minutes      | bigint                   |                          | int8
+(34 rows)
+
+        relname        | relkind |  oid
+-----------------------+---------+--------
+ audit_logs            | r       | 314297
+ reservations          | r       | 314237
+ room_closures         | r       | 314218
+ room_schedules        | r       | 314201
+ seats                 | r       | 314166
+ sessions              | r       | 314316
+ study_rooms           | r       | 314145
+ users                 | r       | 314122
+ violations            | r       | 314276
+ v_daily_room_stats    | v       | 332603
+ v_reservation_details | v       | 332589
+ v_room_capacity       | v       | 332594
+ v_user_study_stats    | v       | 332599
+(13 rows)
+
+ base_tables
+-------------
+           9
+(1 row)
+
+ formal_triggers
+-----------------
+              10
+(1 row)
+
+           proname            |                                                                              args
+------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ calculate_study_minutes      | p_check_in_time timestamp with time zone, p_check_out_time timestamp with time zone, p_start_time timestamp with time zone, p_end_time timestamp with time zone
+ cash_dist                    | money, money
+ date_dist                    | date, date
+ float4_dist                  | real, real
+ float8_dist                  | double precision, double precision
+ gbt_bit_compress             | internal
+ gbt_bit_consistent           | internal, bit, smallint, oid, internal
+ gbt_bit_penalty              | internal, internal, internal
+ gbt_bit_picksplit            | internal, internal
+ gbt_bit_same                 | gbtreekey_var, gbtreekey_var, internal
+ gbt_bit_sortsupport          | internal
+ gbt_bit_union                | internal, internal
+ gbt_bool_compress            | internal
+ gbt_bool_consistent          | internal, boolean, smallint, oid, internal
+ gbt_bool_fetch               | internal
+ gbt_bool_penalty             | internal, internal, internal
+ gbt_bool_picksplit           | internal, internal
+ gbt_bool_same                | gbtreekey2, gbtreekey2, internal
+ gbt_bool_sortsupport         | internal
+ gbt_bool_union               | internal, internal
+ gbt_bpchar_compress          | internal
+ gbt_bpchar_consistent        | internal, character, smallint, oid, internal
+ gbt_bpchar_sortsupport       | internal
+ gbt_bytea_compress           | internal
+ gbt_bytea_consistent         | internal, bytea, smallint, oid, internal
+ gbt_bytea_penalty            | internal, internal, internal
+ gbt_bytea_picksplit          | internal, internal
+ gbt_bytea_same               | gbtreekey_var, gbtreekey_var, internal
+ gbt_bytea_sortsupport        | internal
+ gbt_bytea_union              | internal, internal
+ gbt_cash_compress            | internal
+ gbt_cash_consistent          | internal, money, smallint, oid, internal
+ gbt_cash_distance            | internal, money, smallint, oid, internal
+ gbt_cash_fetch               | internal
+ gbt_cash_penalty             | internal, internal, internal
+ gbt_cash_picksplit           | internal, internal
+ gbt_cash_same                | gbtreekey16, gbtreekey16, internal
+ gbt_cash_sortsupport         | internal
+ gbt_cash_union               | internal, internal
+ gbt_date_compress            | internal
+ gbt_date_consistent          | internal, date, smallint, oid, internal
+ gbt_date_distance            | internal, date, smallint, oid, internal
+ gbt_date_fetch               | internal
+ gbt_date_penalty             | internal, internal, internal
+ gbt_date_picksplit           | internal, internal
+ gbt_date_same                | gbtreekey8, gbtreekey8, internal
+ gbt_date_sortsupport         | internal
+ gbt_date_union               | internal, internal
+ gbt_decompress               | internal
+ gbt_enum_compress            | internal
+ gbt_enum_consistent          | internal, anyenum, smallint, oid, internal
+ gbt_enum_fetch               | internal
+ gbt_enum_penalty             | internal, internal, internal
+ gbt_enum_picksplit           | internal, internal
+ gbt_enum_same                | gbtreekey8, gbtreekey8, internal
+ gbt_enum_sortsupport         | internal
+ gbt_enum_union               | internal, internal
+ gbt_float4_compress          | internal
+ gbt_float4_consistent        | internal, real, smallint, oid, internal
+ gbt_float4_distance          | internal, real, smallint, oid, internal
+ gbt_float4_fetch             | internal
+ gbt_float4_penalty           | internal, internal, internal
+ gbt_float4_picksplit         | internal, internal
+ gbt_float4_same              | gbtreekey8, gbtreekey8, internal
+ gbt_float4_sortsupport       | internal
+ gbt_float4_union             | internal, internal
+ gbt_float8_compress          | internal
+ gbt_float8_consistent        | internal, double precision, smallint, oid, internal
+ gbt_float8_distance          | internal, double precision, smallint, oid, internal
+ gbt_float8_fetch             | internal
+ gbt_float8_penalty           | internal, internal, internal
+ gbt_float8_picksplit         | internal, internal
+ gbt_float8_same              | gbtreekey16, gbtreekey16, internal
+ gbt_float8_sortsupport       | internal
+ gbt_float8_union             | internal, internal
+ gbt_inet_compress            | internal
+ gbt_inet_consistent          | internal, inet, smallint, oid, internal
+ gbt_inet_penalty             | internal, internal, internal
+ gbt_inet_picksplit           | internal, internal
+ gbt_inet_same                | gbtreekey16, gbtreekey16, internal
+ gbt_inet_sortsupport         | internal
+ gbt_inet_union               | internal, internal
+ gbt_int2_compress            | internal
+ gbt_int2_consistent          | internal, smallint, smallint, oid, internal
+ gbt_int2_distance            | internal, smallint, smallint, oid, internal
+ gbt_int2_fetch               | internal
+ gbt_int2_penalty             | internal, internal, internal
+ gbt_int2_picksplit           | internal, internal
+ gbt_int2_same                | gbtreekey4, gbtreekey4, internal
+ gbt_int2_sortsupport         | internal
+ gbt_int2_union               | internal, internal
+ gbt_int4_compress            | internal
+ gbt_int4_consistent          | internal, integer, smallint, oid, internal
+ gbt_int4_distance            | internal, integer, smallint, oid, internal
+ gbt_int4_fetch               | internal
+ gbt_int4_penalty             | internal, internal, internal
+ gbt_int4_picksplit           | internal, internal
+ gbt_int4_same                | gbtreekey8, gbtreekey8, internal
+ gbt_int4_sortsupport         | internal
+ gbt_int4_union               | internal, internal
+ gbt_int8_compress            | internal
+ gbt_int8_consistent          | internal, bigint, smallint, oid, internal
+ gbt_int8_distance            | internal, bigint, smallint, oid, internal
+ gbt_int8_fetch               | internal
+ gbt_int8_penalty             | internal, internal, internal
+ gbt_int8_picksplit           | internal, internal
+ gbt_int8_same                | gbtreekey16, gbtreekey16, internal
+ gbt_int8_sortsupport         | internal
+ gbt_int8_union               | internal, internal
+ gbt_intv_compress            | internal
+ gbt_intv_consistent          | internal, interval, smallint, oid, internal
+ gbt_intv_decompress          | internal
+ gbt_intv_distance            | internal, interval, smallint, oid, internal
+ gbt_intv_fetch               | internal
+ gbt_intv_penalty             | internal, internal, internal
+ gbt_intv_picksplit           | internal, internal
+ gbt_intv_same                | gbtreekey32, gbtreekey32, internal
+ gbt_intv_sortsupport         | internal
+ gbt_intv_union               | internal, internal
+ gbt_macad8_compress          | internal
+ gbt_macad8_consistent        | internal, macaddr8, smallint, oid, internal
+ gbt_macad8_fetch             | internal
+ gbt_macad8_penalty           | internal, internal, internal
+ gbt_macad8_picksplit         | internal, internal
+ gbt_macad8_same              | gbtreekey16, gbtreekey16, internal
+ gbt_macad8_sortsupport       | internal
+ gbt_macad8_union             | internal, internal
+ gbt_macad_compress           | internal
+ gbt_macad_consistent         | internal, macaddr, smallint, oid, internal
+ gbt_macad_fetch              | internal
+ gbt_macad_penalty            | internal, internal, internal
+ gbt_macad_picksplit          | internal, internal
+ gbt_macad_same               | gbtreekey16, gbtreekey16, internal
+ gbt_macad_union              | internal, internal
+ gbt_macaddr_sortsupport      | internal
+ gbt_numeric_compress         | internal
+ gbt_numeric_consistent       | internal, numeric, smallint, oid, internal
+ gbt_numeric_penalty          | internal, internal, internal
+ gbt_numeric_picksplit        | internal, internal
+ gbt_numeric_same             | gbtreekey_var, gbtreekey_var, internal
+ gbt_numeric_sortsupport      | internal
+ gbt_numeric_union            | internal, internal
+ gbt_oid_compress             | internal
+ gbt_oid_consistent           | internal, oid, smallint, oid, internal
+ gbt_oid_distance             | internal, oid, smallint, oid, internal
+ gbt_oid_fetch                | internal
+ gbt_oid_penalty              | internal, internal, internal
+ gbt_oid_picksplit            | internal, internal
+ gbt_oid_same                 | gbtreekey8, gbtreekey8, internal
+ gbt_oid_sortsupport          | internal
+ gbt_oid_union                | internal, internal
+ gbt_text_compress            | internal
+ gbt_text_consistent          | internal, text, smallint, oid, internal
+ gbt_text_penalty             | internal, internal, internal
+ gbt_text_picksplit           | internal, internal
+ gbt_text_same                | gbtreekey_var, gbtreekey_var, internal
+ gbt_text_sortsupport         | internal
+ gbt_text_union               | internal, internal
+ gbt_time_compress            | internal
+ gbt_time_consistent          | internal, time without time zone, smallint, oid, internal
+ gbt_time_distance            | internal, time without time zone, smallint, oid, internal
+ gbt_time_fetch               | internal
+ gbt_time_penalty             | internal, internal, internal
+ gbt_time_picksplit           | internal, internal
+ gbt_time_same                | gbtreekey16, gbtreekey16, internal
+ gbt_time_sortsupport         | internal
+ gbt_time_union               | internal, internal
+ gbt_timetz_compress          | internal
+ gbt_timetz_consistent        | internal, time with time zone, smallint, oid, internal
+ gbt_ts_compress              | internal
+ gbt_ts_consistent            | internal, timestamp without time zone, smallint, oid, internal
+ gbt_ts_distance              | internal, timestamp without time zone, smallint, oid, internal
+ gbt_ts_fetch                 | internal
+ gbt_ts_penalty               | internal, internal, internal
+ gbt_ts_picksplit             | internal, internal
+ gbt_ts_same                  | gbtreekey16, gbtreekey16, internal
+ gbt_ts_sortsupport           | internal
+ gbt_ts_union                 | internal, internal
+ gbt_tstz_compress            | internal
+ gbt_tstz_consistent          | internal, timestamp with time zone, smallint, oid, internal
+ gbt_tstz_distance            | internal, timestamp with time zone, smallint, oid, internal
+ gbt_uuid_compress            | internal
+ gbt_uuid_consistent          | internal, uuid, smallint, oid, internal
+ gbt_uuid_fetch               | internal
+ gbt_uuid_penalty             | internal, internal, internal
+ gbt_uuid_picksplit           | internal, internal
+ gbt_uuid_same                | gbtreekey32, gbtreekey32, internal
+ gbt_uuid_sortsupport         | internal
+ gbt_uuid_union               | internal, internal
+ gbt_var_decompress           | internal
+ gbt_var_fetch                | internal
+ gbt_varbit_sortsupport       | internal
+ gbtreekey16_in               | cstring
+ gbtreekey16_out              | gbtreekey16
+ gbtreekey2_in                | cstring
+ gbtreekey2_out               | gbtreekey2
+ gbtreekey32_in               | cstring
+ gbtreekey32_out              | gbtreekey32
+ gbtreekey4_in                | cstring
+ gbtreekey4_out               | gbtreekey4
+ gbtreekey8_in                | cstring
+ gbtreekey8_out               | gbtreekey8
+ gbtreekey_var_in             | cstring
+ gbtreekey_var_out            | gbtreekey_var
+ get_available_seats          | p_room_id bigint, p_start_time timestamp with time zone, p_end_time timestamp with time zone
+ gist_translate_cmptype_btree | integer
+ guard_reservation_transition |
+ int2_dist                    | smallint, smallint
+ int4_dist                    | integer, integer
+ int8_dist                    | bigint, bigint
+ interval_dist                | interval, interval
+ oid_dist                     | oid, oid
+ process_expired_reservations | p_now timestamp with time zone, p_user_id bigint
+ set_updated_at               |
+ time_dist                    | time without time zone, time without time zone
+ ts_dist                      | timestamp without time zone, timestamp without time zone
+ tstz_dist                    | timestamp with time zone, timestamp with time zone
+ write_audit_log              |
+(218 rows)
+
+=== 2. 重复执行 04_views.sql（单事务，签名/OID 应稳定） ===
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+repeat_install_exit=0
+signature_before=v_daily_room_stats:332603:room_id=bigint,study_date=date,reservations_count=bigint,cancelled_count=bigint,completed_count=bigint,no_show_count=bigint,study_minutes=bigint|v_reservation_details:332589:reservation_id=bigint,user_id=bigint,room_id=bigint,seat_id=bigint,seat_number=character varying(16),start_time=timestamp with time zone,end_time=timestamp with time zone,status=text,check_in_time=timestamp with time zone,check_out_time=timestamp with time zone,study_date=date,deadline=timestamp with time zone,attended=boolean,study_minutes=integer|v_room_capacity:332594:room_id=bigint,room_name=character varying(100),room_status=text,total_seats=bigint,active_seats=bigint,maintenance_seats=bigint,disabled_seats=bigint|v_user_study_stats:332599:user_id=bigint,study_date=date,reservations_count=bigint,completed_count=bigint,no_show_count=bigint,study_minutes=bigint
+signature_after=v_daily_room_stats:332603:room_id=bigint,study_date=date,reservations_count=bigint,cancelled_count=bigint,completed_count=bigint,no_show_count=bigint,study_minutes=bigint|v_reservation_details:332589:reservation_id=bigint,user_id=bigint,room_id=bigint,seat_id=bigint,seat_number=character varying(16),start_time=timestamp with time zone,end_time=timestamp with time zone,status=text,check_in_time=timestamp with time zone,check_out_time=timestamp with time zone,study_date=date,deadline=timestamp with time zone,attended=boolean,study_minutes=integer|v_room_capacity:332594:room_id=bigint,room_name=character varying(100),room_status=text,total_seats=bigint,active_seats=bigint,maintenance_seats=bigint,disabled_seats=bigint|v_user_study_stats:332599:user_id=bigint,study_date=date,reservations_count=bigint,completed_count=bigint,no_show_count=bigint,study_minutes=bigint
+signature_stable=true
+=== 3. 故意失败事务回滚 ===
+BEGIN
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+psql:.cache/m71/fail-rollback.sql:5: 错误:  除以零
+intentional_failure_exit=3
+fail_probe_objects=0
+formal_views_after_rollback=4
+=== 4. 独立反例与对账（含事务内错误候选） ===
+BEGIN
+ set_config | set_config |   set_config
+------------+------------+-----------------
+ SYSTEM     |            | M71视图测试夹具
+(1 row)
+
+CREATE TABLE
+DO
+DO
+psql:database/tests/views.sql:441: 注意:  M71 A16 下游可推导性（非完整 A16）：上座 1/2，签到 2/3，完成 90 分钟，覆盖 270 座分钟
+DO
+DO
+DO
+CREATE SCHEMA
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+psql:database/tests/views.sql:727: 注意:  M71 错误候选验证：M71 断言捕获关联放大：实际 4，期望 2
+psql:database/tests/views.sql:727: 注意:  M71 错误候选验证：M71 断言捕获空房漏计：实际 0，期望 1
+psql:database/tests/views.sql:727: 注意:  M71 错误候选验证：M71 断言捕获完成分钟误算：实际 120，期望 60
+DO
+ROLLBACK
+DO
+ residual_users | residual_rooms | residual_audit | residual_schema
+----------------+----------------+----------------+-----------------
+              0 |              0 |              0 |               0
+(1 row)
+
+         result
+-------------------------
+ M71 views checks passed
+(1 row)
+
+=== 5. 既有数据库脚本回归 ===
+BEGIN
+psql:database/tests/integrity.sql:148: 注意:  A03 duplicate username rejected: 23505
+psql:database/tests/integrity.sql:148: 注意:  A03 duplicate seat number rejected: 23505
+psql:database/tests/integrity.sql:148: 注意:  A03 invalid foreign key rejected: 23503
+psql:database/tests/integrity.sql:148: 注意:  A03 end before start rejected: 23514
+psql:database/tests/integrity.sql:148: 注意:  A03 misaligned start rejected: 23514
+psql:database/tests/integrity.sql:148: 注意:  A03 legal control inserted: 25408
+psql:database/tests/integrity.sql:148: 注意:  A04 seat conflict rejected: 23P01 exclude_seat_time_overlap
+psql:database/tests/integrity.sql:148: 注意:  A04 user conflict rejected: 23P01 exclude_user_time_overlap
+psql:database/tests/integrity.sql:148: 注意:  A04 adjacent slot inserted
+psql:database/tests/integrity.sql:148: 注意:  A04 rebook after cancel inserted: 25412
+psql:database/tests/integrity.sql:148: 注意:  A03 A04 integrity checks passed
+DO
+ROLLBACK
+DO
+ test_users | test_rooms | test_reservations
+------------+------------+-------------------
+          0 |          0 |                 0
+(1 row)
+
+             result
+---------------------------------
+ A03 A04 integrity checks passed
+(1 row)
+
+ user_overlaps |             0
+ seat_overlaps |             0
+(2 rows)
+
+== 8. A05 汇总判定 ==
+ rooms | seats | maintenance_seats | accounts | students | admins | reservations | completed | cancelled | no_show | booked | checked_in | violations | no_show_reservations | unique_refs | missing_violations | duplicate_violations | non_no_show_links | wrong_type | orphan_violations | orphan_total | effective_overlap_total | a05
+-------+-------+-------------------+----------+----------+--------+--------------+-----------+-----------+---------+--------+------------+------------+----------------------+-------------+--------------------+----------------------+-------------------+------------+-------------------+--------------+-------------------------+------
+     5 |   216 |                 4 |      302 |      300 |      2 |        10000 |      8000 |       800 |     800 |    300 |        100 |        800 |                  800 |         800 |                  0 |                    0 |                 0 |          0 |                 0 |            0 |                       0 | PASS
+(1 row)
+
+== 9. 异常判定验证（只读 CTE 模拟，不访问或修改真实数据）==
+         scenario         | expected | actual | matches_expected | no_show | violations | unique_refs | missing_violations | duplicate_violations | non_no_show_links | wrong_type | orphan_total | effective_overlap_total
+--------------------------+----------+--------+------------------+---------+------------+-------------+--------------------+----------------------+-------------------+------------+--------------+-------------------------
+ normal                   | PASS     | PASS   | t                |     800 |        800 |         800 |                  0 |                    0 |                 0 |          0 |            0 |                       0
+ violation_count_mismatch | FAIL     | FAIL   | t                |     800 |        799 |         799 |                  1 |                    0 |                 0 |          0 |            0 |                       0
+ violation_link_error     | FAIL     | FAIL   | t                |     800 |        800 |         799 |                  2 |                    1 |                 1 |          1 |            0 |                       0
+ orphan_reference         | FAIL     | FAIL   | t                |     800 |        800 |         800 |                  0 |                    0 |                 0 |          0 |            3 |                       0
+ effective_overlap        | FAIL     | FAIL   | t                |     800 |        800 |         800 |                  0 |                    0 |                 0 |          0 |            0 |                       2
+(5 rows)
+
+=== 6. 最终九表、对象与残留核对 ===
+   table_name   | count
+----------------+-------
+ users          |   302
+ study_rooms    |     5
+ seats          |   216
+ room_schedules |    35
+ room_closures  |     0
+ reservations   | 10000
+ violations     |   800
+ audit_logs     |     0
+ sessions       |     0
+(9 rows)
+
+ formal_views
+--------------
+            4
+(1 row)
+
+ formal_triggers
+-----------------
+              10
+(1 row)
+
+ marker_users
+--------------
+            0
+(1 row)
+
+ marker_rooms
+--------------
+            0
+(1 row)
+
+ marker_audit
+--------------
+            0
+(1 row)
+
+ probe_schema
+--------------
+            0
+(1 row)

@@ -1,0 +1,32 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "round-02 临时回环 uvicorn 测试档案 127.0.0.1:8000 既有 API 烟测：GET /api/health 200；匿名管理只读 401 UNAUTHENTICATED；临时管理员登录、/api/auth/me、管理房间只读（total=5）、管理预约只读（total=10000）、退出均 200；临时学生登录、房间只读（total=5）、本人预约空（total=0）、越权管理接口 403 FORBIDDEN、退出均 200；未输出 Cookie、令牌、口令；临时账号与会话清理后 remaining=0（见 manual/views-api.txt、manual/views-final.txt）。",
+    "evidence": "manual/views-api.txt"
+  },
+  "build": {
+    "result": "PASS",
+    "actual": "exit=0, 6305ms",
+    "evidence": "logs/build.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "round-02 限定返工：只读 views_digest.sql 输出既有表 9、列 67、约束 103、索引 17、触发器 10、函数 218、序列定义 8 与既有视图（排除新增四视图）0 的稳定排序定义摘要，以及九表行数与非明文数据摘要，不输出任何原始记录；四个新增正式视图单列为 allowed_new_formal_views=4，序列当前值单列为 allowed_sequence_value 且不计入稳定摘要；首次安装前摘要未采集不补造，round-02 基线为首次安装后含四视图状态。重复安装退出码 0、故意失败回滚退出码 3 且 fail_probe_objects=0、views.sql 反向夹具清理、跨会话持久清理与烟测清理前后 stable_match 均为 true；views.sql 顶部真实目标守卫通过并拒绝 7 类受控非法 database/host/port/空值，原 A16/时间边界/跨房/错误候选/跨会话测试全部保留通过；序列值变化仅单列为允许项；最终九表基线恢复、4 正式视图与 10 触发器保留、无 M71 标记残留（见 manual/views-db.txt、manual/views-final.txt）。",
+    "evidence": "manual/views-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 226641ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 222ms",
+    "evidence": "logs/static.txt"
+  },
+  "ui": {
+    "result": "PASS",
+    "actual": "round-02 真实 ego-browser 经临时回环 Vite 5173 代理测试档案 uvicorn 8000：临时管理员登录进入既有 /admin 工作台，1440×900 下“空间一览”“今日预约”与真实空间静思自习室加载，scrollWidth=1425 无横向溢出；临时学生登录进入既有 /home，390×844 下真实空间加载，scrollWidth=390 无横向溢出，底部导航文字“首页探索空间我的预约”；管理员与学生页面错误事件均为 0；两张真实 PNG IHDR 分别 1440×900 与 390×844；未新增统计接口或页面（见 manual/views-ui.txt、manual/views-ui-admin-1440.png、manual/views-ui-student-390.png）。",
+    "evidence": "manual/views-ui-admin-1440.png"
+  }
+}

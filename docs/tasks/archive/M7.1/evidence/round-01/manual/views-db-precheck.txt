@@ -1,0 +1,51 @@
+ current_database | current_user | current_schema
+------------------+--------------+----------------
+ quietseat_test   | postgres     | public
+(1 row)
+
+ relname | relkind
+---------+---------
+(0 rows)
+
+                                                          signature
+------------------------------------------------------------------------------------------------------------------------------
+ calculate_study_minutes(timestamp with time zone,timestamp with time zone,timestamp with time zone,timestamp with time zone)
+(1 row)
+
+   table_name   | count
+----------------+-------
+ users          |   302
+ study_rooms    |     5
+ seats          |   216
+ room_schedules |    35
+ room_closures  |     0
+ reservations   | 10000
+ violations     |   800
+ audit_logs     |     0
+ sessions       |     0
+(9 rows)
+
+ formal_triggers
+-----------------
+              10
+(1 row)
+
+ marker_users
+--------------
+            0
+(1 row)
+
+ marker_rooms
+--------------
+            0
+(1 row)
+
+ marker_audit
+--------------
+            0
+(1 row)
+
+ probe_schema
+--------------
+            0
+(1 row)

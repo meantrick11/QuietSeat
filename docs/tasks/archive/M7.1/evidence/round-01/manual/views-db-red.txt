@@ -1,0 +1,10 @@
+BEGIN
+ set_config | set_config |   set_config
+------------+------------+-----------------
+ SYSTEM     |            | M71视图测试夹具
+(1 row)
+
+CREATE TABLE
+DO
+psql:database/tests/views.sql:264: 错误:  M71 四视图缺失或不是普通视图
+CONTEXT:  在RAISE的第10行的PL/pgSQL函数inline_code_block

@@ -145,7 +145,7 @@ database/06_triggers.sql 同时定义 write_audit_log() 与七个幂等审计触
 psql -X -v ON_ERROR_STOP=1 -1 -h 127.0.0.1 -d quietseat_test -f database/06_triggers.sql
 ```
 
-脚本使用 CREATE OR REPLACE FUNCTION 与 DROP TRIGGER IF EXISTS + CREATE TRIGGER，可安全重复执行；任一语句失败时整个事务回滚，不留下部分函数或触发器。失败恢复应保留现场，核对函数/触发器清单与既有约束后由授权重试，不使用清库或删除业务数据。初始化顺序保持 `init.sql` 的 01/02/05/06 不变。
+脚本使用 CREATE OR REPLACE FUNCTION 与 DROP TRIGGER IF EXISTS + CREATE TRIGGER，可安全重复执行；任一语句失败时整个事务回滚，不留下部分函数或触发器。失败恢复应保留现场，核对函数/触发器清单与既有约束后由授权重试，不使用清库或删除业务数据。M7.1 后 `init.sql` 顺序为 `01_schema.sql → 02_constraints.sql → 05_functions.sql → 04_views.sql → 06_triggers.sql`，编号表示归类，依赖先于编号。
 
 审计白名单：users 仅记录 UPDATE 的 restricted_until 变化；study_rooms 记录 name、building、floor、description、status（不含 layout_config、image_url）；seats 记录 room_id、seat_number、position_x、position_y、rotation、has_power、is_window、is_quiet、status；room_schedules 记录 room_id、weekday、open_time、close_time，record_id 为 `room_id:weekday` 组合文本；room_closures 记录 room_id、start_time、end_time（操作原因保存在 audit_logs.reason）；reservations 记录 user_id、seat_id、start_time、end_time、status、check_in_time、check_out_time、cancelled_at、cancel_reason（不含 created_at、updated_at）；violations 记录 reservation_id、type、created_at。UPDATE 仅保存实际变化的允许字段，白名单字段均未变化时不写审计；INSERT 保存完整白名单 new_data 与空 old_data；DELETE 保存完整白名单 old_data 与空 new_data。触发器显式构造白名单 JSON，不使用整行转写，不记录 password_hash、token_hash、会话、layout_config、image_url 或整行用户信息；审计插入失败或业务后抛错时业务与审计在同一事务共同回滚。
 
@@ -153,6 +153,39 @@ psql -X -v ON_ERROR_STOP=1 -1 -h 127.0.0.1 -d quietseat_test -f database/06_trig
 
 审计基线与跨表查询：当前 quietseat_test 测试清理后的既有基线为九表演示数据原样且 `audit_logs=0`；今后全新初始化并导入演示数据后的预期基线（离线按生成规则与触发器覆盖计算，非真实全量导入实测）为 `audit_logs=11120`（基础 256 与预约阶段 10864，operator_id 全为空、原因“演示数据初始化”）。通用测试断言不得依赖 `audit_logs` 全局为空：夹具清理仅按明确归属的临时业务对象、临时操作者、精确审计主键与唯一标记删除，并验证既有审计行不变、增量精确及独立会话记录不受影响；当前测试库清理后仍要求无残留临时审计行。管理员只读 GET /api/admin/audit-logs 与 GET /api/admin/violations 查询分别按白名单与最小学生标识返回，不提供写入口；operator_role 由当前 users.role 左连接推导（operator_id 为空视为 SYSTEM），用户未来角色变化会影响旧审计行的推导角色，这是不新增角色快照列的历史局限。应用事务上下文由服务层设置并经触发器校验身份存在、角色匹配与业务归属，但触发器不证明设置来源；审计不承诺抵抗拥有任意数据库权限（可改函数、禁用触发器或直接改审计表）的操作者。reason、description、cancel_reason 等自由文本原样保存与返回，不得填入口令、令牌、会话或无关敏感信息，管理展示按纯文本转义原则处理。
 
+## 统计视图与独立反例（M7.1）
+
+`database/04_views.sql` 提供四个只读普通视图，均不读 `sessions`、密码摘要、自由文本或审计 JSON，不调用过期结算函数，不固化当前时钟、比率或历史容量：
+
+- `v_reservation_details`：每预约一行，投影预约与空间/座位、状态、计划与实际时间、上海学习日 `study_date`、签到截止 `deadline`、`attended` 与逐单完成分钟 `study_minutes`。仅 `COMPLETED` 调用 `calculate_study_minutes`，其余为 0；签到/签退时间可空，其余逻辑非空；是内部事实源，不能直接对外返回。
+- `v_room_capacity`：每空间一行，`LEFT JOIN` 保留无座位空房且所有座位计数为 0；按 `ACTIVE`、`MAINTENANCE`、`DISABLED` 统计当前座位状态，不叠加周计划、闭馆、预约或历史容量，不得单独作为上座率分母。
+- `v_user_study_stats`：每学生每上海学习日一行，按学生与日期稀疏聚合非取消预约数、完成场次、违约场次和完成分钟；仅取消日保留一行且非取消计数/完成分钟为 0，无预约日不生成行；不固化当前时钟、学习日数、日均或签到率。
+- `v_daily_room_stats`：每空间每上海学习日一行，按空间与日期稀疏聚合非取消预约数、取消数、完成场次、违约场次和完成分钟；仅取消日保留行，无预约日不生成行；不固化当前时间、签到率、上座率或历史容量。
+
+ID 使用 `bigint`，日期 `date`，时间点 `timestamptz`，逐单分钟 `integer`，日聚合计数与分钟为 `bigint`。`study_date` 显式按 `Asia/Shanghai` 计算，`deadline` 为绝对时间点加 15 分钟；切换会话时区不改变 `study_date` 与 `deadline` 的 Epoch/时间点比较。A16 的四条明细可独立推导当前上座 1/2、签到 2/3、完成 90 分钟和预约覆盖 270 座分钟，这只是下游可推导性，不代表 M7.2 统计查询/API 或 M7.3 页面已实现或通过。
+
+`init.sql` 在 `05_functions.sql` 之后、`06_triggers.sql` 之前加载 `04_views.sql`，保持 `ON_ERROR_STOP` 与单事务。已有 `quietseat_test` 仅在获得授权后单事务应用，不重建表、不替换既有函数、不 `DROP CASCADE`、不清库；重复执行 `CREATE OR REPLACE VIEW` 应保持列名、顺序、类型稳定，失败事务不应留下半安装对象；本轮未获授权新建或重建空库，空库初始化不冒充已实测：
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -1 -h 127.0.0.1 -d quietseat_test -f database/04_views.sql
+```
+
+独立反例与对账脚本 `database/tests/views.sql` 仅在授权 `quietseat_test` 的单个事务内执行并回滚；在任何夹具写入或测试对象创建前强制校验 `current_database()`、`inet_server_addr()` 与 `inet_server_port()` 必须为 `127.0.0.1:5432/quietseat_test`，不匹配立即失败，不依赖注释或最终回滚保证隔离。脚本还通过事务临时函数验证合法目标与受控非法数据库/地址/端口/空值被拒绝（不实际连接其他数据库）。内容包含四视图目录签名、A16 四条明细到容量/学生日/房间日、空房、无预约日、仅取消日、同日跨房、提前签到、59 秒零分钟、维修保留历史、上海日期与会话时区、清理残留核对；另在事务内创建仅回滚可见的错误候选 schema，证明断言能捕获关联放大、空房漏计和完成分钟误算，不触碰正式视图：
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/tests/views.sql
+```
+
+预期退出码 0，输出包含 `M71 target guard passed`、`M71 target guard rejected 7 controlled invalid targets`、`M71 views checks passed`，残留用户/房间/审计/探针 schema 计数均为 0。
+
+对象与数据稳定性摘要使用只读脚本 `database/tests/views_digest.sql`：对既有表、列、约束、索引、触发器、函数与序列定义按稳定排序计算定义摘要，对九表数据按固定会话格式计算逐表行数与非明文内容摘要，仅输出名称、计数与摘要，不输出密码哈希、令牌、个人信息或原始记录；四个新增正式视图单列为允许新增对象摘要，序列当前值单列为允许变化值且不计入稳定摘要。应在重复安装、故意失败回滚和测试夹具清理前后分别运行并比较稳定段：
+
+```powershell
+psql -X -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -d quietseat_test -f database/tests/views_digest.sql
+```
+
+首次安装前未采集的摘要不补造，首次安装与本轮复验的证据边界需在任务材料中分开披露；不得为重现首次安装删除正式视图或重建数据库。M7.2 的日期补零、时段交集、排名/未预约查询与 HTTP 接口，以及 M7.3 的页面与 A16 三方联调仍在后续任务。
+
 ## 后续脚本
 
-05_functions.sql 与 06_triggers.sql 已纳入 init.sql（含可用座位、学习分钟、过期处理函数与状态及更新时间触发器）。后续按依赖顺序追加 03_indexes.sql、04_views.sql，实际创建后才纳入 init.sql。视图如需调用函数，先调整加载顺序。演示数据和性能数据独立加载，禁止在初始化时自动导入。
+05_functions.sql、04_views.sql 与 06_triggers.sql 已纳入 init.sql（含可用座位、学习分钟、过期处理函数、四个统计视图、状态及审计触发器）。后续仅按依赖顺序追加 03_indexes.sql，实际创建后才纳入 init.sql。演示数据和性能数据独立加载，禁止在初始化时自动导入。

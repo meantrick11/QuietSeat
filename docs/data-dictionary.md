@@ -219,6 +219,19 @@
 
 ## 5. 约束与后续脚本衔接
 
-- 初始化顺序：`init.sql` 先加载 `01_schema.sql` 的 9 张表，再加载 `02_constraints.sql` 创建 `btree_gist` 扩展与两条排斥约束，随后加载 `05_functions.sql` 与 `06_triggers.sql`；`check.sql` 只读核对对象，`tests/integrity.sql` 在绑定 SYSTEM 测试上下文的可回滚事务内验证 A03、A04。
-- 03 索引、04 视图按后续路线图在各自任务中创建并纳入依赖顺序；审计触发器与上下文契约见 `06_triggers.sql` 与 `database/README.md`。
+- 初始化顺序：`init.sql` 先加载 `01_schema.sql` 的 9 张表，再加载 `02_constraints.sql` 创建 `btree_gist` 扩展与两条排斥约束，随后加载 `05_functions.sql`、`04_views.sql` 与 `06_triggers.sql`；编号表示归类，依赖先于编号。`check.sql` 只读核对对象，`tests/integrity.sql` 在绑定 SYSTEM 测试上下文的可回滚事务内验证 A03、A04，`tests/views.sql` 在单事务内验证 M7.1 视图并回滚。
+- 03 索引按后续路线图在对应任务中创建并纳入依赖顺序；04 视图已由 M7.1 创建，审计触发器与上下文契约见 `06_triggers.sql` 与 `database/README.md`。
 - 当前数据库已通过 M1.2 的 A02 与 M1.3 的 A03、A04 实测，证据见 [验收记录](evidence/README.md) 与对应任务归档目录。
+
+## 6. 统计视图与数据基础（M7.1）
+
+`database/04_views.sql` 的四个普通视图不存储冗余副本，不改变 9 张表的 3NF；它们只读事实并定义统计粒度：
+
+| 视图 | 粒度 | 字段类型 | 过滤、空值与边界 |
+| --- | --- | --- | --- |
+| `v_reservation_details` | 每预约一行 | `reservation_id`、`user_id`、`room_id`、`seat_id` 为 bigint；`seat_number` 为 varchar(16)；时间点为 timestamptz；`status` 为 text；`study_date` 为 date；`attended` 为 boolean；`study_minutes` 为 integer | `reservations JOIN seats` 一对一；`study_date=(start_time AT TIME ZONE 'Asia/Shanghai')::date`；`deadline=start_time+15 分钟`；`attended=status IN ('CHECKED_IN','COMPLETED')`；仅 `COMPLETED` 调用 `calculate_study_minutes`，其余为 0；签到/签退时间随状态可空，其余逻辑非空；保留全部状态，是内部事实源 |
+| `v_room_capacity` | 每空间一行 | `room_id` bigint；`room_name` varchar(100)；`room_status` text；四个座位计数为 bigint | `study_rooms LEFT JOIN seats`，空房保留且计数全 0；按 `ACTIVE`、`MAINTENANCE`、`DISABLED` 当前状态 `FILTER` 计数；不叠加周计划、闭馆、预约或历史容量 |
+| `v_user_study_stats` | 每学生每上海日一行 | `user_id` bigint；`study_date` date；计数与 `study_minutes` 为 bigint | 从明细按 `user_id, study_date` 稀疏分组；仅 `CANCELLED` 不进非取消计数；完成分钟仅已完成；仅取消日保留行且非取消计数/分钟为 0；无预约日缺行；不存当前时钟、学习日数、日均或比率 |
+| `v_daily_room_stats` | 每空间每上海日一行 | `room_id` bigint；`study_date` date；计数与 `study_minutes` 为 bigint | 从明细按 `room_id, study_date` 稀疏分组；`reservations_count` 非取消、`cancelled_count` 取消、完成/违约按状态、分钟仅已完成；仅取消日保留行；无预约日缺行；不存签到率、上座率或容量 |
+
+这些视图只用于内部统计事实；M7.2 查询负责日期补零、时段交集、排名与未预约集合，M7.3 负责页面与 A16 三方对账。A16 四条明细可独立推导 1/2、2/3、90 分钟与 270 座分钟，仅证明下游可推导性，不代替完整 A16 验收。

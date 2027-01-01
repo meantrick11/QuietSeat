@@ -39,5 +39,14 @@ const reservationsActive = computed(() => route.name === 'reservations' || route
       <AppIcon name="calendar" :size="19" />
       <span>我的预约</span>
     </RouterLink>
+    <RouterLink
+      to="/statistics"
+      class="bottom-nav__item"
+      :class="{ 'is-active': route.name === 'statistics' }"
+      :aria-current="route.name === 'statistics' ? 'page' : undefined"
+    >
+      <AppIcon name="stats" :size="19" />
+      <span>学习足迹</span>
+    </RouterLink>
   </nav>
 </template>

@@ -1,0 +1,5 @@
+account-a-room-request-pending-json: {"href":"http://127.0.0.1:5173/admin/statistics?from=2026-12-24&to=2026-12-30","roomRequestUrl":"/api/admin/rooms?page=1&page_size=100","requested":true,"jsonStarted":true,"adminName":"M73admin","cards":false}
+account-b-before-old-response: {"href":"http://127.0.0.1:5173/admin/statistics?from=2026-12-24&to=2026-12-30&day=2026-12-30","adminName":"M73admin2","roomOptions":8,"cards":true}
+account-b-after-old-delayed-401: {"href":"http://127.0.0.1:5173/admin/statistics?from=2026-12-24&to=2026-12-30&day=2026-12-30","path":"/admin/statistics","adminName":"M73admin2","roomOptions":8,"cards":true,"onLogin":false,"errors":[]}
+current-valid-room-list-401: {"href":"http://127.0.0.1:5173/login?redirect=/admin/statistics?from=2026-12-24%26to=2026-12-30%26room_id=5288&reason=expired","path":"/login","reason":"expired","notice":"会话已过期，请重新登录。","errors":[]}
+RESULT: PASS

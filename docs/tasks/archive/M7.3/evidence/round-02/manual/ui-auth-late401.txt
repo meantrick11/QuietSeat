@@ -1,0 +1,5 @@
+s1-session: {"href":"http://127.0.0.1:5173/statistics?from=2026-12-01&to=2026-12-30&day=2026-12-30","meta":"学习 1 天完成 1 场日均 90 分钟"}
+s1-old-request-held: {"href":"http://127.0.0.1:5173/statistics?from=2026-11-01&to=2026-11-30","held":1}
+s2-session-before-late-401: {"href":"http://127.0.0.1:5173/statistics?from=2026-12-01&to=2026-12-30&day=2026-12-30","meta":"学习 0 天完成 0 场日均 0 分钟 违约 1 场","held":1}
+s2-after-late-401: {"href":"http://127.0.0.1:5173/statistics?from=2026-12-01&to=2026-12-30&day=2026-12-30","path":"/statistics","meta":"学习 0 天完成 0 场日均 0 分钟 违约 1 场","duration":"0分钟","onLogin":false,"callsOnUnauthorizedRedirect":false,"errors":[]}
+RESULT: PASS

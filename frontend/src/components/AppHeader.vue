@@ -60,14 +60,13 @@ async function handleLogout() {
           <AppIcon name="compass" />
           <span>探索空间</span>
         </RouterLink>
-        <RouterLink
-          to="/reservations"
-          class="app-nav__item"
-          :class="{ 'is-active': isActive('reservations') }"
-          :aria-current="isActive('reservations') ? 'page' : undefined"
-        >
+        <RouterLink to="/reservations" class="app-nav__item" :class="{ 'is-active': isActive('reservations') }" :aria-current="isActive('reservations') ? 'page' : undefined">
           <AppIcon name="calendar" />
           <span>我的预约</span>
+        </RouterLink>
+        <RouterLink to="/statistics" class="app-nav__item" :class="{ 'is-active': isActive('statistics') }" :aria-current="isActive('statistics') ? 'page' : undefined">
+          <AppIcon name="stats" />
+          <span>学习足迹</span>
         </RouterLink>
       </nav>
       <div class="profile">

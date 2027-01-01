@@ -159,16 +159,27 @@ export interface AdminRoomQuery {
   page_size?: number
 }
 
-export function fetchAdminRooms(params: AdminRoomQuery = {}, signal?: AbortSignal): Promise<Paginated<AdminRoomListItem>> {
+export interface AdminRoomFetchOptions {
+  suppressUnauthorized?: boolean
+}
+
+export function fetchAdminRooms(
+  params: AdminRoomQuery = {},
+  signal?: AbortSignal,
+  options: AdminRoomFetchOptions = {},
+): Promise<Paginated<AdminRoomListItem>> {
   return apiRequest<Paginated<AdminRoomListItem>>(
     `/api/admin/rooms${queryString({ q: params.q, status: params.status, page: params.page, page_size: params.page_size })}`,
-    { signal },
+    { signal, suppressUnauthorized: options.suppressUnauthorized === true },
   )
 }
 
-export function fetchAllAdminRooms(signal?: AbortSignal): Promise<AllPagesResult<AdminRoomListItem>> {
+export function fetchAllAdminRooms(
+  signal?: AbortSignal,
+  options: AdminRoomFetchOptions = {},
+): Promise<AllPagesResult<AdminRoomListItem>> {
   return fetchConsistentPages<AdminRoomListItem>(
-    (page, pageSize) => fetchAdminRooms({ page, page_size: pageSize }, signal),
+    (page, pageSize) => fetchAdminRooms({ page, page_size: pageSize }, signal, options),
     { pageSize: 100, maxAttempts: 2, label: '空间列表', getId: (item) => item.id },
   )
 }

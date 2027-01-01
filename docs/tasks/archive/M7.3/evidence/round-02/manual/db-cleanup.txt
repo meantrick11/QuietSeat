@@ -1,0 +1,25 @@
+M7.3 FIXTURE CLEANUP AND DIGEST EVIDENCE
+--- fixture status before cleanup ---
+{"users": 4, "rooms": 2, "reservations": 6, "other_user_session": 1}
+--- cleanup main fixture (explicit IDs) ---
+{"cleaned_room_ids": 2, "cleaned_users": 4, "other_session_preserved": true, "remaining_marker_users": 1, "remaining_marker_rooms": 0}
+--- cleanup other-session fixture ---
+{"other_user_remaining": 0}
+--- final fixture status ---
+{"users": 0, "rooms": 0, "reservations": 0, "other_user_session": 0}
+--- digest compare ---
+DIGEST_STABLE_MATCH=true
+--- final baseline counts ---
+users=302
+study_rooms=5
+seats=216
+room_schedules=35
+room_closures=0
+reservations=10000
+violations=800
+audit_logs=0
+sessions=0
+formal_views=4
+triggers=10
+marker_users=0
+marker_rooms=0

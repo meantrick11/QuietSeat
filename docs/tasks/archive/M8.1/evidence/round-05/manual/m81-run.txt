@@ -1,0 +1,23 @@
+M81 run_id=m81-20270102T062145Z-0bc2f9 target=127.0.0.1:5432/quietseat_test baseline={"audit_logs": 5, "reservations": 10002, "room_closures": 0, "room_schedules": 35, "seats": 216, "sessions": 1, "study_rooms": 5, "users": 302, "violations": 801}
+M81 run_id=m81-20270102T062145Z-0bc2f9 verdict=PASS
+target=127.0.0.1:5432/quietseat_test server_port=57592 server_stopped=True
+C01: 5/5 PASS
+C02: 5/5 PASS
+C03: 5/5 PASS
+C04: 5/5 PASS
+C05: 5/5 PASS
+C06: 5/5 PASS
+B01_COMMIT: 3/3 PASS
+B01_ROLLBACK: 3/3 PASS
+B02_COMMIT: 3/3 PASS
+B02_ROLLBACK: 3/3 PASS
+B03: 3/3 PASS
+B04: 3/3 PASS
+B05A: 3/3 PASS
+B05B: 3/3 PASS
+isolation_check=PASS
+ownership_counterexample=PASS
+digest={'stable_match': True, 'mismatched_sections': [], 'sequences_not_reset': True, 'sequence_resets': [], 'new_sequences': [], 'before_sequences': {'audit_logs_id_seq': 109551, 'reservations_id_seq': 30986, 'room_closures_id_seq': 1874, 'seats_id_seq': 20123, 'sessions_id_seq': 6244, 'study_rooms_id_seq': 6594, 'users_id_seq': 18661, 'violations_id_seq': 2755}, 'after_sequences': {'audit_logs_id_seq': 111415, 'reservations_id_seq': 31225, 'room_closures_id_seq': 1874, 'seats_id_seq': 20471, 'sessions_id_seq': 6433, 'study_rooms_id_seq': 6652, 'users_id_seq': 18863, 'violations_id_seq': 2755}, 'counts_match': True, 'final_counts': {'users': 302, 'study_rooms': 5, 'seats': 216, 'room_schedules': 35, 'room_closures': 0, 'reservations': 10002, 'violations': 801, 'audit_logs': 5, 'sessions': 1}, 'external_change_detected': False}
+judge_self_check={'ok': True, 'tests': 58, 'checks_tests': 44, 'runner_tests': 14, 'checks_summary': 'OK', 'runner_summary': 'OK'}
+report=<repo>\.cache\m81-round05\report.json
+manifest=<repo>\.cache\m81\m81-20270102T062145Z-0bc2f9\manifest.json

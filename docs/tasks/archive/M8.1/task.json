@@ -1,0 +1,252 @@
+{
+  "id": "M8.1",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m8.1-concurrency-lab",
+  "base": "c65e0e3af81e93a808aaaab2c9cedef4b14120fe",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2",
+    "M4.3",
+    "M4.4",
+    "M5.1",
+    "M5.2",
+    "M5.3",
+    "M5.4",
+    "M6.1",
+    "M6.2",
+    "M6.3",
+    "M7.1",
+    "M7.2",
+    "M7.3"
+  ],
+  "required": [
+    "api",
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 5,
+  "history": [
+    {
+      "time": "2027-01-01T10:26:02+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "M7 阶段已由用户正式验收，按用户要求创建 M8.1 独立任务分支并仅准备实施计划。"
+    },
+    {
+      "time": "2027-01-01T10:30:24+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T00:48:10+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "Codex 已完成 M8.1 独立计划审核。批准 M8.1 实施计划，附带以下四项限定修订。先按 Harness 执行 revise，更新计划、实施步骤、对应 AC 与风险说明，重新执行 plan、summary。重新校验通过且未扩大范围后，允许依据本次预授权直接 start 实施，无需再次等待计划审批。"
+    },
+    {
+      "time": "2027-01-02T00:49:06+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T00:50:15+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "Codex 已完成 M8.1 独立计划审核。批准 M8.1 实施计划，附带四项限定修订；修订重新校验通过且未扩大范围后，允许依据本次预授权直接 start 实施，无需再次等待计划审批。"
+    },
+    {
+      "time": "2027-01-02T00:59:22+00:00",
+      "action": "block",
+      "status": "BLOCKED",
+      "reason": "缺少临时 TEST_DATABASE_URL 与 PGPASSWORD 进程环境变量，无法连接授权测试库执行真实并发实验、机制锁等待、独立对账与清理验证；代码、判定器单元测试与文档已完成，等待用户临时提供凭据后恢复。"
+    },
+    {
+      "time": "2027-01-02T01:00:22+00:00",
+      "action": "resume",
+      "status": "IN_PROGRESS",
+      "reason": "用户已临时提供数据库口令，恢复 M8.1 实施并执行授权测试库真实运行与证据验证。"
+    },
+    {
+      "time": "2027-01-02T01:01:52+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T01:10:17+00:00",
+      "action": "fail",
+      "status": "FAILED",
+      "reason": "round-01 regression 失败：前端 162 项通过，后端 128 通过、2 项既有测试失败。tests/test_admin.py::test_real_db_admin_date_query_bounds_and_calendar_edges 断言 2027-01-01 全局预约总数为 0，但当前保护基线含用户人工体验创建的 2 条合法预约；tests/test_audit.py::test_admin_audit_and_violation_readonly_api 断言 table_name=reservations 全局审计总数为 5，但保护基线含用户 5 条合法审计（其中 4 条为 reservations 事件）。按授权未删除用户合法数据、未修改既有测试；M8.1 官方 5/3 轮实验脚本独立运行 PASS 并完整恢复基线，需用户决策如何解决既有测试全局假设与保护基线的冲突。",
+      "number": 1,
+      "sealed": "a264b672f01dd365381c24f53e63ab16c9806c5323a8021a25b39796dc1fefc3"
+    },
+    {
+      "time": "2027-01-02T01:10:56+00:00",
+      "action": "block",
+      "status": "BLOCKED",
+      "reason": "既有 backend 回归 2 项测试假设与保护基线（用户人工体验数据）冲突，需用户决定：是否授权限定修订既有测试使其仅对本次夹具/精确记录断言，或由用户自行处理测试库中的人工体验数据后复测；未获授权前不修改既有测试、不删除用户数据。官方 5/3 轮并发实验已独立 PASS 并恢复基线。"
+    },
+    {
+      "time": "2027-01-02T03:08:31+00:00",
+      "action": "resume",
+      "status": "FAILED",
+      "reason": "用户选择方案一，批准 M8.1 限定修订两项历史测试，保留当前数据库人工体验数据及其他合法业务数据；按状态机 resume 恢复原状态。"
+    },
+    {
+      "time": "2027-01-02T03:09:05+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": "按用户授权 retry，在限定范围内修订两项历史测试后重新验证。"
+    },
+    {
+      "time": "2027-01-02T03:09:22+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "Codex 已独立核对 round-01 失败日志、历史测试源码与 M8.1 正式实验报告。选择方案一，批准限定修订 test_admin 日期查询测试与 test_audit 审计分页测试两函数；按状态机 retry → revise → plan，保留 round-01 失败证据与正式并发报告，重新校验通过且未扩大范围后直接 start。"
+    },
+    {
+      "time": "2027-01-02T03:11:18+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T03:12:13+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "Codex 已独立核对本轮回归失败日志、历史测试源码、接口契约及 M8.1 正式并发实验报告。选择方案一。批准限定修订两项历史测试，完整保留当前数据库中的人工体验数据及其他合法业务数据。本次限定修订已经预授权，重新校验通过且未扩大下述范围后，可直接 start 实施，不必再次等待审批。"
+    },
+    {
+      "time": "2027-01-02T03:19:06+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T03:27:04+00:00",
+      "action": "fail",
+      "status": "FAILED",
+      "reason": "round-02 中 static、regression 与官方 5/3 轮并发实验全部场景、机制与摘要核对均通过，但脚本自检 server port still open after stop 因进程退出后立即探测端口的瞬时竞态误报失败；需修复脚本端口关闭有界轮询等待后重新采集。",
+      "number": 2,
+      "sealed": "3dedf5696fe2ed577d3122a093f68eb3881203943ed626b84a47277bbd41f10e"
+    },
+    {
+      "time": "2027-01-02T03:27:44+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": "修复 round-02 暴露的端口关闭自检竞态后重新验证，保持原计划范围不变。"
+    },
+    {
+      "time": "2027-01-02T03:30:34+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T03:41:34+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T03:42:17+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T05:52:46+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "Codex 已完成 M8.1 round-03 独立复核：六类业务实验、24 轮机制实验、判定器、历史测试范围及正常路径数据库对账均认可；当前暂不验收，批准两项限定返工——修复异常情况下错误执行清理的问题与修复共享业务对象的清理归属风险。不扩大业务建设范围，完整保留 round-01、round-02、round-03 历史证据。",
+      "number": 3,
+      "sealed": "a8336c279000743215512ad77ad83b89779afe2a4ac81bb19771c18ad46af486"
+    },
+    {
+      "time": "2027-01-02T05:53:15+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": "按用户授权执行限定返工：修复异常路径清理保护与共享对象清理归属，新增实际执行路径正反例后重新验证。"
+    },
+    {
+      "time": "2027-01-02T06:03:18+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T06:16:26+00:00",
+      "action": "fail",
+      "status": "FAILED",
+      "reason": "round-04 中 static 与 regression 通过；官方 5/3 轮实验在 C01～C06 各 5 轮、B01 部分通过后因外部原因——本机 PostgreSQL 进程被先前超时的 pg_ctl 后台启动任务终止——出现 OperationalError，脚本按设计阻止清理并保留现场，未误删数据。已按 manifest 精确归属核验并恢复被保留夹具与基线（users=302、reservations=10002、violations=801、audit_logs=5、sessions=1），随后重启实例并完成本地 5/3 轮完整复测 PASS（含归属反例与 58 项测试）。需重新开轮采集完整证据。",
+      "number": 4,
+      "sealed": "3a3d77e1e6b8232b8caec9579e3120bf0a5cb487a11ae1932b88ebe5be085a1b"
+    },
+    {
+      "time": "2027-01-02T06:16:53+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": "重启外部数据库实例并确认本地完整复测通过后，按原范围重新验证并采集证据。"
+    },
+    {
+      "time": "2027-01-02T06:17:25+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T06:25:24+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T06:25:39+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T06:39:37+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M8.1，允许提交并推送任务分支。批准 M8.1 合入 develop。批准 M8.1 推送 develop。",
+      "number": 5,
+      "sealed": "e3495e065db884d5191d13e91b9fdf5d5e81b5d244804997d0594ed927141dd6"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09"
+  ],
+  "plan_hash": "e068c8f11f0822adb0c84fef741d286ff680be78ed4d5bdde870da85f14bd48b",
+  "snapshot": "25a5a96ab2f80d60bd190904ed1bb8db5f588993750305b1451eec2d9faee843"
+}

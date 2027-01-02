@@ -1256,19 +1256,66 @@ def test_admin_audit_and_violation_readonly_api(scenario):
     actor_id = scenario["user_ids"]["actor"]
     other_id = scenario["user_ids"]["other"]
     disabled_id = scenario["user_ids"]["disabled"]
+    restricted_id = scenario["user_ids"]["restricted"]
     marker = f"m62date-{scenario['suffix']}"
+    page_marker = f"m62page-{scenario['suffix']}"
+    page_interference = f"m62pageother-{scenario['suffix']}"
+    markers = [
+        ("reservations", marker),
+        ("reservations", page_marker),
+        ("reservations", page_interference),
+    ]
     boundary_times = (
         _at(DAY, 0, 0, 0), _at(DAY, 23, 59, 59), _at(NEXT_DAY, 0, 0, 0),
     )
+    page_specs = (
+        (_at(DAY, 8, 0, 0), "分页夹具-1"),
+        (_at(DAY, 8, 0, 0), "分页夹具-2"),
+        (_at(DAY, 9, 0, 0), "分页夹具-3"),
+        (_at(NEXT_DAY, 8, 0, 0), "分页夹具-4"),
+        (_at(NEXT_DAY, 9, 0, 0), "分页夹具-5"),
+    )
     try:
+        marker_ids = []
+        page_expect = []
         with database.transaction("test") as conn:
             for created_at in boundary_times:
-                conn.execute(
+                marker_ids.append(conn.execute(
                     "INSERT INTO audit_logs (operator_id, operation, table_name, record_id,"
                     " old_data, new_data, reason, created_at)"
-                    " VALUES (NULL, 'INSERT', 'reservations', %s, NULL, '{}'::jsonb, %s, %s)",
+                    " VALUES (NULL, 'INSERT', 'reservations', %s, NULL, '{}'::jsonb, %s, %s)"
+                    " RETURNING id",
                     (marker, "日期边界夹具", created_at),
-                )
+                ).fetchone()[0])
+            for created_at, reason in page_specs:
+                inserted = conn.execute(
+                    "INSERT INTO audit_logs (operator_id, operation, table_name, record_id,"
+                    " old_data, new_data, reason, created_at)"
+                    " VALUES (NULL, 'INSERT', 'reservations', %s, NULL, '{}'::jsonb, %s, %s)"
+                    " RETURNING id",
+                    (page_marker, reason, created_at),
+                ).fetchone()[0]
+                page_expect.append((created_at, inserted))
+            page_interference_id = conn.execute(
+                "INSERT INTO audit_logs (operator_id, operation, table_name, record_id,"
+                " old_data, new_data, reason, created_at)"
+                " VALUES (NULL, 'INSERT', 'reservations', %s, NULL, '{}'::jsonb, %s, %s)"
+                " RETURNING id",
+                (page_interference, "分页干扰", _at(DAY, 8, 30, 0)),
+            ).fetchone()[0]
+        with database.transaction("test") as conn:
+            bind_system(conn, "独立违约干扰夹具")
+            inter_res_id = conn.execute(
+                "INSERT INTO reservations (user_id, seat_id, start_time, end_time)"
+                " VALUES (%s, %s, %s, %s) RETURNING id",
+                (restricted_id, scenario["seat_ids"]["A03"],
+                 _at(LATER_DAY, 10), _at(LATER_DAY, 11)),
+            ).fetchone()[0]
+            inter_viol_id = conn.execute(
+                "INSERT INTO violations (reservation_id, type, created_at)"
+                " VALUES (%s, 'NO_SHOW', %s) RETURNING id",
+                (inter_res_id, _at(LATER_DAY, 10, 15)),
+            ).fetchone()[0]
 
         async def run():
             app_instance = _make_app(clock)
@@ -1319,22 +1366,27 @@ def test_admin_audit_and_violation_readonly_api(scenario):
                 assert expired_result == {
                     "no_show_count": 1, "completed_count": 0, "restricted_count": 0,
                 }
+                with database.transaction("test") as conn:
+                    target_violation = conn.execute(
+                        "SELECT id FROM violations WHERE reservation_id = %s", (res_id,),
+                    ).fetchone()
+                assert target_violation is not None
+                viol_id = target_violation[0]
 
-                resp = await admin.get("/api/admin/audit-logs", params={"operator_id": admin_id})
+                resp = await admin.get("/api/admin/audit-logs", params={
+                    "operator_id": admin_id, "table_name": "seats",
+                    "record_id": str(scenario["seat_ids"]["A01"]),
+                })
                 assert resp.status_code == 200, resp.text
                 body = resp.json()
                 assert body["page"] == 1 and body["page_size"] == 20
-                admin_items = [
-                    item for item in body["items"]
-                    if item["table_name"] == "seats" and item["record_id"] == str(scenario["seat_ids"]["A01"])
-                ]
-                assert any(
-                    item["operator_role"] == "ADMIN" and item["operation"] == "UPDATE"
-                    and item["reason"] == "自由文本说明-哨兵"
-                    and item["old_data"] == {"status": "ACTIVE"}
-                    and item["new_data"] == {"status": "MAINTENANCE"}
-                    for item in admin_items
-                )
+                assert body["total"] == 1
+                admin_item = body["items"][0]
+                assert admin_item["operator_role"] == "ADMIN"
+                assert admin_item["operation"] == "UPDATE"
+                assert admin_item["reason"] == "自由文本说明-哨兵"
+                assert admin_item["old_data"] == {"status": "ACTIVE"}
+                assert admin_item["new_data"] == {"status": "MAINTENANCE"}
 
                 resp = await admin.get("/api/admin/audit-logs", params={
                     "operator_id": actor_id, "table_name": "reservations",
@@ -1354,26 +1406,56 @@ def test_admin_audit_and_violation_readonly_api(scenario):
 
                 resp = await admin.get("/api/admin/audit-logs", params={
                     "table_name": "violations", "operation": "INSERT",
+                    "record_id": str(viol_id),
                 })
                 assert resp.status_code == 200, resp.text
-                assert resp.json()["total"] >= 1
-                system_item = resp.json()["items"][0]
+                body = resp.json()
+                assert body["total"] == 1
+                system_item = body["items"][0]
                 assert system_item["operator_id"] is None
                 assert system_item["operator_role"] == "SYSTEM"
                 assert system_item["reason"] == "系统过期结算"
+                assert system_item["old_data"] is None
+                assert set(system_item["new_data"]) == WHITELIST_KEYS["violations"]
+                assert system_item["new_data"]["reservation_id"] == res_id
+                assert system_item["new_data"]["type"] == "NO_SHOW"
+                assert datetime.fromisoformat(
+                    str(system_item["new_data"]["created_at"])
+                ).astimezone(SHANGHAI) == _at(DAY, 10, 15)
+
+                resp = await admin.get("/api/admin/audit-logs", params={
+                    "table_name": "violations", "operation": "INSERT",
+                    "record_id": str(inter_viol_id),
+                })
+                assert resp.status_code == 200, resp.text
+                body = resp.json()
+                assert body["total"] == 1
+                inter_item = body["items"][0]
+                assert inter_item["id"] != system_item["id"]
+                assert inter_item["operator_id"] is None
+                assert inter_item["operator_role"] == "SYSTEM"
+                assert inter_item["reason"] == "独立违约干扰夹具"
+                assert inter_item["new_data"]["reservation_id"] == inter_res_id
+                assert inter_item["new_data"]["type"] == "NO_SHOW"
+                assert datetime.fromisoformat(
+                    str(inter_item["new_data"]["created_at"])
+                ).astimezone(SHANGHAI) == _at(LATER_DAY, 10, 15)
 
                 resp = await admin.get("/api/admin/audit-logs", params={
                     "operator_id": other_id, "table_name": "seats",
+                    "record_id": str(scenario["seat_ids"]["A01"]),
                 })
                 assert resp.status_code == 200
                 assert resp.json()["total"] == 0 and resp.json()["items"] == []
 
                 all_items = []
+                page_sizes = []
                 page = 1
                 total = None
                 while True:
                     resp = await admin.get("/api/admin/audit-logs", params={
-                        "table_name": "reservations", "page": page, "page_size": 2,
+                        "table_name": "reservations", "record_id": page_marker,
+                        "page": page, "page_size": 2,
                     })
                     assert resp.status_code == 200, resp.text
                     data = resp.json()
@@ -1382,18 +1464,35 @@ def test_admin_audit_and_violation_readonly_api(scenario):
                     assert data["total"] == total
                     if not data["items"]:
                         break
+                    page_sizes.append(len(data["items"]))
                     all_items.extend(data["items"])
                     page += 1
                     assert page < 20
+                expected_page_ids = [
+                    item_id for _, item_id in sorted(
+                        page_expect, key=lambda item: (item[0], item[1]), reverse=True,
+                    )
+                ]
                 assert total == 5
+                assert page_sizes == [2, 2, 1]
                 ids = [row["id"] for row in all_items]
                 assert len(ids) == 5 and len(set(ids)) == 5
+                assert ids == expected_page_ids
+                assert all(row["record_id"] == page_marker for row in all_items)
                 keys = [
                     (datetime.fromisoformat(row["created_at"]), row["id"]) for row in all_items
                 ]
                 assert keys == sorted(keys, key=lambda key: (key[0], key[1]), reverse=True)
+                assert page_interference_id not in ids
+                interference = await admin.get("/api/admin/audit-logs", params={
+                    "table_name": "reservations", "record_id": page_interference,
+                })
+                assert interference.status_code == 200
+                assert interference.json()["total"] == 1
+                assert interference.json()["items"][0]["id"] == page_interference_id
                 beyond = await admin.get("/api/admin/audit-logs", params={
-                    "table_name": "reservations", "page": 99, "page_size": 2,
+                    "table_name": "reservations", "record_id": page_marker,
+                    "page": 99, "page_size": 2,
                 })
                 assert beyond.json()["items"] == [] and beyond.json()["total"] == 5
 
@@ -1402,24 +1501,35 @@ def test_admin_audit_and_violation_readonly_api(scenario):
                     "from": "2027-01-05", "to": "2027-01-05",
                 })
                 assert same_day.status_code == 200 and same_day.json()["total"] == 2
+                assert [row["id"] for row in same_day.json()["items"]] == [
+                    marker_ids[1], marker_ids[0],
+                ]
                 next_day = await admin.get("/api/admin/audit-logs", params={
                     "table_name": "reservations", "record_id": marker,
                     "from": "2027-01-06", "to": "2027-01-06",
                 })
                 assert next_day.json()["total"] == 1
+                assert [row["id"] for row in next_day.json()["items"]] == [marker_ids[2]]
                 both_days = await admin.get("/api/admin/audit-logs", params={
                     "table_name": "reservations", "record_id": marker,
                     "from": "2027-01-05", "to": "2027-01-06",
                 })
                 assert both_days.json()["total"] == 3
+                assert [row["id"] for row in both_days.json()["items"]] == [
+                    marker_ids[2], marker_ids[1], marker_ids[0],
+                ]
                 from_only = await admin.get("/api/admin/audit-logs", params={
                     "table_name": "reservations", "record_id": marker, "from": "2027-01-06",
                 })
                 assert from_only.json()["total"] == 1
+                assert [row["id"] for row in from_only.json()["items"]] == [marker_ids[2]]
                 to_only = await admin.get("/api/admin/audit-logs", params={
                     "table_name": "reservations", "record_id": marker, "to": "2027-01-05",
                 })
                 assert to_only.json()["total"] == 2
+                assert [row["id"] for row in to_only.json()["items"]] == [
+                    marker_ids[1], marker_ids[0],
+                ]
 
                 invalid_audit_params = [
                     {"table_name": "sessions"}, {"table_name": "audit_logs"},
@@ -1450,17 +1560,28 @@ def test_admin_audit_and_violation_readonly_api(scenario):
                 assert vitem["type"] == "NO_SHOW"
                 assert datetime.fromisoformat(vitem["created_at"]) == _at(DAY, 10, 15)
                 by_user = await admin.get("/api/admin/violations", params={"user_id": actor_id})
-                assert by_user.json()["total"] >= 1
+                assert by_user.status_code == 200
+                assert by_user.json()["total"] == 1
+                assert by_user.json()["items"][0]["reservation_id"] == res_id
                 empty_user = await admin.get("/api/admin/violations", params={"user_id": other_id})
                 assert empty_user.json()["total"] == 0 and empty_user.json()["items"] == []
                 by_date = await admin.get("/api/admin/violations", params={
-                    "from": "2027-01-05", "to": "2027-01-05",
+                    "user_id": actor_id, "from": "2027-01-05", "to": "2027-01-05",
                 })
-                assert by_date.json()["total"] >= 1
+                assert by_date.status_code == 200
+                assert by_date.json()["total"] == 1
+                assert by_date.json()["items"][0]["reservation_id"] == res_id
+                interference_by_user = await admin.get(
+                    "/api/admin/violations", params={"user_id": restricted_id},
+                )
+                assert interference_by_user.status_code == 200
+                assert interference_by_user.json()["total"] == 1
+                assert interference_by_user.json()["items"][0]["reservation_id"] == inter_res_id
                 empty_date = await admin.get("/api/admin/violations", params={
-                    "from": "2027-01-06", "to": "2027-01-06",
+                    "user_id": actor_id, "from": "2027-01-06", "to": "2027-01-06",
                 })
-                assert empty_date.json()["total"] == 0
+                assert empty_date.status_code == 200
+                assert empty_date.json()["total"] == 0 and empty_date.json()["items"] == []
                 for params in [
                     {"user_id": 0}, {"user_id": "abc"}, {"reservation_id": 0},
                     {"page": 0}, {"page_size": 101}, {"from": "bad"},
@@ -1503,7 +1624,7 @@ def test_admin_audit_and_violation_readonly_api(scenario):
         asyncio.run(run())
     finally:
         with database.transaction("test") as conn:
-            purge_audit_logs(conn, record_keys=[("reservations", marker)])
+            purge_audit_logs(conn, record_keys=markers)
 
 
 def test_operator_role_derived_from_current_user_role(scenario):

@@ -1144,26 +1144,81 @@ async def await_all(client, page_size: int, q: str | None = None):
 
 
 def test_real_db_admin_date_query_bounds_and_calendar_edges(scenario):
-    _insert_reservation(scenario, "actor", "A01", _at(DAY1, 10), _at(DAY1, 11))
-    _insert_reservation(scenario, "other", "A02", _at(date(2026, 12, 31), 10), _at(date(2026, 12, 31), 11))
+    same_day_id = _insert_reservation(scenario, "actor", "A01", _at(DAY1, 10), _at(DAY1, 11))
+    cross_year_id = _insert_reservation(
+        scenario, "other", "A02", _at(date(2026, 12, 31), 10), _at(date(2026, 12, 31), 11),
+    )
+    # 独立归属干扰：另一房间在相同日期、跨年与下一日均有合法预约，日期查询必须限定到目标房间。
+    other_room_same_day = _insert_reservation(
+        scenario, "actor", "B01", _at(DAY1, 12), _at(DAY1, 13),
+    )
+    other_room_cross_year = _insert_reservation(
+        scenario, "other", "B01", _at(date(2026, 12, 31), 12), _at(date(2026, 12, 31), 13),
+    )
+    other_room_next_day = _insert_reservation(
+        scenario, "actor", "B01", _at(date(2027, 1, 1), 12), _at(date(2027, 1, 1), 13),
+    )
 
     async def run():
         clock = {"now": _at(DAY1, 9)}
         async with _make_app(clock) as client:
             await _login(client, scenario["usernames"]["admin1"])
             room_id = scenario["room_id"]
-            normal = await client.get("/api/admin/reservations", params={"date": DAY1.isoformat()})
-            assert normal.status_code == 200 and normal.json()["total"] == 1
-            cross_year = await client.get("/api/admin/reservations", params={"date": "2026-12-31"})
-            assert cross_year.status_code == 200 and cross_year.json()["total"] == 1
-            next_year = await client.get("/api/admin/reservations", params={"date": "2027-01-01"})
-            assert next_year.status_code == 200 and next_year.json()["total"] == 0
-            leap_day = await client.get("/api/admin/reservations", params={"date": "2028-02-29"})
+            room2_id = scenario["room2_id"]
+            normal = await client.get(
+                "/api/admin/reservations", params={"date": DAY1.isoformat(), "room_id": room_id},
+            )
+            assert normal.status_code == 200
+            assert normal.json()["total"] == 1 and normal.json()["items"][0]["id"] == same_day_id
+            cross_year = await client.get(
+                "/api/admin/reservations", params={"date": "2026-12-31", "room_id": room_id},
+            )
+            assert cross_year.status_code == 200
+            assert cross_year.json()["total"] == 1
+            assert cross_year.json()["items"][0]["id"] == cross_year_id
+            next_year = await client.get(
+                "/api/admin/reservations", params={"date": "2027-01-01", "room_id": room_id},
+            )
+            assert next_year.status_code == 200
+            assert next_year.json()["total"] == 0 and next_year.json()["items"] == []
+            leap_day = await client.get(
+                "/api/admin/reservations", params={"date": "2028-02-29", "room_id": room_id},
+            )
             assert leap_day.status_code == 200 and leap_day.json()["total"] == 0
-            max_supported = await client.get("/api/admin/reservations", params={"date": "9999-12-30"})
-            assert max_supported.status_code == 200
+            max_supported = await client.get(
+                "/api/admin/reservations", params={"date": "9999-12-30", "room_id": room_id},
+            )
+            assert max_supported.status_code == 200 and max_supported.json()["total"] == 0
+            other_same_day = await client.get(
+                "/api/admin/reservations", params={"date": DAY1.isoformat(), "room_id": room2_id},
+            )
+            assert other_same_day.status_code == 200
+            assert other_same_day.json()["total"] == 1
+            assert other_same_day.json()["items"][0]["id"] == other_room_same_day
+            other_cross_year = await client.get(
+                "/api/admin/reservations", params={"date": "2026-12-31", "room_id": room2_id},
+            )
+            assert other_cross_year.status_code == 200
+            assert other_cross_year.json()["total"] == 1
+            assert other_cross_year.json()["items"][0]["id"] == other_room_cross_year
+            other_next_day = await client.get(
+                "/api/admin/reservations", params={"date": "2027-01-03", "room_id": room2_id},
+            )
+            assert other_next_day.status_code == 200 and other_next_day.json()["total"] == 0
+            other_next_year_data = await client.get(
+                "/api/admin/reservations", params={"date": "2027-01-01", "room_id": room2_id},
+            )
+            assert other_next_year_data.status_code == 200
+            assert other_next_year_data.json()["total"] == 1
+            assert other_next_year_data.json()["items"][0]["id"] == other_room_next_day
+            other_leap_day = await client.get(
+                "/api/admin/reservations", params={"date": "2028-02-29", "room_id": room2_id},
+            )
+            assert other_leap_day.status_code == 200 and other_leap_day.json()["total"] == 0
             for bad_date in ("9999-12-31", "2027-02-29", "2026-13-01", "2027-01-32", "not-a-date"):
-                response = await client.get("/api/admin/reservations", params={"date": bad_date})
+                response = await client.get(
+                    "/api/admin/reservations", params={"date": bad_date, "room_id": room_id},
+                )
                 assert response.status_code == 422, (bad_date, response.status_code, response.text)
                 assert response.json()["code"] == "VALIDATION_ERROR"
 

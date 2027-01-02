@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "NOT_RUN",
+    "actual": "",
+    "evidence": ""
+  },
+  "db": {
+    "result": "NOT_RUN",
+    "actual": "",
+    "evidence": ""
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 272722ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 211ms",
+    "evidence": "logs/static.txt"
+  }
+}

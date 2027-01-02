@@ -1,0 +1,18 @@
+{
+  "m81-api.txt": {
+    "raw": "34c28c1111b067b191f46dcbb88705b0465a4b82035fc5287cb65688be543c4e",
+    "delivery": "34c28c1111b067b191f46dcbb88705b0465a4b82035fc5287cb65688be543c4e"
+  },
+  "m81-db.txt": {
+    "raw": "de0d72ce4f122fd61884c2703ad93a7f553f08f106a42beaf2918093a21dc205",
+    "delivery": "fbc25ff248d48353fd30ce5e7ba0f7f0d249a534f8fb9f4c51289698bf3b3e51"
+  },
+  "m81-judge-tests.txt": {
+    "raw": "9e1bebbcf836b67eb721fa86eb249a7f1fc66fe08af707b633e31da45b0a3989",
+    "delivery": "85aa30a1a241d7954cad1f1be261b0686f3db183ea195ed9e946e4ba9e420cdf"
+  },
+  "m81-run.txt": {
+    "raw": "77be6ed6a4dd60b71fe15de405f313efab6e2a5f4dfeb7b6cc644eadf8133a32",
+    "delivery": "366321edba1f453097f7985e5134be81ab15b81edc35261b8b6680243f58cc74"
+  }
+}

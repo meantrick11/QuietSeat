@@ -1,0 +1,44 @@
+M8.2 事务原子性与故障注入实验 DB 层证据（round-03 返工）
+说明：独立观察连接/新事务快照核对、PID/隔离级别/阶段、序列仅前进、T04 测试 DDL 回滚对象清单、正式触发器10/视图4、views_digest 稳定摘要、严格目标守卫（8 值/7 URL 反例）、清理前置条件受控反例、精确归属清理与共享座位外部预约反例（主清理阻止保留后由外部自身清理并恢复）均在 M82_EVIDENCE 行中；M8.1 58 项专项另见 manual/m82-m81-tests.txt。
+
+== 结构化证据（M82_EVIDENCE） ==
+M82_EVIDENCE {"audit_count": 1, "audit_id": 123802, "isolation": "repeatable read", "kind": "T01", "oracle_pid": 28880, "reservation_count": 1, "reservation_id": 32074, "sessions": 1}
+M82_EVIDENCE {"audit_residual": 0, "cleanup_audits": 11, "deleted": {"reservations": 1, "room_closures": 0, "room_schedules": 7, "seats": 2, "sessions_users": 1, "study_rooms": 1, "violations": 0}, "kind": "fixture_cleanup", "label": "3dfc1c21", "residual": 0}
+M82_EVIDENCE {"counts_match": true, "fixture": "3dfc1c21", "kind": "cleanup", "sequences_not_reset": true, "stable_match": true, "triggers": 10, "views": 4}
+M82_EVIDENCE {"audit_count": 0, "exception": "InjectedTransactionFailure", "hit": 1, "kind": "T02_service", "oracle_pid": 28924, "reservation_count": 0, "service_pid": 23812, "sessions": 1, "token_matched": true}
+M82_EVIDENCE {"api_pid": 20960, "app": "ASGI in-process(not TCP)", "audit_count": 0, "hit": 1, "http_status": 500, "kind": "T02_api", "oracle_pid": 20704, "raise_app_exceptions": false, "reservation_count": 0}
+M82_EVIDENCE {"audit_count": 1, "audit_id": 123824, "kind": "T05_t02", "oracle_pid": 6668, "reservation_count": 1, "reservation_id": 32075}
+M82_EVIDENCE {"audit_residual": 0, "cleanup_audits": 11, "deleted": {"reservations": 1, "room_closures": 0, "room_schedules": 7, "seats": 2, "sessions_users": 1, "study_rooms": 1, "violations": 0}, "kind": "fixture_cleanup", "label": "0de5af34", "residual": 0}
+M82_EVIDENCE {"counts_match": true, "fixture": "0de5af34", "kind": "cleanup", "sequences_not_reset": true, "stable_match": true, "triggers": 10, "views": 4}
+M82_EVIDENCE {"exception": "InjectedTransactionFailure", "fresh_audit_count": 0, "fresh_oracle_isolation": "repeatable read", "fresh_oracle_pid": 32124, "fresh_reservation_count": 0, "in_tx_audit_id": 123846, "in_tx_reservation_id": 32076, "kind": "T03_service", "main_isolation": "read committed", "main_pid": 34500, "observer_isolation": "read committed", "observer_pid": 25060, "observer_visible": {"audit": 0, "reservation": 0, "scope": 0}, "sequence_after": 32076, "sequence_before": 32075, "token": "M82-T03-service-07a8d458-1", "transaction_status_before_insert": "INTRANS"}
+M82_EVIDENCE {"app": "ASGI in-process(not TCP)", "fresh_audit_count": 0, "fresh_oracle_pid": 30916, "fresh_reservation_count": 0, "http_status": 500, "kind": "T03_api", "main_pid": 17620, "observer_pid": 9836, "raise_app_exceptions": false, "token": "M82-T03-api-07a8d458-2"}
+M82_EVIDENCE {"audit_count": 1, "audit_id": 123848, "kind": "T05_t03", "oracle_pid": 23080, "reservation_count": 1, "reservation_id": 32078}
+M82_EVIDENCE {"audit_residual": 0, "cleanup_audits": 11, "deleted": {"reservations": 1, "room_closures": 0, "room_schedules": 7, "seats": 2, "sessions_users": 1, "study_rooms": 1, "violations": 0}, "kind": "fixture_cleanup", "label": "07a8d458", "residual": 0}
+M82_EVIDENCE {"counts_match": true, "fixture": "07a8d458", "kind": "cleanup", "sequences_not_reset": true, "stable_match": true, "triggers": 10, "views": 4}
+M82_EVIDENCE {"audit_count": 0, "ddl_residual": {"function": 0, "trigger": 0}, "ddl_visible_in_tx": true, "formal_inventory_ok": true, "kind": "T04_service", "main_pid": 27188, "main_pid_settled": true, "marker_hit": true, "object_digest_match": true, "oracle_isolation": "repeatable read", "oracle_pid": 30932, "reservation_count": 0, "service_error_code": "INVALID_RESERVATION", "service_error_message_generic": true, "service_error_status": 422, "service_error_type": "ReservationValidationError", "sessions": 1, "sqlstate": "23514", "transaction_status_after_ddl": "INTRANS"}
+M82_EVIDENCE {"api_code": "INVALID_RESERVATION", "api_leak_checked": true, "api_message": "预约数据不符合约束", "app": "ASGI in-process(not TCP)", "audit_count": 0, "ddl_residual": {"function": 0, "trigger": 0}, "formal_inventory_ok": true, "http_status": 422, "kind": "T04_api", "leaked_markers_found": 0, "main_pid": 24268, "main_pid_settled": true, "marker_hit": true, "object_digest_match": true, "oracle_pid": 15688, "raise_app_exceptions": false, "reservation_count": 0}
+M82_EVIDENCE {"audit_count": 1, "audit_id": 123872, "kind": "T05_t04", "oracle_pid": 33268, "reservation_count": 1, "reservation_id": 32081}
+M82_EVIDENCE {"audit_residual": 0, "cleanup_audits": 11, "deleted": {"reservations": 1, "room_closures": 0, "room_schedules": 7, "seats": 2, "sessions_users": 1, "study_rooms": 1, "violations": 0}, "kind": "fixture_cleanup", "label": "7bb25b65", "residual": 0}
+M82_EVIDENCE {"counts_match": true, "fixture": "7bb25b65", "kind": "cleanup", "sequences_not_reset": true, "stable_match": true, "triggers": 10, "views": 4}
+M82_EVIDENCE {"audit_residual": 0, "cleanup_audits": 10, "deleted": {"reservations": 0, "room_closures": 0, "room_schedules": 7, "seats": 2, "sessions_users": 0, "study_rooms": 1, "violations": 0}, "kind": "fixture_cleanup", "label": "7b210420", "residual": 0}
+M82_EVIDENCE {"kind": "cleanup_preservation", "other_audits": 1, "other_reservations": 1, "preserved": true}
+M82_EVIDENCE {"audit_residual": 0, "cleanup_audits": 11, "deleted": {"reservations": 1, "room_closures": 0, "room_schedules": 7, "seats": 2, "sessions_users": 0, "study_rooms": 1, "violations": 0}, "kind": "fixture_cleanup", "label": "7609eb8b", "residual": 0}
+M82_EVIDENCE {"counts_match": true, "fixture": "7b210420", "kind": "cleanup", "sequences_not_reset": true, "stable_match": true, "triggers": 10, "views": 4}
+M82_EVIDENCE {"conflicts": ["unregistered reservations [32083]", "reservation 32083 outside owned users/seats"], "kind": "cleanup_ownership_conflict", "label": "6e1147c3"}
+M82_EVIDENCE {"blocked": true, "conflict": "清理归属核验失败，回滚且保留现场: unregistered reservations [32083]; reservation 32083 outside owned users/seats", "external_audit_kept": 1, "external_reservation_kept": 1, "kind": "shared_cleanup_blocked", "main_fixture_audits": 10, "main_room_kept": 1, "main_user_kept": 1}
+M82_EVIDENCE {"audit_residual": 0, "cleanup_audits": 11, "deleted": {"reservations": 1, "room_closures": 0, "room_schedules": 7, "seats": 2, "sessions_users": 0, "study_rooms": 1, "violations": 0}, "kind": "fixture_cleanup", "label": "0a105c06", "residual": 0}
+M82_EVIDENCE {"audit_residual": 0, "cleanup_audits": 10, "deleted": {"reservations": 0, "room_closures": 0, "room_schedules": 7, "seats": 2, "sessions_users": 0, "study_rooms": 1, "violations": 0}, "kind": "fixture_cleanup", "label": "6e1147c3", "residual": 0}
+M82_EVIDENCE {"external_cleanup_ok": true, "kind": "shared_cleanup_recovered", "main_cleanup_ok": true, "residual": 0}
+M82_EVIDENCE {"counts_match": true, "fixture": "6e1147c3", "kind": "cleanup", "sequences_not_reset": true, "stable_match": true, "triggers": 10, "views": 4}
+M82_EVIDENCE {"kind": "strict_target_guard", "positive_case": true, "rejected_invalid_urls": 7, "rejected_invalid_values": 8}
+M82_EVIDENCE {"blocked_cases": 4, "kind": "cleanup_preconditions_controlled", "safe_allowed": true}
+M82_EVIDENCE {"app": "uvicorn 127.0.0.1 real TCP", "audit_count": 1, "audit_id": 123978, "create_http": 201, "kind": "T01_loopback_tcp", "login_http": 200, "oracle_isolation": "repeatable read", "oracle_pid": 34464, "reservation_count": 1, "reservation_id": 32084, "sessions": 1, "status": "BOOKED"}
+M82_EVIDENCE {"audit_residual": 0, "cleanup_audits": 11, "deleted": {"reservations": 1, "room_closures": 0, "room_schedules": 7, "seats": 2, "sessions_users": 1, "study_rooms": 1, "violations": 0}, "kind": "fixture_cleanup", "label": "c6fc0ba0", "residual": 0}
+M82_EVIDENCE {"counts_match": true, "kind": "loopback_cleanup", "port_closed": true, "residual": 0, "sequences_not_reset": true, "server_stopped": true, "stable_match": true}
+
+== pytest 结果 ==
+tests/test_transactions.py::test_atomicity_oracle_error_candidates_controlled PASSED
+============================= 9 passed in 18.14s ==============================
+M82_EVIDENCE {"app": "uvicorn 127.0.0.1 real TCP", "audit_count": 1, "audit_id": 123978, "create_http": 201, "kind": "T01_loopback_tcp", "login_http": 200, "oracle_isolation": "repeatable read", "oracle_pid": 34464, "reservation_count": 1, "reservation_id": 32084, "sessions": 1, "status": "BOOKED"}
+M82_EVIDENCE {"audit_residual": 0, "cleanup_audits": 11, "deleted": {"reservations": 1, "room_closures": 0, "room_schedules": 7, "seats": 2, "sessions_users": 1, "study_rooms": 1, "violations": 0}, "kind": "fixture_cleanup", "label": "c6fc0ba0", "residual": 0}
+M82_EVIDENCE {"counts_match": true, "kind": "loopback_cleanup", "port_closed": true, "residual": 0, "sequences_not_reset": true, "server_stopped": true, "stable_match": true}

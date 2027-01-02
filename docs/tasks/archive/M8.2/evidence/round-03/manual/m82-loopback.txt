@@ -1,0 +1,3 @@
+M82_EVIDENCE {"app": "uvicorn 127.0.0.1 real TCP", "audit_count": 1, "audit_id": 123978, "create_http": 201, "kind": "T01_loopback_tcp", "login_http": 200, "oracle_isolation": "repeatable read", "oracle_pid": 34464, "reservation_count": 1, "reservation_id": 32084, "sessions": 1, "status": "BOOKED"}
+M82_EVIDENCE {"audit_residual": 0, "cleanup_audits": 11, "deleted": {"reservations": 1, "room_closures": 0, "room_schedules": 7, "seats": 2, "sessions_users": 1, "study_rooms": 1, "violations": 0}, "kind": "fixture_cleanup", "label": "c6fc0ba0", "residual": 0}
+M82_EVIDENCE {"counts_match": true, "kind": "loopback_cleanup", "port_closed": true, "residual": 0, "sequences_not_reset": true, "server_stopped": true, "stable_match": true}

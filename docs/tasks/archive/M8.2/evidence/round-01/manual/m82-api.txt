@@ -1,0 +1,28 @@
+M8.2 事务原子性与故障注入实验 API 层证据
+说明：自动化故障注入 API 证据使用 httpx.ASGITransport(raise_app_exceptions=False) 进程内调用真实 FastAPI 与真实 PostgreSQL，仅证明响应层，不是真实 TCP 网络联调；T02/T03 另验证服务层异常原样传播；T04 验证服务层转换 422 INVALID_RESERVATION 与 API 422 不泄漏内部异常/测试对象名/故障标记；T01_loopback_tcp 行来自 127.0.0.1 真实 uvicorn TCP 请求。
+
+== 结构化证据（M82_EVIDENCE） ==
+M82_EVIDENCE {"audit_count": 1, "audit_id": 117126, "isolation": "repeatable read", "kind": "T01", "oracle_pid": 10352, "reservation_count": 1, "reservation_id": 31626, "sessions": 1}
+M82_EVIDENCE {"counts_match": true, "fixture": "c5b6b7fc", "kind": "cleanup", "sequences_not_reset": true, "stable_match": true, "triggers": 10, "views": 4}
+M82_EVIDENCE {"audit_count": 0, "exception": "InjectedTransactionFailure", "hit": 1, "kind": "T02_service", "oracle_pid": 3204, "reservation_count": 0, "service_pid": 24240, "sessions": 1, "token_matched": true}
+M82_EVIDENCE {"api_pid": 5656, "app": "ASGI in-process(not TCP)", "audit_count": 0, "hit": 1, "http_status": 500, "kind": "T02_api", "oracle_pid": 10288, "raise_app_exceptions": false, "reservation_count": 0}
+M82_EVIDENCE {"audit_count": 1, "audit_id": 117148, "kind": "T05_t02", "oracle_pid": 32764, "reservation_count": 1, "reservation_id": 31627}
+M82_EVIDENCE {"counts_match": true, "fixture": "15406dca", "kind": "cleanup", "sequences_not_reset": true, "stable_match": true, "triggers": 10, "views": 4}
+M82_EVIDENCE {"exception": "InjectedTransactionFailure", "fresh_audit_count": 0, "fresh_oracle_isolation": "repeatable read", "fresh_oracle_pid": 17316, "fresh_reservation_count": 0, "in_tx_audit_id": 117170, "in_tx_reservation_id": 31628, "kind": "T03_service", "main_isolation": "read committed", "main_pid": 29384, "observer_isolation": "read committed", "observer_pid": 28540, "observer_visible": {"audit": 0, "reservation": 0, "scope": 0}, "sequence_after": 31628, "sequence_before": 31627, "token": "M82-T03-service-3128cf1a-1", "transaction_status_before_insert": "INTRANS"}
+M82_EVIDENCE {"app": "ASGI in-process(not TCP)", "fresh_audit_count": 0, "fresh_oracle_pid": 31524, "fresh_reservation_count": 0, "http_status": 500, "kind": "T03_api", "main_pid": 32852, "observer_pid": 15000, "raise_app_exceptions": false, "token": "M82-T03-api-3128cf1a-2"}
+M82_EVIDENCE {"audit_count": 1, "audit_id": 117172, "kind": "T05_t03", "oracle_pid": 34424, "reservation_count": 1, "reservation_id": 31630}
+M82_EVIDENCE {"counts_match": true, "fixture": "3128cf1a", "kind": "cleanup", "sequences_not_reset": true, "stable_match": true, "triggers": 10, "views": 4}
+M82_EVIDENCE {"audit_count": 0, "ddl_residual": {"function": 0, "trigger": 0}, "ddl_visible_in_tx": true, "formal_inventory_ok": true, "kind": "T04_service", "main_pid": 34628, "main_pid_settled": true, "marker_hit": true, "object_digest_match": true, "oracle_isolation": "repeatable read", "oracle_pid": 26536, "reservation_count": 0, "service_error_code": "INVALID_RESERVATION", "service_error_message_generic": true, "service_error_status": 422, "service_error_type": "ReservationValidationError", "sessions": 1, "sqlstate": "23514", "transaction_status_after_ddl": "INTRANS"}
+M82_EVIDENCE {"api_code": "INVALID_RESERVATION", "api_leak_checked": true, "api_message": "预约数据不符合约束", "app": "ASGI in-process(not TCP)", "audit_count": 0, "ddl_residual": {"function": 0, "trigger": 0}, "formal_inventory_ok": true, "http_status": 422, "kind": "T04_api", "leaked_markers_found": 0, "main_pid": 9564, "main_pid_settled": true, "marker_hit": true, "object_digest_match": true, "oracle_pid": 33760, "raise_app_exceptions": false, "reservation_count": 0}
+M82_EVIDENCE {"audit_count": 1, "audit_id": 117196, "kind": "T05_t04", "oracle_pid": 33480, "reservation_count": 1, "reservation_id": 31633}
+M82_EVIDENCE {"counts_match": true, "fixture": "967480bb", "kind": "cleanup", "sequences_not_reset": true, "stable_match": true, "triggers": 10, "views": 4}
+M82_EVIDENCE {"kind": "cleanup_preservation", "other_audits": 1, "other_reservations": 1, "preserved": true}
+M82_EVIDENCE {"counts_match": true, "fixture": "29fa3cba", "kind": "cleanup", "sequences_not_reset": true, "stable_match": true, "triggers": 10, "views": 4}
+M82_EVIDENCE {"app": "uvicorn 127.0.0.1 real TCP", "audit_count": 1, "audit_id": 117260, "create_http": 201, "kind": "T01_loopback_tcp", "login_http": 200, "oracle_isolation": "repeatable read", "oracle_pid": 21612, "reservation_count": 1, "reservation_id": 31635, "sessions": 1, "status": "BOOKED"}
+M82_EVIDENCE {"counts_match": true, "kind": "loopback_cleanup", "port_closed": true, "residual": 0, "sequences_not_reset": true, "server_stopped": true, "stable_match": true}
+
+== pytest 结果 ==
+tests/test_transactions.py::test_atomicity_oracle_error_candidates_controlled PASSED
+============================= 6 passed in 11.02s ==============================
+M82_EVIDENCE {"app": "uvicorn 127.0.0.1 real TCP", "audit_count": 1, "audit_id": 117260, "create_http": 201, "kind": "T01_loopback_tcp", "login_http": 200, "oracle_isolation": "repeatable read", "oracle_pid": 21612, "reservation_count": 1, "reservation_id": 31635, "sessions": 1, "status": "BOOKED"}
+M82_EVIDENCE {"counts_match": true, "kind": "loopback_cleanup", "port_closed": true, "residual": 0, "sequences_not_reset": true, "server_stopped": true, "stable_match": true}

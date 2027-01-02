@@ -1,0 +1,22 @@
+{
+  "m82-transactions.txt": {
+    "raw": "e3aeb2492bbc17ad333a3c9aa4b2a1642c80cb1dd9c4ec1f70afcd9b7137ab44",
+    "delivery": "6aec57be95ef28ce37bf0555a64741b417442d9fd2ee5c6072015da729a2d018"
+  },
+  "m82-loopback.txt": {
+    "raw": "5b526bae0a6de78b631d69d1e4a0351ec64a91b6c8462cabb3fcfcc98fe6b6b6",
+    "delivery": "6f5a6d52da9cdb2baaade3eccc083c351d2ebe7badfe0863da4485bb324e4d0b"
+  },
+  "m82-m81-tests.txt": {
+    "raw": "42351460b02dd419f9e294209721a8f76ce04cdd6fe45e578a74deca4020fcc1",
+    "delivery": "0ea71b9f580dec484441219fad4236b279d24dbdb53dc7ae7d0125294b54f1ee"
+  },
+  "m82-api.txt": {
+    "raw": "d20b618267960b2efa58896b1a5ad658f24e7ea875464a760cbbd1debb6221b8",
+    "delivery": "d20b618267960b2efa58896b1a5ad658f24e7ea875464a760cbbd1debb6221b8"
+  },
+  "m82-db.txt": {
+    "raw": "b8f0e09b279ef2eff103dc8b2d683f0661a893d2b59a9feb3d8e9c9d23f87145",
+    "delivery": "b8f0e09b279ef2eff103dc8b2d683f0661a893d2b59a9feb3d8e9c9d23f87145"
+  }
+}

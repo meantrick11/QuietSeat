@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "T01～T05 分层验证通过：T02/T03 服务层异常原样传播、ASGI 500；T04 服务层 ReservationValidationError 与 ASGI 422 INVALID_RESERVATION 不泄漏；T01/T02/T03/T04 回滚后 T05 各路径 201；真实 TCP 回环 T01 201；6 项事务测试通过",
+    "evidence": "manual/m82-api.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "独立连接/新快照零残留与同事务可见性核对；T04 测试 DDL 回滚 0 残留、正式触发器 10/视图 4/对象摘要一致；序列仅前进；每轮九表计数与稳定摘要恢复；另一会话记录保留；M8.1 58 项专项通过",
+    "evidence": "manual/m82-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 224397ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 231ms",
+    "evidence": "logs/static.txt"
+  }
+}

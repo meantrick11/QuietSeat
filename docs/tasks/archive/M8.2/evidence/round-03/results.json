@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "9 项事务测试通过（保留 T01～T05 并在 201 后即时登记审计）；共享座位外部预约反例阻断保留并恢复；严格目标守卫 8 值/7 URL 受控反例、清理前置条件 4 反例通过；真实 TCP 回环 T01 201；16 项 evidence 全 PASS",
+    "evidence": "manual/m82-api.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "独立连接明见性与新快照零残留；T04 DDL 回滚 0 残留、正式触发器10/视图4/摘要一致；精确归属核验锁定与审计字段核验、共享外部记录回滚保留；九表与稳定摘要恢复、序列仅前进；M8.1 58 项通过",
+    "evidence": "manual/m82-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 286484ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 228ms",
+    "evidence": "logs/static.txt"
+  }
+}

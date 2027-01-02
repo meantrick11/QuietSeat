@@ -1,0 +1,70 @@
+$ python -m unittest discover -s scripts -p "test_concurrency_checks.py" -v
+test_adjacent_intervals_do_not_overlap (test_concurrency_checks.TestConcurrencyMetrics.test_adjacent_intervals_do_not_overlap) ... ok
+test_overlap_and_inflight (test_concurrency_checks.TestConcurrencyMetrics.test_overlap_and_inflight) ... ok
+test_unsent_requests_are_excluded_from_intervals (test_concurrency_checks.TestConcurrencyMetrics.test_unsent_requests_are_excluded_from_intervals) ... ok
+test_all_scenarios_valid (test_concurrency_checks.TestConcurrencyValidity.test_all_scenarios_valid) ... ok
+test_barrier_incomplete_rejected (test_concurrency_checks.TestConcurrencyValidity.test_barrier_incomplete_rejected) ... ok
+test_connection_error_rejected (test_concurrency_checks.TestConcurrencyValidity.test_connection_error_rejected) ... ok
+test_missing_participant_rejected (test_concurrency_checks.TestConcurrencyValidity.test_missing_participant_rejected) ... ok
+test_partial_overlap_rejected (test_concurrency_checks.TestConcurrencyValidity.test_partial_overlap_rejected) ... ok
+test_send_span_exceeded_rejected (test_concurrency_checks.TestConcurrencyValidity.test_send_span_exceeded_rejected) ... ok
+test_sequential_pair_rejected (test_concurrency_checks.TestConcurrencyValidity.test_sequential_pair_rejected) ... ok
+test_timeout_counted_as_conflict_rejected (test_concurrency_checks.TestConcurrencyValidity.test_timeout_counted_as_conflict_rejected) ... ok
+test_unsent_request_rejected (test_concurrency_checks.TestConcurrencyValidity.test_unsent_request_rejected) ... ok
+test_changed_data_rejected (test_concurrency_checks.TestDigest.test_changed_data_rejected) ... ok
+test_missing_section_rejected (test_concurrency_checks.TestDigest.test_missing_section_rejected) ... ok
+test_parse_and_match (test_concurrency_checks.TestDigest.test_parse_and_match) ... ok
+test_sequences_may_advance_but_not_reset (test_concurrency_checks.TestDigest.test_sequences_may_advance_but_not_reset) ... ok
+test_all_mechanisms_valid (test_concurrency_checks.TestMechanismVerdict.test_all_mechanisms_valid) ... ok
+test_b03_requires_explicit_user_row_lock_order (test_concurrency_checks.TestMechanismVerdict.test_b03_requires_explicit_user_row_lock_order) ... ok
+test_b04_b05_require_holder_open_and_success (test_concurrency_checks.TestMechanismVerdict.test_b04_b05_require_holder_open_and_success) ... ok
+test_response_quota_and_audit_mismatches_rejected (test_concurrency_checks.TestMechanismVerdict.test_response_quota_and_audit_mismatches_rejected) ... ok
+test_transactionid_wait_without_relation_allowed (test_concurrency_checks.TestMechanismVerdict.test_transactionid_wait_without_relation_allowed) ... ok
+test_unrelated_lock_wait_rejected (test_concurrency_checks.TestMechanismVerdict.test_unrelated_lock_wait_rejected) ... ok
+test_wrong_wait_event_or_missing_locks_rejected (test_concurrency_checks.TestMechanismVerdict.test_wrong_wait_event_or_missing_locks_rejected) ... ok
+test_mapping_rejects_seat_or_time_or_status_mismatch (test_concurrency_checks.TestResponseContractAndMapping.test_mapping_rejects_seat_or_time_or_status_mismatch) ... ok
+test_mapping_rejects_wrong_owner (test_concurrency_checks.TestResponseContractAndMapping.test_mapping_rejects_wrong_owner) ... ok
+test_mapping_uses_session_identity_not_response_user_id (test_concurrency_checks.TestResponseContractAndMapping.test_mapping_uses_session_identity_not_response_user_id) ... ok
+test_payload_missing_field_rejected (test_concurrency_checks.TestResponseContractAndMapping.test_payload_missing_field_rejected) ... ok
+test_payload_with_user_id_rejected (test_concurrency_checks.TestResponseContractAndMapping.test_payload_with_user_id_rejected) ... ok
+test_valid_payload_has_exact_contract_without_user_id (test_concurrency_checks.TestResponseContractAndMapping.test_valid_payload_has_exact_contract_without_user_id) ... ok
+test_all_scenarios_valid_rounds_pass (test_concurrency_checks.TestRoundVerdict.test_all_scenarios_valid_rounds_pass) ... ok
+test_c06_sequential_repeat_candidates (test_concurrency_checks.TestRoundVerdict.test_c06_sequential_repeat_candidates) ... ok
+test_e1_correct_http_count_but_duplicate_active_rows (test_concurrency_checks.TestRoundVerdict.test_e1_correct_http_count_but_duplicate_active_rows) ... ok
+test_e2_wrong_business_code (test_concurrency_checks.TestRoundVerdict.test_e2_wrong_business_code) ... ok
+test_e3_daily_quota_exceeded (test_concurrency_checks.TestRoundVerdict.test_e3_daily_quota_exceeded) ... ok
+test_e4_missing_or_duplicate_or_mixed_audits (test_concurrency_checks.TestRoundVerdict.test_e4_missing_or_duplicate_or_mixed_audits) ... ok
+test_e5a_sequential_execution (test_concurrency_checks.TestRoundVerdict.test_e5a_sequential_execution) ... ok
+test_e5b_partial_overlap (test_concurrency_checks.TestRoundVerdict.test_e5b_partial_overlap) ... ok
+test_e5c_barrier_incomplete_and_missing_participant (test_concurrency_checks.TestRoundVerdict.test_e5c_barrier_incomplete_and_missing_participant) ... ok
+test_e5d_unsent_or_span (test_concurrency_checks.TestRoundVerdict.test_e5d_unsent_or_span) ... ok
+test_e6_timeout_counted_as_conflict (test_concurrency_checks.TestRoundVerdict.test_e6_timeout_counted_as_conflict) ... ok
+test_response_contract_and_mapping_candidates (test_concurrency_checks.TestRoundVerdict.test_response_contract_and_mapping_candidates) ... ok
+test_student_create_reason_is_fixed (test_concurrency_checks.TestRoundVerdict.test_student_create_reason_is_fixed) ... ok
+test_controlled_invalid_targets (test_concurrency_checks.TestTargetGuard.test_controlled_invalid_targets) ... ok
+test_valid_target (test_concurrency_checks.TestTargetGuard.test_valid_target) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.005s
+
+OK
+$ python -m unittest discover -s scripts -p "test_concurrency_runner.py" -v
+test_alive_worker_thread_blocks_gate (test_concurrency_runner.CleanupGateTests.test_alive_worker_thread_blocks_gate) ... ok
+test_preserve_reason_blocks_gate (test_concurrency_runner.CleanupGateTests.test_preserve_reason_blocks_gate) ... ok
+test_unsettled_server_blocks_gate (test_concurrency_runner.CleanupGateTests.test_unsettled_server_blocks_gate) ... ok
+test_exact_owned_objects_pass (test_concurrency_runner.OwnershipClassifierTests.test_exact_owned_objects_pass) ... ok
+test_external_audit_or_violation_or_session_is_conflict (test_concurrency_runner.OwnershipClassifierTests.test_external_audit_or_violation_or_session_is_conflict) ... ok
+test_external_reservation_on_shared_seat_is_conflict (test_concurrency_runner.OwnershipClassifierTests.test_external_reservation_on_shared_seat_is_conflict) ... ok
+test_shared_seat_owned_reservation_allowed_for_external_owner (test_concurrency_runner.OwnershipClassifierTests.test_shared_seat_owned_reservation_allowed_for_external_owner) ... ok
+test_ordinary_failure_can_still_cleanup_safely (test_concurrency_runner.RunnerPathTests.test_ordinary_failure_can_still_cleanup_safely) ... ok
+test_outer_recovery_cannot_bypass_preserve (test_concurrency_runner.RunnerPathTests.test_outer_recovery_cannot_bypass_preserve) ... ok
+test_outer_recovery_cleans_safe_ordinary_failure (test_concurrency_runner.RunnerPathTests.test_outer_recovery_cleans_safe_ordinary_failure) ... ok
+test_ownership_unproven_blocks_cleanup_and_preserves_scene (test_concurrency_runner.RunnerPathTests.test_ownership_unproven_blocks_cleanup_and_preserves_scene) ... ok
+test_settled_false_blocks_cleanup (test_concurrency_runner.RunnerPathTests.test_settled_false_blocks_cleanup) ... ok
+test_worker_thread_alive_blocks_cleanup (test_concurrency_runner.RunnerPathTests.test_worker_thread_alive_blocks_cleanup) ... ok
+test_cleanup_gate_requires_explicit_safe_state (test_concurrency_runner.RunnerSelfTestDocumentation.test_cleanup_gate_requires_explicit_safe_state) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.030s
+
+OK

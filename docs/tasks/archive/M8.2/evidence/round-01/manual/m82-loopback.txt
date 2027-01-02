@@ -1,0 +1,2 @@
+M82_EVIDENCE {"app": "uvicorn 127.0.0.1 real TCP", "audit_count": 1, "audit_id": 117260, "create_http": 201, "kind": "T01_loopback_tcp", "login_http": 200, "oracle_isolation": "repeatable read", "oracle_pid": 21612, "reservation_count": 1, "reservation_id": 31635, "sessions": 1, "status": "BOOKED"}
+M82_EVIDENCE {"counts_match": true, "kind": "loopback_cleanup", "port_closed": true, "residual": 0, "sequences_not_reset": true, "server_stopped": true, "stable_match": true}

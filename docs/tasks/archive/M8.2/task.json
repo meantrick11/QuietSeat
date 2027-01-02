@@ -1,0 +1,180 @@
+{
+  "id": "M8.2",
+  "protocol": 2,
+  "plan_schema": 2,
+  "status": "ACCEPTED",
+  "branch": "feat/m8.2-transaction-atomicity",
+  "base": "3a05cf751dc77bd69db2ced6853e1f47ef08da7b",
+  "dependencies": [
+    "G02",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M0.4",
+    "M1.1",
+    "M1.2",
+    "M1.3",
+    "M1.4",
+    "M2.1",
+    "M2.2",
+    "M2.3",
+    "M3.1",
+    "M3.2",
+    "M3.3",
+    "M3.4",
+    "M4.1",
+    "M4.2",
+    "M4.3",
+    "M4.4",
+    "M5.1",
+    "M5.2",
+    "M5.3",
+    "M5.4",
+    "M6.1",
+    "M6.2",
+    "M6.3",
+    "M7.1",
+    "M7.2",
+    "M7.3",
+    "M8.1"
+  ],
+  "required": [
+    "api",
+    "db",
+    "regression",
+    "static"
+  ],
+  "round": 3,
+  "history": [
+    {
+      "time": "2027-01-02T06:49:21+00:00",
+      "action": "create",
+      "status": "PLANNING",
+      "reason": "M8.1 已验收并完整归档，按用户授权创建 M8.2 独立任务分支并仅准备事务原子性与故障注入实验实施计划，停在 PLAN_REVIEW。"
+    },
+    {
+      "time": "2027-01-02T06:51:07+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T06:52:05+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "按 G09 实际建议补充清理边界的另一会话记录保留反例与初始化兼容边界说明。"
+    },
+    {
+      "time": "2027-01-02T06:52:21+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T07:38:41+00:00",
+      "action": "revise",
+      "status": "PLANNING",
+      "reason": "Codex 已完成 M8.2 独立计划审核：批准 M8.2 实施计划并附带三项限定修订——修正 T04 真实异常传播契约、T04 优先采用同一主事务内的故障 DDL、独立连接与观察快照修订，同时补充错误候选与验证范围。先按 Harness 执行 revise，更新计划后重新执行 plan、summary；校验通过且未扩大范围后按预授权直接 start。"
+    },
+    {
+      "time": "2027-01-02T07:40:00+00:00",
+      "action": "plan",
+      "status": "PLAN_REVIEW",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T07:41:26+00:00",
+      "action": "start",
+      "status": "IN_PROGRESS",
+      "reason": "Codex 已完成 M8.2 独立实施计划审核。批准 M8.2 实施计划，附带三项限定修订。先按 Harness 执行 revise，更新计划并重新执行 plan、summary；限定修订校验通过且未扩大实施范围后，允许依据本次预授权直接 start 实施，无需再次等待计划审批。"
+    },
+    {
+      "time": "2027-01-02T07:45:11+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T07:52:47+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T07:53:06+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T09:05:23+00:00",
+      "action": "reject",
+      "status": "REWORK",
+      "reason": "Codex 已完成 M8.2 round-01 独立复核：T01～T05 事务实验、同事务 DDL、新快照独立观察、异常传播与 API 契约均认可；当前暂缓正式验收，批准两项限定返工——修复测试清理归属越界与修复严格数据库目标守卫时机，保留 round-01 全部历史证据。",
+      "number": 1,
+      "sealed": "e40420c7fffa980cf9c9b4945f1e03c44b6681852fc1b2318c6988823f5d4dcc"
+    },
+    {
+      "time": "2027-01-02T09:05:53+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": "按用户授权执行两项限定返工：清理归属越界与严格目标守卫时机，新增共享资源与受控目标守卫反例后重新验证。"
+    },
+    {
+      "time": "2027-01-02T09:10:02+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T09:17:07+00:00",
+      "action": "fail",
+      "status": "FAILED",
+      "reason": "round-02 中 static 通过、前端 162 通过，但后端既有 test_admin.py::test_real_db_admin_reservations_query_and_cancel_semantics 因 2027-01-05 全局预约数 4 != 3 失败。根因是此前红测失败轮（_open_connection 修复前）按清理保护策略保留的夹具 m82sbd6c72db 仍存在，其中 1 条夹具预约落入该日期；该现场已按精确归属（10 条夹具审计主键、1 条生成审计主键、1 条会话及精确用户/房间/座位/预约）通过 cleanup_owned 恢复，九表回到基线（302/5/10002/5/1）。同时为 T01～T04 201 成功后立即登记创建审计，保证普通失败可安全清理；定向 9 项测试通过。需新轮次重新采集完整证据。",
+      "number": 2,
+      "sealed": "3237d29d4d38e7775a2ed5499aa6f946f122a523a5a691050b61423cccea6a3f"
+    },
+    {
+      "time": "2027-01-02T09:17:39+00:00",
+      "action": "retry",
+      "status": "IN_PROGRESS",
+      "reason": "恢复被保留夹具现场并增强 201 后审计登记后，按原范围重新验证与采集证据。"
+    },
+    {
+      "time": "2027-01-02T09:17:55+00:00",
+      "action": "testing",
+      "status": "TESTING",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T09:26:43+00:00",
+      "action": "verify",
+      "status": "PASS",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T09:27:02+00:00",
+      "action": "review",
+      "status": "ACCEPTANCE",
+      "reason": ""
+    },
+    {
+      "time": "2027-01-02T10:42:36+00:00",
+      "action": "accept",
+      "status": "ACCEPTED",
+      "reason": "验收 M8.2，允许提交并推送任务分支。批准 M8.2 合入 develop。批准 M8.2 推送 develop。",
+      "number": 3,
+      "sealed": "c954498eaff8dd6f88bb497562808f382d183e93b94d7222df196a379656e89a"
+    }
+  ],
+  "steps": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06"
+  ],
+  "plan_hash": "047ef4d39b1e2321e8b70fb50fa8fb5c5753d4cca9f339a9172db0c0030564cf",
+  "snapshot": "c75ea68efb6dd583b7b485d14b17d29928ae52a6770a0f8fc0343da8049ab9c5"
+}

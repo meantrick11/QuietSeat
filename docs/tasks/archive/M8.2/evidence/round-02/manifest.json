@@ -1,0 +1,84 @@
+{
+  "static": {
+    "started_at": "2027-01-02T09:10:37.476205+00:00",
+    "duration_ms": 234,
+    "exit_code": 0,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "scripts/check_project.py"
+        ],
+        "exit_code": 0,
+        "prefix": "static",
+        "stdout_sha256": "7c3bc77d91fd22fba7e8cf1c239927cf51215a0ab5a6662ea50450029cac5473",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_sha256": "ce9d4e39cb0ad66a16a8b8918cc1884bcd72367173982e5ad10417ecb19f04d3",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "3502ee875aac0600e46548324eb5753ed0ed4728f3539c3461038f82f5352592"
+  },
+  "regression": {
+    "started_at": "2027-01-02T09:10:53.973770+00:00",
+    "duration_ms": 286194,
+    "exit_code": 1,
+    "steps": [
+      {
+        "cwd": ".",
+        "argv": [
+          "python",
+          "-B",
+          "scripts/check_project.py"
+        ],
+        "exit_code": 0,
+        "prefix": "regression",
+        "stdout_sha256": "a479163e856fb3b665079a15aefa41f641efe66741991844cf75b5f817253a69",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "cwd": "frontend",
+        "argv": [
+          "python",
+          "-B",
+          "../scripts/verification.py"
+        ],
+        "exit_code": 0,
+        "prefix": "regression-2",
+        "stdout_sha256": "d983dc7f2e11e7650c9a893922383de933b7abb7d023da5dbe58b37528a47bc6",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "cwd": "backend",
+        "argv": [
+          "../.venv/Scripts/python.exe",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider"
+        ],
+        "exit_code": 1,
+        "prefix": "regression-3",
+        "stdout_sha256": "30158f65141f9c6fa63f6b700ce8fbc1569615a18e58307ebfde1f82e60b36d4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_sha256": "ce9d4e39cb0ad66a16a8b8918cc1884bcd72367173982e5ad10417ecb19f04d3",
+    "transformations": [
+      "ANSI",
+      "LF",
+      "trim",
+      "local-paths"
+    ],
+    "delivery_sha256": "1e52505c8d60f87323baba1b82d466d55c2d65d02bec2305d8fc3986242686e2"
+  }
+}

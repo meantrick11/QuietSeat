@@ -1,0 +1,1431 @@
+$ python -B scripts/check_project.py
+[stdout]
+OK: 731 files, 10 stages, 20 cases, local links and SQL includes
+
+$ python -B ../scripts/verification.py
+[stdout]
+TAP version 13
+# Subtest: 管理错误响应真实 HTTP 解析
+    # Subtest: 解析 409 有效预约冲突的 conflict_count 与 conflicts 白名单字段
+    ok 1 - 解析 409 有效预约冲突的 conflict_count 与 conflicts 白名单字段
+      ---
+      duration_ms: 38.7709
+      type: 'test'
+      ...
+    # Subtest: 解析 STALE_WRITE current 旧值差异并过滤未知字段与非法类型
+    ok 2 - 解析 STALE_WRITE current 旧值差异并过滤未知字段与非法类型
+      ---
+      duration_ms: 0.8223
+      type: 'test'
+      ...
+    # Subtest: 解析重复资源 existing_id 与 field 以及 422 校验字段
+    ok 3 - 解析重复资源 existing_id 与 field 以及 422 校验字段
+      ---
+      duration_ms: 0.7976
+      type: 'test'
+      ...
+    # Subtest: 非 JSON 错误体回退 HTTP 状态且非法 extra 类型被忽略
+    ok 4 - 非 JSON 错误体回退 HTTP 状态且非法 extra 类型被忽略
+      ---
+      duration_ms: 0.6365
+      type: 'test'
+      ...
+    # Subtest: 401 保留全局未授权处理且可抑制
+    ok 5 - 401 保留全局未授权处理且可抑制
+      ---
+      duration_ms: 0.9827
+      type: 'test'
+      ...
+    1..5
+ok 1 - 管理错误响应真实 HTTP 解析
+  ---
+  duration_ms: 43.3723
+  type: 'suite'
+  ...
+# Subtest: 工作台全量分页汇总一致性
+    # Subtest: 读取全部房间并拒绝重复 id、缺页与 total 漂移，错误带空间列表上下文
+    ok 1 - 读取全部房间并拒绝重复 id、缺页与 total 漂移，错误带空间列表上下文
+      ---
+      duration_ms: 5.0445
+      type: 'test'
+      ...
+    # Subtest: 跨页读取成功并汇总 maintenance_count
+    ok 2 - 跨页读取成功并汇总 maintenance_count
+      ---
+      duration_ms: 1.4719
+      type: 'test'
+      ...
+    1..2
+ok 2 - 工作台全量分页汇总一致性
+  ---
+  duration_ms: 6.7828
+  type: 'suite'
+  ...
+# Subtest: 冲突摘要与审计差异格式化
+    # Subtest: 冲突超过 10 条明确总数、截断与最多 10 条展示
+    ok 1 - 冲突超过 10 条明确总数、截断与最多 10 条展示
+      ---
+      duration_ms: 1.025
+      type: 'test'
+      ...
+    # Subtest: 审计差异展示变更字段、空值与缺失、复合键、长中文与日期，不输出整段 JSON 为主界面
+    ok 2 - 审计差异展示变更字段、空值与缺失、复合键、长中文与日期，不输出整段 JSON 为主界面
+      ---
+      duration_ms: 0.8678
+      type: 'test'
+      ...
+    # Subtest: 布局预设与时间输入生成真实座位坐标、计划与上海偏移
+    ok 3 - 布局预设与时间输入生成真实座位坐标、计划与上海偏移
+      ---
+      duration_ms: 1.2559
+      type: 'test'
+      ...
+    1..3
+ok 3 - 冲突摘要与审计差异格式化
+  ---
+  duration_ms: 4.5133
+  type: 'suite'
+  ...
+# Subtest: 写请求闸门与错误分类
+    # Subtest: 写入进行中拒绝重复触发，结束后释放
+    ok 1 - 写入进行中拒绝重复触发，结束后释放
+      ---
+      duration_ms: 0.2258
+      type: 'test'
+      ...
+    # Subtest: 超时、5xx 与未知异常为回执未知；4xx 按 code 分类，不自动重试
+    ok 2 - 超时、5xx 与未知异常为回执未知；4xx 按 code 分类，不自动重试
+      ---
+      duration_ms: 0.3236
+      type: 'test'
+      ...
+    1..2
+ok 4 - 写请求闸门与错误分类
+  ---
+  duration_ms: 0.7671
+  type: 'suite'
+  ...
+# Subtest: 回执未知意图持久化与只读核对
+    # Subtest: 仅保存最小非敏感意图并按账号隔离，拒绝敏感字段与损坏数据
+    ok 1 - 仅保存最小非敏感意图并按账号隔离，拒绝敏感字段与损坏数据
+      ---
+      duration_ms: 4.6812
+      type: 'test'
+      ...
+    # Subtest: 存储写入失败或回读不一致时返回失败，调用方不得发送写请求
+    ok 2 - 存储写入失败或回读不一致时返回失败，调用方不得发送写请求
+      ---
+      duration_ms: 0.3511
+      type: 'test'
+      ...
+    # Subtest: 只读核对区分已证明成功、目标已满足未证明、资源或审计多匹配与查询失败
+    ok 3 - 只读核对区分已证明成功、目标已满足未证明、资源或审计多匹配与查询失败
+      ---
+      duration_ms: 0.4003
+      type: 'test'
+      ...
+    1..3
+ok 5 - 回执未知意图持久化与只读核对
+  ---
+  duration_ms: 5.7727
+  type: 'suite'
+  ...
+# Subtest: 时间语义统一比较
+    # Subtest: 带时区绝对时间按时间点比较，覆盖 UTC、上海偏移、秒与小数秒
+    ok 1 - 带时区绝对时间按时间点比较，覆盖 UTC、上海偏移、秒与小数秒
+      ---
+      duration_ms: 0.7483
+      type: 'test'
+      ...
+    # Subtest: 可空时间支持 null 与空字符串，无效时间不匹配
+    ok 2 - 可空时间支持 null 与空字符串，无效时间不匹配
+      ---
+      duration_ms: 0.1465
+      type: 'test'
+      ...
+    # Subtest: 周计划本地时间统一 HH:MM，支持空值、秒格式与无效时间
+    ok 3 - 周计划本地时间统一 HH:MM，支持空值、秒格式与无效时间
+      ---
+      duration_ms: 0.1989
+      type: 'test'
+      ...
+    1..3
+ok 6 - 时间语义统一比较
+  ---
+  duration_ms: 1.9442
+  type: 'suite'
+  ...
+# Subtest: 意图版本、基线、覆盖保护与按身份清理
+    # Subtest: 存在未决写入时阻止第二条意图覆盖，并保留原意图与独立标识
+    ok 1 - 存在未决写入时阻止第二条意图覆盖，并保留原意图与独立标识
+      ---
+      duration_ms: 1.6502
+      type: 'test'
+      ...
+    # Subtest: 刷新后仍保留同一意图，仅对应标识可清除，清除后才允许新写入
+    ok 2 - 刷新后仍保留同一意图，仅对应标识可清除，清除后才允许新写入
+      ---
+      duration_ms: 3.0555
+      type: 'test'
+      ...
+    # Subtest: 账号切换时各自意图隔离，旧账号清除不影响新账号
+    ok 3 - 账号切换时各自意图隔离，旧账号清除不影响新账号
+      ---
+      duration_ms: 0.1994
+      type: 'test'
+      ...
+    # Subtest: 旧账号迟到响应不能匹配新账号作用域，也不能清除新账号意图
+    ok 4 - 旧账号迟到响应不能匹配新账号作用域，也不能清除新账号意图
+      ---
+      duration_ms: 0.5249
+      type: 'test'
+      ...
+    # Subtest: 存储写失败返回 storage-failed，且拒绝旧版本与缺少基线或敏感字段的意图
+    ok 5 - 存储写失败返回 storage-failed，且拒绝旧版本与缺少基线或敏感字段的意图
+      ---
+      duration_ms: 0.2215
+      type: 'test'
+      ...
+    1..5
+ok 7 - 意图版本、基线、覆盖保护与按身份清理
+  ---
+  duration_ms: 5.9412
+  type: 'suite'
+  ...
+# Subtest: 写入前审计基线与恢复控制器真实 HTTP 路径
+    # Subtest: 写入前记录同范围最大审计编号与服务器时间基线；已存在未决意图时不再请求或覆盖
+    ok 1 - 写入前记录同范围最大审计编号与服务器时间基线；已存在未决意图时不再请求或覆盖
+      ---
+      duration_ms: 18.2869
+      type: 'test'
+      ...
+    # Subtest: 审计基线读取失败或会话存储失败时不保存有效意图
+    ok 2 - 审计基线读取失败或会话存储失败时不保存有效意图
+      ---
+      duration_ms: 1.011
+      type: 'test'
+      ...
+    # Subtest: 座位状态：历史同名审计、反向变化、缺失字段、其他管理员与多条候选均不确认成功
+    ok 3 - 座位状态：历史同名审计、反向变化、缺失字段、其他管理员与多条候选均不确认成功
+      ---
+      duration_ms: 3.2617
+      type: 'test'
+      ...
+    # Subtest: 房间启停、周计划新增/修改/移除、管理取消、学生限制/解除、闭馆与新建房间均可核对
+    ok 4 - 房间启停、周计划新增/修改/移除、管理取消、学生限制/解除、闭馆与新建房间均可核对
+      ---
+      duration_ms: 4.5111
+      type: 'test'
+      ...
+    # Subtest: 新建房间或闭馆资源多匹配、时间无效或历史审计时不确认成功
+    ok 5 - 新建房间或闭馆资源多匹配、时间无效或历史审计时不确认成功
+      ---
+      duration_ms: 0.6203
+      type: 'test'
+      ...
+    # Subtest: 新建空间座位数 16/16 一致时确认成功
+    ok 6 - 新建空间座位数 16/16 一致时确认成功
+      ---
+      duration_ms: 0.4134
+      type: 'test'
+      ...
+    # Subtest: 新建空间座位数 16/8 不一致时不得确认成功
+    ok 7 - 新建空间座位数 16/8 不一致时不得确认成功
+      ---
+      duration_ms: 0.3577
+      type: 'test'
+      ...
+    # Subtest: 新建空间 seat_count 缺失时不得确认成功
+    ok 8 - 新建空间 seat_count 缺失时不得确认成功
+      ---
+      duration_ms: 0.3372
+      type: 'test'
+      ...
+    # Subtest: 新建空间 seat_count 非法值不得确认成功
+    ok 9 - 新建空间 seat_count 非法值不得确认成功
+      ---
+      duration_ms: 1.0621
+      type: 'test'
+      ...
+    # Subtest: 审计匹配函数逐一校验操作目标、业务表、事件类型、操作者、方向与基线
+    ok 10 - 审计匹配函数逐一校验操作目标、业务表、事件类型、操作者、方向与基线
+      ---
+      duration_ms: 0.2719
+      type: 'test'
+      ...
+    1..10
+ok 8 - 写入前审计基线与恢复控制器真实 HTTP 路径
+  ---
+  duration_ms: 30.5589
+  type: 'suite'
+  ...
+# Subtest: 匿名首次访问与真实会话过期区分
+    # Subtest: 首次匿名访问 /auth/me 返回 401 不显示会话过期
+    ok 1 - 首次匿名访问 /auth/me 返回 401 不显示会话过期
+      ---
+      duration_ms: 1.0787
+      type: 'test'
+      ...
+    # Subtest: 曾登录标记存在时刷新恢复失败才提示会话过期并清除标记
+    ok 2 - 曾登录标记存在时刷新恢复失败才提示会话过期并清除标记
+      ---
+      duration_ms: 0.2155
+      type: 'test'
+      ...
+    # Subtest: 已认证状态收到运行时 401 提示过期，已登出后 401 不误报
+    ok 3 - 已认证状态收到运行时 401 提示过期，已登出后 401 不误报
+      ---
+      duration_ms: 0.1991
+      type: 'test'
+      ...
+    # Subtest: 启动成功保持已认证，网络失败不伪装成过期
+    ok 4 - 启动成功保持已认证，网络失败不伪装成过期
+      ---
+      duration_ms: 0.2091
+      type: 'test'
+      ...
+    # Subtest: 登录成功清除旧过期提示并记录用户
+    ok 5 - 登录成功清除旧过期提示并记录用户
+      ---
+      duration_ms: 0.1566
+      type: 'test'
+      ...
+    1..5
+ok 9 - 匿名首次访问与真实会话过期区分
+  ---
+  duration_ms: 4.1504
+  type: 'suite'
+  ...
+# Subtest: 余座空值与 0 的区分及筛选
+    # Subtest: null 与 undefined 显示未查询，0 显示零座可选
+    ok 1 - null 与 undefined 显示未查询，0 显示零座可选
+      ---
+      duration_ms: 0.9014
+      type: 'test'
+      ...
+    # Subtest: 未启用设施筛选时保留 0 余座与未查询房间
+    ok 2 - 未启用设施筛选时保留 0 余座与未查询房间
+      ---
+      duration_ms: 0.2993
+      type: 'test'
+      ...
+    # Subtest: 启用设施筛选时只保留真实有余座房间且按关键字跨字段匹配
+    ok 3 - 启用设施筛选时只保留真实有余座房间且按关键字跨字段匹配
+      ---
+      duration_ms: 0.9541
+      type: 'test'
+      ...
+    # Subtest: 无匹配关键字返回空数组以便呈现空结果恢复
+    ok 4 - 无匹配关键字返回空数组以便呈现空结果恢复
+      ---
+      duration_ms: 0.202
+      type: 'test'
+      ...
+    1..4
+ok 10 - 余座空值与 0 的区分及筛选
+  ---
+  duration_ms: 3.9088
+  type: 'suite'
+  ...
+# Subtest: 地图查询上下文与时段有效性
+    # Subtest: 地图查询保留时段、设施与搜索并构造返回路由
+    ok 1 - 地图查询保留时段、设施与搜索并构造返回路由
+      ---
+      duration_ms: 2.9401
+      type: 'test'
+      ...
+    # Subtest: 长时间停留按上海当前时间与七日窗口判定时段有效性
+    ok 2 - 长时间停留按上海当前时间与七日窗口判定时段有效性
+      ---
+      duration_ms: 3.8199
+      type: 'test'
+      ...
+    # Subtest: 签到窗口、日期标签与星期计算正确
+    ok 3 - 签到窗口、日期标签与星期计算正确
+      ---
+      duration_ms: 0.6759
+      type: 'test'
+      ...
+    # Subtest: 按房间周开放计划判断所选时段是否开放
+    ok 4 - 按房间周开放计划判断所选时段是否开放
+      ---
+      duration_ms: 0.4453
+      type: 'test'
+      ...
+    1..4
+ok 11 - 地图查询上下文与时段有效性
+  ---
+  duration_ms: 10.0898
+  type: 'suite'
+  ...
+# Subtest: 分页完整性
+    # Subtest: 逐页取完全部数据而不是只取当前页
+    ok 1 - 逐页取完全部数据而不是只取当前页
+      ---
+      duration_ms: 3.4007
+      type: 'test'
+      ...
+    # Subtest: 空结果与恰好整页都正确终止
+    ok 2 - 空结果与恰好整页都正确终止
+      ---
+      duration_ms: 0.3092
+      type: 'test'
+      ...
+    # Subtest: 总数未取完却返回空页时抛错而不伪装完整结果
+    ok 3 - 总数未取完却返回空页时抛错而不伪装完整结果
+      ---
+      duration_ms: 0.6428
+      type: 'test'
+      ...
+    # Subtest: 超过分页上限或响应结构异常时抛错
+    ok 4 - 超过分页上限或响应结构异常时抛错
+      ---
+      duration_ms: 0.3613
+      type: 'test'
+      ...
+    1..4
+ok 12 - 分页完整性
+  ---
+  duration_ms: 6.996
+  type: 'suite'
+  ...
+# Subtest: 日期时段与查询参数
+    # Subtest: 缺少或非法查询参数回退到默认时段
+    ok 1 - 缺少或非法查询参数回退到默认时段
+      ---
+      duration_ms: 2.7364
+      type: 'test'
+      ...
+    # Subtest: 合法查询参数原样保留且序列化可往返
+    ok 2 - 合法查询参数原样保留且序列化可往返
+      ---
+      duration_ms: 0.4537
+      type: 'test'
+      ...
+    # Subtest: 数组形式查询值取首项并限制关键字长度
+    ok 3 - 数组形式查询值取首项并限制关键字长度
+      ---
+      duration_ms: 1.1724
+      type: 'test'
+      ...
+    # Subtest: 清空筛选保留日期时段并正确判断是否仍有筛选
+    ok 4 - 清空筛选保留日期时段并正确判断是否仍有筛选
+      ---
+      duration_ms: 0.3306
+      type: 'test'
+      ...
+    1..4
+ok 13 - 日期时段与查询参数
+  ---
+  duration_ms: 6.6641
+  type: 'suite'
+  ...
+# Subtest: 登录返回地址白名单
+    # Subtest: 允许站内首页与探索页及其合法查询参数
+    ok 1 - 允许站内首页与探索页及其合法查询参数
+      ---
+      duration_ms: 2.9654
+      type: 'test'
+      ...
+    # Subtest: 拒绝外部地址、协议相对地址、反斜杠变形与登录页自身
+    ok 2 - 拒绝外部地址、协议相对地址、反斜杠变形与登录页自身
+      ---
+      duration_ms: 0.4231
+      type: 'test'
+      ...
+    # Subtest: 拒绝未知查询键、哈希与超长值
+    ok 3 - 拒绝未知查询键、哈希与超长值
+      ---
+      duration_ms: 0.2335
+      type: 'test'
+      ...
+    # Subtest: 管理员固定进入管理端工作台，忽略学生端返回地址
+    ok 4 - 管理员固定进入管理端工作台，忽略学生端返回地址
+      ---
+      duration_ms: 0.219
+      type: 'test'
+      ...
+    1..4
+ok 14 - 登录返回地址白名单
+  ---
+  duration_ms: 5.5182
+  type: 'suite'
+  ...
+# Subtest: 旧请求响应丢弃
+    # Subtest: 后发请求使前一个请求过期并中止其信号
+    ok 1 - 后发请求使前一个请求过期并中止其信号
+      ---
+      duration_ms: 1.0491
+      type: 'test'
+      ...
+    # Subtest: 乱序返回时只有最新请求可以更新状态
+    ok 2 - 乱序返回时只有最新请求可以更新状态
+      ---
+      duration_ms: 0.8916
+      type: 'test'
+      ...
+    # Subtest: invalidate 后所有在途请求均失效
+    ok 3 - invalidate 后所有在途请求均失效
+      ---
+      duration_ms: 0.2059
+      type: 'test'
+      ...
+    1..3
+ok 15 - 旧请求响应丢弃
+  ---
+  duration_ms: 3.5494
+  type: 'suite'
+  ...
+# Subtest: 共享展示索引与降级映射
+    # Subtest: 按房间去重请求并只缓存展示字段，映射成功返回真实房间座号与设施
+    ok 1 - 按房间去重请求并只缓存展示字段，映射成功返回真实房间座号与设施
+      ---
+      duration_ms: 1.8819
+      type: 'test'
+      ...
+    # Subtest: 冷启动房间或座位读取失败、缺失座位时降级为固定占位不伪造名称
+    ok 2 - 冷启动房间或座位读取失败、缺失座位时降级为固定占位不伪造名称
+      ---
+      duration_ms: 0.4041
+      type: 'test'
+      ...
+    # Subtest: 构建目录时忽略重复座位并保持既有映射优先级
+    ok 3 - 构建目录时忽略重复座位并保持既有映射优先级
+      ---
+      duration_ms: 0.1569
+      type: 'test'
+      ...
+    1..3
+ok 16 - 共享展示索引与降级映射
+  ---
+  duration_ms: 3.6775
+  type: 'suite'
+  ...
+# Subtest: 预约请求协调器：写锁、防重复与持久意图
+    # Subtest: 连击只发一次 POST，意图在 POST 前落盘且不包含任何认证凭据
+    ok 1 - 连击只发一次 POST，意图在 POST 前落盘且不包含任何认证凭据
+      ---
+      duration_ms: 2.2368
+      type: 'test'
+      ...
+    # Subtest: 确认弹窗在基线读取期间再次确认不会重复发送 POST
+    ok 2 - 确认弹窗在基线读取期间再次确认不会重复发送 POST
+      ---
+      duration_ms: 0.3863
+      type: 'test'
+      ...
+    # Subtest: 四类 409 与受限、会话过期按精确 code 恢复并清除意图，不改写原记录
+    ok 3 - 四类 409 与受限、会话过期按精确 code 恢复并清除意图，不改写原记录
+      ---
+      duration_ms: 1.1264
+      type: 'test'
+      ...
+    # Subtest: 回执丢失只读定位唯一新记录，排除创建前旧记录与取消记录，不再次 POST
+    ok 4 - 回执丢失只读定位唯一新记录，排除创建前旧记录与取消记录，不再次 POST
+      ---
+      duration_ms: 0.5856
+      type: 'test'
+      ...
+    # Subtest: 服务端已写但响应未返回后强制刷新：恢复意图并只读定位，不自动 POST 不重复创建
+    ok 5 - 服务端已写但响应未返回后强制刷新：恢复意图并只读定位，不自动 POST 不重复创建
+      ---
+      duration_ms: 0.3473
+      type: 'test'
+      ...
+    # Subtest: 已保存意图但请求未真正发出时查无记录仍保持待核对，不误判成功
+    ok 6 - 已保存意图但请求未真正发出时查无记录仍保持待核对，不误判成功
+      ---
+      duration_ms: 0.304
+      type: 'test'
+      ...
+    # Subtest: 账号切换不继承或展示其他账号未决意图，切换前旧响应不能覆盖新账号
+    ok 7 - 账号切换不继承或展示其他账号未决意图，切换前旧响应不能覆盖新账号
+      ---
+      duration_ms: 0.2537
+      type: 'test'
+      ...
+    # Subtest: 强制刷新恢复后若登录其他账号则清除原账号未决意图
+    ok 8 - 强制刷新恢复后若登录其他账号则清除原账号未决意图
+      ---
+      duration_ms: 0.2484
+      type: 'test'
+      ...
+    # Subtest: 写操作重复触发只发一次请求，409 状态冲突按恢复处理，未知结果只读核对
+    ok 9 - 写操作重复触发只发一次请求，409 状态冲突按恢复处理，未知结果只读核对
+      ---
+      duration_ms: 0.7313
+      type: 'test'
+      ...
+    # Subtest: 写前旧读晚到不能覆盖写后新状态，旧账号读同样被丢弃
+    ok 10 - 写前旧读晚到不能覆盖写后新状态，旧账号读同样被丢弃
+      ---
+      duration_ms: 0.3428
+      type: 'test'
+      ...
+    # Subtest: 多条疑似匹配保持待核对不猜测，显式放弃清除本地意图
+    ok 11 - 多条疑似匹配保持待核对不猜测，显式放弃清除本地意图
+      ---
+      duration_ms: 0.336
+      type: 'test'
+      ...
+    # Subtest: 恢复旧存储时只读取非敏感白名单字段，不保留额外认证字段
+    ok 12 - 恢复旧存储时只读取非敏感白名单字段，不保留额外认证字段
+      ---
+      duration_ms: 0.187
+      type: 'test'
+      ...
+    # Subtest: 取消回执核对：详情仍为 BOOKED 时保持待核对，CANCELLED 才确认恢复
+    ok 13 - 取消回执核对：详情仍为 BOOKED 时保持待核对，CANCELLED 才确认恢复
+      ---
+      duration_ms: 0.4166
+      type: 'test'
+      ...
+    # Subtest: 取消未生效且进入其他终态时解释实际状态，不视为完成也不清除为成功
+    ok 14 - 取消未生效且进入其他终态时解释实际状态，不视为完成也不清除为成功
+      ---
+      duration_ms: 0.2474
+      type: 'test'
+      ...
+    # Subtest: 签到回执核对：原状态保持待核对，有签到事实的后续状态可确认，NO_SHOW 不确认
+    ok 15 - 签到回执核对：原状态保持待核对，有签到事实的后续状态可确认，NO_SHOW 不确认
+      ---
+      duration_ms: 0.4074
+      type: 'test'
+      ...
+    # Subtest: 提前结束回执核对：CHECKED_IN 保持待核对并支持继续查询，COMPLETED 确认，其他终态解释未生效
+    ok 16 - 提前结束回执核对：CHECKED_IN 保持待核对并支持继续查询，COMPLETED 确认，其他终态解释未生效
+      ---
+      duration_ms: 0.3388
+      type: 'test'
+      ...
+    # Subtest: 不完整预约列表不能确认待核对创建
+    ok 17 - 不完整预约列表不能确认待核对创建
+      ---
+      duration_ms: 0.2628
+      type: 'test'
+      ...
+    # Subtest: 存储不可用、写入异常或回读失败时阻止创建 POST 并提示
+    ok 18 - 存储不可用、写入异常或回读失败时阻止创建 POST 并提示
+      ---
+      duration_ms: 0.3732
+      type: 'test'
+      ...
+    1..18
+ok 17 - 预约请求协调器：写锁、防重复与持久意图
+  ---
+  duration_ms: 11.1032
+  type: 'suite'
+  ...
+# Subtest: 本人预约分页一致性与有限重读
+    # Subtest: 首次分页总数漂移且出现跨页重复时拒绝不完整结果并有限重读成功
+    ok 1 - 首次分页总数漂移且出现跨页重复时拒绝不完整结果并有限重读成功
+      ---
+      duration_ms: 2.3969
+      type: 'test'
+      ...
+    # Subtest: 持续总数漂移、重复 id 与缺失记录均抛出读取不完整错误
+    ok 2 - 持续总数漂移、重复 id 与缺失记录均抛出读取不完整错误
+      ---
+      duration_ms: 2.872
+      type: 'test'
+      ...
+    # Subtest: 一致分页、空结果与完整最后一页正常返回且不重读
+    ok 3 - 一致分页、空结果与完整最后一页正常返回且不重读
+      ---
+      duration_ms: 0.3043
+      type: 'test'
+      ...
+    1..3
+ok 18 - 本人预约分页一致性与有限重读
+  ---
+  duration_ms: 7.0401
+  type: 'suite'
+  ...
+# Subtest: 预约与详情深链登录返回白名单
+    # Subtest: 允许我的预约、预约详情与带来源参数的地图地址
+    ok 1 - 允许我的预约、预约详情与带来源参数的地图地址
+      ---
+      duration_ms: 1.307
+      type: 'test'
+      ...
+    # Subtest: 拒绝非法预约 id、外部地址与越界路径
+    ok 2 - 拒绝非法预约 id、外部地址与越界路径
+      ---
+      duration_ms: 0.3708
+      type: 'test'
+      ...
+    1..2
+ok 19 - 预约与详情深链登录返回白名单
+  ---
+  duration_ms: 2.9075
+  type: 'suite'
+  ...
+# Subtest: 预约业务状态机与时间边界
+    # Subtest: 14:00 预约在 13:49:59、13:50、14:14:59、14:15 依次拒绝、可签到、仅可签到、超时待确认
+    ok 1 - 14:00 预约在 13:49:59、13:50、14:14:59、14:15 依次拒绝、可签到、仅可签到、超时待确认
+      ---
+      duration_ms: 1.2976
+      type: 'test'
+      ...
+    # Subtest: 恰好开始时禁止取消，提前签到后开始前不可提前结束
+    ok 2 - 恰好开始时禁止取消，提前签到后开始前不可提前结束
+      ---
+      duration_ms: 0.3066
+      type: 'test'
+      ...
+    # Subtest: 终态只读，未知状态与非法时间不提供任何写操作
+    ok 3 - 终态只读，未知状态与非法时间不提供任何写操作
+      ---
+      duration_ms: 1.1913
+      type: 'test'
+      ...
+    # Subtest: 学习时长按签到与计划时段重叠区间向下取整并支持进行中计算
+    ok 4 - 学习时长按签到与计划时段重叠区间向下取整并支持进行中计算
+      ---
+      duration_ms: 1.9771
+      type: 'test'
+      ...
+    # Subtest: 当前列表按开始时间升序与 id 稳定排序，历史按降序排序
+    ok 5 - 当前列表按开始时间升序与 id 稳定排序，历史按降序排序
+      ---
+      duration_ms: 1.2139
+      type: 'test'
+      ...
+    # Subtest: 认证与业务错误码按精确口径分类
+    ok 6 - 认证与业务错误码按精确口径分类
+      ---
+      duration_ms: 0.2135
+      type: 'test'
+      ...
+    # Subtest: 上海时间展示与再次选座时间提取
+    ok 7 - 上海时间展示与再次选座时间提取
+      ---
+      duration_ms: 0.4677
+      type: 'test'
+      ...
+    1..7
+ok 20 - 预约业务状态机与时间边界
+  ---
+  duration_ms: 8.2829
+  type: 'suite'
+  ...
+# Subtest: 真实 Store 编排层：写入回执仅应用一次且不覆盖较新服务端读取
+    # Subtest: 旧签到回执在服务端读取 COMPLETED 后遇到无关创建也不会回退终态
+    ok 1 - 旧签到回执在服务端读取 COMPLETED 后遇到无关创建也不会回退终态
+      ---
+      duration_ms: 2.7489
+      type: 'test'
+      ...
+    # Subtest: 较新回执可以应用，终态不被非终态回执覆盖，账号切换清空列表
+    ok 2 - 较新回执可以应用，终态不被非终态回执覆盖，账号切换清空列表
+      ---
+      duration_ms: 1.0859
+      type: 'test'
+      ...
+    # Subtest: 读取不完整错误保留提示，成功读取清除错误
+    ok 3 - 读取不完整错误保留提示，成功读取清除错误
+      ---
+      duration_ms: 0.3495
+      type: 'test'
+      ...
+    1..3
+ok 21 - 真实 Store 编排层：写入回执仅应用一次且不覆盖较新服务端读取
+  ---
+  duration_ms: 5.9766
+  type: 'suite'
+  ...
+# Subtest: 键盘方向导航
+    # Subtest: 首个可聚焦座位按行列顺序选取
+    ok 1 - 首个可聚焦座位按行列顺序选取
+      ---
+      duration_ms: 1.553
+      type: 'test'
+      ...
+    # Subtest: 左右方向跳过不可选并跨行切换，边界停留
+    ok 2 - 左右方向跳过不可选并跨行切换，边界停留
+      ---
+      duration_ms: 0.5148
+      type: 'test'
+      ...
+    # Subtest: 上下方向优先同列并跳过不可选，缺列时选最近列
+    ok 3 - 上下方向优先同列并跳过不可选，缺列时选最近列
+      ---
+      duration_ms: 0.3755
+      type: 'test'
+      ...
+    1..3
+ok 22 - 键盘方向导航
+  ---
+  duration_ms: 3.9034
+  type: 'suite'
+  ...
+# Subtest: 座位布局计算
+    # Subtest: 按五间真实规模动态计算行列与边界
+    ok 1 - 按五间真实规模动态计算行列与边界
+      ---
+      duration_ms: 1.8808
+      type: 'test'
+      ...
+    # Subtest: 中轴过道由列数推导且不改变坐标顺序，筛选前后布局一致
+    ok 2 - 中轴过道由列数推导且不改变坐标顺序，筛选前后布局一致
+      ---
+      duration_ms: 2.8075
+      type: 'test'
+      ...
+    # Subtest: 支持非零最小坐标与稀疏排布并按完整边界计算
+    ok 3 - 支持非零最小坐标与稀疏排布并按完整边界计算
+      ---
+      duration_ms: 0.262
+      type: 'test'
+      ...
+    # Subtest: 旋转归一化与四向桌椅方向明确
+    ok 4 - 旋转归一化与四向桌椅方向明确
+      ---
+      duration_ms: 0.3268
+      type: 'test'
+      ...
+    # Subtest: 空布局返回零边界
+    ok 5 - 空布局返回零边界
+      ---
+      duration_ms: 0.1597
+      type: 'test'
+      ...
+    1..5
+ok 23 - 座位布局计算
+  ---
+  duration_ms: 6.912
+  type: 'suite'
+  ...
+# Subtest: 本人预约与可用座位一致性
+    # Subtest: 本人 BOOKED 与完整座位 available=true 冲突时进入错误状态
+    ok 1 - 本人 BOOKED 与完整座位 available=true 冲突时进入错误状态
+      ---
+      duration_ms: 3.1309
+      type: 'test'
+      ...
+    # Subtest: 本人 CHECKED_IN 与完整座位 available=true 冲突时进入错误状态
+    ok 2 - 本人 CHECKED_IN 与完整座位 available=true 冲突时进入错误状态
+      ---
+      duration_ms: 0.512
+      type: 'test'
+      ...
+    # Subtest: 首次冲突但第二次请求恢复一致时有限重试后成功，且可选数与实际资格一致
+    ok 3 - 首次冲突但第二次请求恢复一致时有限重试后成功，且可选数与实际资格一致
+      ---
+      duration_ms: 0.5514
+      type: 'test'
+      ...
+    # Subtest: 持续冲突时最多尝试两次后进入错误状态，不无限重试也不展示矛盾数据
+    ok 4 - 持续冲突时最多尝试两次后进入错误状态，不无限重试也不展示矛盾数据
+      ---
+      duration_ms: 0.3348
+      type: 'test'
+      ...
+    # Subtest: 本人预约与当前查询时段不重叠时不误判且座位可选
+    ok 5 - 本人预约与当前查询时段不重叠时不误判且座位可选
+      ---
+      duration_ms: 0.3648
+      type: 'test'
+      ...
+    # Subtest: 正常座位、设施筛选与合法选择保留无回归
+    ok 6 - 正常座位、设施筛选与合法选择保留无回归
+      ---
+      duration_ms: 0.5207
+      type: 'test'
+      ...
+    1..6
+ok 24 - 本人预约与可用座位一致性
+  ---
+  duration_ms: 7.6354
+  type: 'suite'
+  ...
+# Subtest: 座位地图数据编排状态一致性
+    # Subtest: 反例1：原座位可用被外部占用后切换设施，余座、地图状态与原选择同步更新
+    ok 1 - 反例1：原座位可用被外部占用后切换设施，余座、地图状态与原选择同步更新
+      ---
+      duration_ms: 2.492
+      type: 'test'
+      ...
+    # Subtest: 反例2：原座位不可用被外部释放后切换设施，座位恢复可选
+    ok 2 - 反例2：原座位不可用被外部释放后切换设施，座位恢复可选
+      ---
+      duration_ms: 0.3092
+      type: 'test'
+      ...
+    # Subtest: 反例3：原有选择仍然合法时，设施切换保留选择
+    ok 3 - 反例3：原有选择仍然合法时，设施切换保留选择
+      ---
+      duration_ms: 0.2282
+      type: 'test'
+      ...
+    # Subtest: 反例4：可用总数不变但具体可选座位交换，地图与选择仍正确更新
+    ok 4 - 反例4：可用总数不变但具体可选座位交换，地图与选择仍正确更新
+      ---
+      duration_ms: 0.3153
+      type: 'test'
+      ...
+    # Subtest: 反例5：本人预约变化后重新识别本人座位与选择状态
+    ok 5 - 反例5：本人预约变化后重新识别本人座位与选择状态
+      ---
+      duration_ms: 0.4256
+      type: 'test'
+      ...
+    # Subtest: 反例6：快速切换设施与时段时旧响应不覆盖新状态，刷新期间阻止选择
+    ok 6 - 反例6：快速切换设施与时段时旧响应不覆盖新状态，刷新期间阻止选择
+      ---
+      duration_ms: 0.3859
+      type: 'test'
+      ...
+    # Subtest: 反例7：更新失败与接口暂时不一致时进入有限重试或可恢复反馈状态
+    ok 7 - 反例7：更新失败与接口暂时不一致时进入有限重试或可恢复反馈状态
+      ---
+      duration_ms: 0.8303
+      type: 'test'
+      ...
+    1..7
+ok 25 - 座位地图数据编排状态一致性
+  ---
+  duration_ms: 6.3109
+  type: 'suite'
+  ...
+# Subtest: 座位状态与选择规则
+    # Subtest: 设施匹配仅对选中的正向筛选项生效
+    ok 1 - 设施匹配仅对选中的正向筛选项生效
+      ---
+      duration_ms: 1.0614
+      type: 'test'
+      ...
+    # Subtest: 维修、停用、本人预约与筛选不符优先级正确且不可选
+    ok 2 - 维修、停用、本人预约与筛选不符优先级正确且不可选
+      ---
+      duration_ms: 0.2064
+      type: 'test'
+      ...
+    # Subtest: 可用数量按完整布局与筛选统计，不含维修与不可选
+    ok 3 - 可用数量按完整布局与筛选统计，不含维修与不可选
+      ---
+      duration_ms: 0.169
+      type: 'test'
+      ...
+    # Subtest: 本人预约只匹配当前用户预约列表中重叠的有效记录
+    ok 4 - 本人预约只匹配当前用户预约列表中重叠的有效记录
+      ---
+      duration_ms: 0.2103
+      type: 'test'
+      ...
+    # Subtest: 选择切换、取消、不可选与查询变化后的失效清理
+    ok 5 - 选择切换、取消、不可选与查询变化后的失效清理
+      ---
+      duration_ms: 0.1702
+      type: 'test'
+      ...
+    # Subtest: 无障碍标签包含编号、状态与设施
+    ok 6 - 无障碍标签包含编号、状态与设施
+      ---
+      duration_ms: 0.3119
+      type: 'test'
+      ...
+    1..6
+ok 26 - 座位状态与选择规则
+  ---
+  duration_ms: 3.7004
+  type: 'suite'
+  ...
+# Subtest: 地图视口变换
+    # Subtest: 缩放按 25% 步进并在 100% 至 200% 钳制
+    ok 1 - 缩放按 25% 步进并在 100% 至 200% 钳制
+      ---
+      duration_ms: 0.6011
+      type: 'test'
+      ...
+    # Subtest: 滚动偏移受内容与视口尺寸钳制
+    ok 2 - 滚动偏移受内容与视口尺寸钳制
+      ---
+      duration_ms: 0.1322
+      type: 'test'
+      ...
+    # Subtest: 缩放时保持可视中心并在恢复 100% 时归零
+    ok 3 - 缩放时保持可视中心并在恢复 100% 时归零
+      ---
+      duration_ms: 0.115
+      type: 'test'
+      ...
+    # Subtest: 拖拽平移按反向位移更新并钳制边界
+    ok 4 - 拖拽平移按反向位移更新并钳制边界
+      ---
+      duration_ms: 0.6176
+      type: 'test'
+      ...
+    1..4
+ok 27 - 地图视口变换
+  ---
+  duration_ms: 2.3662
+  type: 'suite'
+  ...
+# Subtest: 统计日期与月历逻辑
+    # Subtest: 按上海自然日生成学生/管理员默认范围与月份范围
+    ok 1 - 按上海自然日生成学生/管理员默认范围与月份范围
+      ---
+      duration_ms: 1.1878
+      type: 'test'
+      ...
+    # Subtest: 校验日期范围跨度、逆序、未来与非法日期
+    ok 2 - 校验日期范围跨度、逆序、未来与非法日期
+      ---
+      duration_ms: 0.2213
+      type: 'test'
+      ...
+    # Subtest: 月历周一开头、空白补位并包含闰日
+    ok 3 - 月历周一开头、空白补位并包含闰日
+      ---
+      duration_ms: 0.1982
+      type: 'test'
+      ...
+    1..3
+ok 28 - 统计日期与月历逻辑
+  ---
+  duration_ms: 2.3303
+  type: 'suite'
+  ...
+# Subtest: 格式化、热力分档与汇总逻辑
+    # Subtest: 百分比最多一位小数、零分母暂无数据、零学习日不产生 NaN/Infinity
+    ok 1 - 百分比最多一位小数、零分母暂无数据、零学习日不产生 NaN/Infinity
+      ---
+      duration_ms: 0.2683
+      type: 'test'
+      ...
+    # Subtest: 热力图按当前最大值分五档且 0 单独一档，坐标与等量换格可追踪
+    ok 2 - 热力图按当前最大值分五档且 0 单独一档，坐标与等量换格可追踪
+      ---
+      duration_ms: 0.3926
+      type: 'test'
+      ...
+    # Subtest: 默认热力格取首个最大值，坐标移动与旧选择失效可回退
+    ok 3 - 默认热力格取首个最大值，坐标移动与旧选择失效可回退
+      ---
+      duration_ms: 0.3396
+      type: 'test'
+      ...
+    # Subtest: 常去空间按整月 sessions 汇总，同值按 room_id 排序，不依赖选中日
+    ok 4 - 常去空间按整月 sessions 汇总，同值按 room_id 排序，不依赖选中日
+      ---
+      duration_ms: 0.1761
+      type: 'test'
+      ...
+    # Subtest: 初始选中日与同名座号跨房标识稳定
+    ok 5 - 初始选中日与同名座号跨房标识稳定
+      ---
+      duration_ms: 0.1991
+      type: 'test'
+      ...
+    1..5
+ok 29 - 格式化、热力分档与汇总逻辑
+  ---
+  duration_ms: 1.6397
+  type: 'suite'
+  ...
+# Subtest: 响应一致性与 A16 独立预期
+    # Subtest: 合法 A16 dashboard 7 天响应通过校验，S2 零完成但 no_show_count=1 通过
+    ok 1 - 合法 A16 dashboard 7 天响应通过校验，S2 零完成但 no_show_count=1 通过
+      ---
+      duration_ms: 0.8051
+      type: 'test'
+      ...
+    # Subtest: 拒绝 meta 上下文不符、缺失 heatmap 与非法/等量篡改结构
+    ok 2 - 拒绝 meta 上下文不符、缺失 heatmap 与非法/等量篡改结构
+      ---
+      duration_ms: 1.7705
+      type: 'test'
+      ...
+    # Subtest: 学生 sessions 与逐日分钟/完成场次不一致时拒绝
+    ok 3 - 学生 sessions 与逐日分钟/完成场次不一致时拒绝
+      ---
+      duration_ms: 0.2299
+      type: 'test'
+      ...
+    1..3
+ok 30 - 响应一致性与 A16 独立预期
+  ---
+  duration_ms: 2.9774
+  type: 'suite'
+  ...
+# Subtest: URL 状态、辅助汇总与重定向白名单
+    # Subtest: 学生与管理员查询解析默认值、恢复合法参数并标记非法参数
+    ok 1 - 学生与管理员查询解析默认值、恢复合法参数并标记非法参数
+      ---
+      duration_ms: 0.3819
+      type: 'test'
+      ...
+    # Subtest: 选中日失效、跨月闰日、时间格式与未预约分组稳定
+    ok 2 - 选中日失效、跨月闰日、时间格式与未预约分组稳定
+      ---
+      duration_ms: 0.2536
+      type: 'test'
+      ...
+    # Subtest: 学生统计重定向白名单仅放开 /statistics 与受控查询键
+    ok 3 - 学生统计重定向白名单仅放开 /statistics 与受控查询键
+      ---
+      duration_ms: 0.3107
+      type: 'test'
+      ...
+    1..3
+ok 31 - URL 状态、辅助汇总与重定向白名单
+  ---
+  duration_ms: 1.0535
+  type: 'suite'
+  ...
+# Subtest: 学生月度统计范围规范化
+    # Subtest: 当前月与历史月收敛为完整自然月或当月首日至今天
+    ok 1 - 当前月与历史月收敛为完整自然月或当月首日至今天
+      ---
+      duration_ms: 0.1755
+      type: 'test'
+      ...
+    # Subtest: 跨月与跨年按结束日期所在月规范化，闰月使用 29 天
+    ok 2 - 跨月与跨年按结束日期所在月规范化，闰月使用 29 天
+      ---
+      duration_ms: 0.0962
+      type: 'test'
+      ...
+    # Subtest: 管理端自定义区间保持跨月与部分月份不被学生规则改写
+    ok 3 - 管理端自定义区间保持跨月与部分月份不被学生规则改写
+      ---
+      duration_ms: 0.0601
+      type: 'test'
+      ...
+    1..3
+ok 32 - 学生月度统计范围规范化
+  ---
+  duration_ms: 0.4194
+  type: 'suite'
+  ...
+# Subtest: 统计 API 客户端复用 suppressUnauthorized
+    # Subtest: 统计请求 401 不触发全局 unauthorizedHandler，仍抛出 ApiError
+    ok 1 - 统计请求 401 不触发全局 unauthorizedHandler，仍抛出 ApiError
+      ---
+      duration_ms: 20.1969
+      type: 'test'
+      ...
+    # Subtest: dashboard 固定同请求 include_heatmap=true 且相对路径
+    ok 2 - dashboard 固定同请求 include_heatmap=true 且相对路径
+      ---
+      duration_ms: 0.7395
+      type: 'test'
+      ...
+    1..2
+ok 33 - 统计 API 客户端复用 suppressUnauthorized
+  ---
+  duration_ms: 21.7127
+  type: 'suite'
+  ...
+# Subtest: 统计请求协调、迟到响应与迟到 401 隔离
+    # Subtest: 账号切换后迟到成功与迟到 401 均丢弃，当前有效 401 不被吞掉
+    ok 1 - 账号切换后迟到成功与迟到 401 均丢弃，当前有效 401 不被吞掉
+      ---
+      duration_ms: 1.1817
+      type: 'test'
+      ...
+    # Subtest: 同账号筛选切换后旧普通错误/401 丢弃，新请求仍可成功
+    ok 2 - 同账号筛选切换后旧普通错误/401 丢弃，新请求仍可成功
+      ---
+      duration_ms: 0.477
+      type: 'test'
+      ...
+    # Subtest: 403/404/网络错误不自动重读，页面卸载后迟到响应不更新状态
+    ok 3 - 403/404/网络错误不自动重读，页面卸载后迟到响应不更新状态
+      ---
+      duration_ms: 0.4537
+      type: 'test'
+      ...
+    # Subtest: 响应一致性失败最多完整重读一次，第二次合法则成功、仍非法则脱敏错误
+    ok 4 - 响应一致性失败最多完整重读一次，第二次合法则成功、仍非法则脱敏错误
+      ---
+      duration_ms: 0.3056
+      type: 'test'
+      ...
+    1..4
+ok 34 - 统计请求协调、迟到响应与迟到 401 隔离
+  ---
+  duration_ms: 2.6661
+  type: 'suite'
+  ...
+# Subtest: 统计错误码分流
+    # Subtest: 422 与 500 STATISTICS_INCONSISTENT 直接进入明确错误状态且不自动重读
+    ok 1 - 422 与 500 STATISTICS_INCONSISTENT 直接进入明确错误状态且不自动重读
+      ---
+      duration_ms: 0.221
+      type: 'test'
+      ...
+    1..1
+ok 35 - 统计错误码分流
+  ---
+  duration_ms: 0.3188
+  type: 'suite'
+  ...
+# Subtest: 管理端房间列表请求身份与生命周期隔离
+    # Subtest: 全部分页请求：迟到 401 在卸载/切号后解析不得触发全局 unauthorizedHandler
+    ok 1 - 全部分页请求：迟到 401 在卸载/切号后解析不得触发全局 unauthorizedHandler
+      ---
+      duration_ms: 0.9723
+      type: 'test'
+      ...
+    1..1
+ok 36 - 管理端房间列表请求身份与生命周期隔离
+  ---
+  duration_ms: 1.0499
+  type: 'suite'
+  ...
+# Subtest: 统计辅助请求控制器：房间列表迟到成功、普通错误与当前有效 401
+    # Subtest: 默认 M6 房间列表调用方仍触发全局 unauthorizedHandler（兼容不变）
+    ok 1 - 默认 M6 房间列表调用方仍触发全局 unauthorizedHandler（兼容不变）
+      ---
+      duration_ms: 0.4088
+      type: 'test'
+      ...
+    # Subtest: 当前有效 401 由辅助控制器处理一次且不经过全局 unauthorizedHandler
+    ok 2 - 当前有效 401 由辅助控制器处理一次且不经过全局 unauthorizedHandler
+      ---
+      duration_ms: 0.4397
+      type: 'test'
+      ...
+    # Subtest: 迟到成功、普通错误与分页迟到 401 在卸载/切号后均丢弃且不污染新账号
+    ok 3 - 迟到成功、普通错误与分页迟到 401 在卸载/切号后均丢弃且不污染新账号
+      ---
+      duration_ms: 2.4002
+      type: 'test'
+      ...
+    1..3
+ok 37 - 统计辅助请求控制器：房间列表迟到成功、普通错误与当前有效 401
+  ---
+  duration_ms: 3.3674
+  type: 'suite'
+  ...
+# Subtest: 上海时区与日期时段
+    # Subtest: 跨 UTC 日期时按 Asia/Shanghai 得到次日与星期
+    ok 1 - 跨 UTC 日期时按 Asia/Shanghai 得到次日与星期
+      ---
+      duration_ms: 0.8894
+      type: 'test'
+      ...
+    # Subtest: 日期选项为今天起 7 天并跨月跨年
+    ok 2 - 日期选项为今天起 7 天并跨月跨年
+      ---
+      duration_ms: 0.2353
+      type: 'test'
+      ...
+    # Subtest: 今天晚间默认跳到明天 08:00，恰在半点可保留当前时段
+    ok 3 - 今天晚间默认跳到明天 08:00，恰在半点可保留当前时段
+      ---
+      duration_ms: 1.1767
+      type: 'test'
+      ...
+    # Subtest: 默认选择覆盖原型 14:00–16:00 场景并限制最晚结束时间
+    ok 4 - 默认选择覆盖原型 14:00–16:00 场景并限制最晚结束时间
+      ---
+      duration_ms: 0.7607
+      type: 'test'
+      ...
+    # Subtest: 结束时间越界或开始时间在过去时归一化回合法范围
+    ok 5 - 结束时间越界或开始时间在过去时归一化回合法范围
+      ---
+      duration_ms: 0.2646
+      type: 'test'
+      ...
+    # Subtest: ISO 输出固定带 +08:00 偏移并拒绝非法时间
+    ok 6 - ISO 输出固定带 +08:00 偏移并拒绝非法时间
+      ---
+      duration_ms: 0.2102
+      type: 'test'
+      ...
+    1..6
+ok 38 - 上海时区与日期时段
+  ---
+  duration_ms: 4.6526
+  type: 'suite'
+  ...
+1..38
+# tests 162
+# suites 38
+# pass 162
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 363.5309
+
+$ ../.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider
+[stdout]
+.......F................................................................ [ 51%]
+...................................................................      [100%]
+================================== FAILURES ===================================
+_________ test_real_db_admin_reservations_query_and_cancel_semantics __________
+
+scenario = {'suffix': '0799bdf8', 'building': 'M61楼-0799bdf8', 'room_id': 6947, 'room2_id': 6948, ...}
+
+    def test_real_db_admin_reservations_query_and_cancel_semantics(scenario):
+        res_booked = _insert_reservation(scenario, "actor", "A01", _at(DAY1, 8), _at(DAY1, 9))
+        res_cancelled = _insert_reservation(
+            scenario, "actor", "A02", _at(DAY1, 9), _at(DAY1, 10),
+            status="CANCELLED", cancelled_at=_at(DAY1, 7), cancel_reason="先前取消",
+        )
+        res_checked = _insert_reservation(
+            scenario, "other", "A01", _at(DAY1, 10), _at(DAY1, 11),
+            status="CHECKED_IN", check_in_time=_at(DAY1, 9, 55),
+        )
+        res_completed = _insert_reservation(
+            scenario, "other", "A02", _at(DAY2, 14), _at(DAY2, 15),
+            status="COMPLETED", check_in_time=_at(DAY2, 13, 55), check_out_time=_at(DAY2, 14, 30),
+        )
+        res_pending = _insert_reservation(scenario, "actor", "A03", _at(DAY2, 14), _at(DAY2, 15))
+        res_near = _insert_reservation(scenario, "other", "B01", _at(DAY3, 10), _at(DAY3, 11))
+        res_overdue = _insert_reservation(scenario, "actor", "B01", _at(DAY3, 14), _at(DAY3, 15))
+        async def run():
+            clock = {"now": _at(DAY1, 7, 30)}
+            async with _make_app(clock) as client:
+                await _login(client, scenario["usernames"]["admin1"])
+                by_date = await client.get("/api/admin/reservations", params={"date": DAY1.isoformat()})
+                assert by_date.status_code == 200
+                assert by_date.json()["total"] == 3
+                assert by_date.json()["page"] == 1 and by_date.json()["page_size"] == 20
+                assert [item["id"] for item in by_date.json()["items"]] == [res_checked, res_cancelled, res_booked]
+                by_room = await client.get("/api/admin/reservations", params={"room_id": scenario["room2_id"]})
+                assert {item["id"] for item in by_room.json()["items"]} == {res_near, res_overdue}
+                by_seat = await client.get("/api/admin/reservations", params={"seat_id": scenario["seat_ids"]["A01"]})
+                assert {item["id"] for item in by_seat.json()["items"]} == {res_booked, res_checked}
+                by_status = await client.get("/api/admin/reservations", params={
+                    "status": "BOOKED", "q": "M61临时",
+                })
+                assert {item["id"] for item in by_status.json()["items"]} == {
+                    res_booked, res_pending, res_near, res_overdue,
+                }
+                by_user = await client.get("/api/admin/reservations", params={"user_id": scenario["user_ids"]["other"]})
+                assert {item["id"] for item in by_user.json()["items"]} == {res_checked, res_completed, res_near}
+                by_q = await client.get("/api/admin/reservations", params={"q": scenario["usernames"]["actor"]})
+                assert by_q.json()["total"] == 4
+                page1 = await client.get(
+                    "/api/admin/reservations", params={"page": 1, "page_size": 2, "q": "M61临时"},
+                )
+                page2 = await client.get(
+                    "/api/admin/reservations", params={"page": 2, "page_size": 2, "q": "M61临时"},
+                )
+                all_items = await await_all(client, page_size=2, q="M61临时")
+                all_ids = [item["id"] for item in all_items]
+                assert len(all_ids) == 7 and len(set(all_ids)) == 7
+                keys = [(item["start_time"], item["id"]) for item in all_items]
+                assert keys == sorted(keys, key=lambda key: (datetime.fromisoformat(key[0]), key[1]), reverse=True)
+                assert page1.json()["total"] == page2.json()["total"] == 7
+                empty = await client.get("/api/admin/reservations", params={"date": "2027-01-10"})
+                assert empty.status_code == 200
+                assert empty.json()["items"] == [] and empty.json()["total"] == 0
+                for params in ({"date": "bad"}, {"status": "UNKNOWN"}, {"page": 0}, {"page_size": 101}):
+                    bad = await client.get("/api/admin/reservations", params=params)
+                    assert bad.status_code == 422
+                    assert bad.json()["code"] == "VALIDATION_ERROR"
+
+                blank_reason = await client.post(
+                    f"/api/admin/reservations/{res_booked}/cancel",
+                    json={"reason": "   ", "expected_status": "BOOKED"},
+                )
+                assert blank_reason.status_code == 422
+                wrong_expected = await client.post(
+                    f"/api/admin/reservations/{res_booked}/cancel",
+                    json={"reason": "状态不符", "expected_status": "CHECKED_IN"},
+                )
+                assert wrong_expected.status_code == 422
+                extra_field = await client.post(
+                    f"/api/admin/reservations/{res_booked}/cancel",
+                    json={"reason": "额外字段", "expected_status": "BOOKED", "operator_id": 1},
+                )
+                assert extra_field.status_code == 422
+                missing = await client.post(
+                    "/api/admin/reservations/999999/cancel",
+                    json={"reason": "不存在", "expected_status": "BOOKED"},
+                )
+                assert missing.status_code == 404
+
+                cancelled = await client.post(
+                    f"/api/admin/reservations/{res_booked}/cancel",
+                    json={"reason": "已沟通取消", "expected_status": "BOOKED"},
+                )
+                assert cancelled.status_code == 200
+                body = cancelled.json()
+                assert body["status"] == "CANCELLED"
+                assert body["cancel_reason"] == "已沟通取消"
+                assert datetime.fromisoformat(body["cancelled_at"]) == _at(DAY1, 7, 30)
+                first_row = _reservation_row(res_booked)
+                assert first_row[0] == "CANCELLED"
+
+                clock["now"] = _at(DAY1, 8, 30)
+                repeated = await client.post(
+                    f"/api/admin/reservations/{res_booked}/cancel",
+                    json={"reason": "重复取消新原因", "expected_status": "BOOKED"},
+                )
+                assert repeated.status_code == 200
+                assert repeated.json()["cancel_reason"] == "已沟通取消"
+                assert datetime.fromisoformat(repeated.json()["cancelled_at"]) == _at(DAY1, 7, 30)
+                assert _reservation_row(res_booked) == first_row
+
+                for terminal_id in (res_checked, res_completed):
+                    rejected = await client.post(
+                        f"/api/admin/reservations/{terminal_id}/cancel",
+                        json={"reason": "终态测试", "expected_status": "BOOKED"},
+                    )
+                    assert rejected.status_code == 409
+                    assert rejected.json()["code"] == "RESERVATION_STATE_CONFLICT"
+
+                clock["now"] = _at(DAY2, 14, 15)
+                overdue = await client.post(
+                    f"/api/admin/reservations/{res_pending}/cancel",
+                    json={"reason": "截止边界", "expected_status": "BOOKED"},
+                )
+                assert overdue.status_code == 409
+                assert overdue.json()["code"] == "RESERVATION_STATE_CONFLICT"
+                assert "待结算" in overdue.json()["message"]
+                assert _reservation_row(res_pending)[0] == "BOOKED"
+
+                # 截止前最后一秒允许取消边界。
+                clock["now"] = _at(DAY3, 10, 14, 59)
+                boundary_ok = await client.post(
+                    f"/api/admin/reservations/{res_near}/cancel",
+                    json={"reason": "截止前取消", "expected_status": "BOOKED"},
+                )
+                assert boundary_ok.status_code == 200
+                assert boundary_ok.json()["status"] == "CANCELLED"
+
+                # 超过截止的另一个预约保持原状态，管理取消失败不会触发全库过期扫描。
+                clock["now"] = _at(DAY3, 14, 15)
+                overdue_rejected = await client.post(
+                    f"/api/admin/reservations/{res_overdue}/cancel",
+                    json={"reason": "过期待结算", "expected_status": "BOOKED"},
+                )
+                assert overdue_rejected.status_code == 409
+                assert _reservation_row(res_overdue)[0] == "BOOKED"
+>       asyncio.run(run())
+
+tests\test_admin.py:1126:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\programinstallers\python_installers\Lib\asyncio\runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+D:\programinstallers\python_installers\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\programinstallers\python_installers\Lib\asyncio\base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def run():
+        clock = {"now": _at(DAY1, 7, 30)}
+        async with _make_app(clock) as client:
+            await _login(client, scenario["usernames"]["admin1"])
+            by_date = await client.get("/api/admin/reservations", params={"date": DAY1.isoformat()})
+            assert by_date.status_code == 200
+>           assert by_date.json()["total"] == 3
+E           assert 4 == 3
+
+tests\test_admin.py:1011: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_admin.py::test_real_db_admin_reservations_query_and_cancel_semantics
+1 failed, 138 passed in 284.68s (0:04:44)
+exit=1

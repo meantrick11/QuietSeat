@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "C01～C06 各 5/5 PASS，B01～B05 子场景各 3/3 PASS，isolation 与共享对象归属反例 PASS，44 项判定器与 14 项执行路径测试通过，退出码 0，run_id=m81-20270102T062145Z-0bc2f9",
+    "evidence": "manual/m81-api.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "views_digest 稳定段一致、序列仅前进、前后计数一致（users=302、reservations=10002、violations=801、audit_logs=5、sessions=1）；归属核验、清理残留与审计残留均为 0",
+    "evidence": "manual/m81-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 211156ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 238ms",
+    "evidence": "logs/static.txt"
+  }
+}

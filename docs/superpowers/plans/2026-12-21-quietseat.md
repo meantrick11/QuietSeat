@@ -87,7 +87,7 @@ M0.1～M0.4 已归档，进入 M1 前先确认 [M0 阶段验收](../../milestone
 
 ## M8　并发、回滚与性能实验
 
-- [ ] M8.1 编写 scripts/test_concurrency.py，使用 20 个身份、独立连接与同步起跑，执行 A17。另测同用户不同座位及日额度争用，逐轮保存 HTTP 结果和数据库行数。
+- [x] M8.1 编写 scripts/test_concurrency.py，使用 20 个身份、独立连接与同步起跑，执行 A17。另测同用户不同座位及日额度争用，逐轮保存 HTTP 结果和数据库行数。
 - [ ] M8.2 在 backend/tests/test_transactions.py 注入仅测试环境可用的事务异常，执行 A18，核对预约和审计同时回滚。
 - [ ] M8.3 在独立性能库生成约 10 万条预约，运行 database/benchmarks/history.sql。保留完整性索引，按 A19 对比新增 database/03_indexes.sql 前后计划。
 - [ ] M8.4 全量执行 pytest 和前端构建，按实测收益决定保留哪些普通索引，更新 init.sql 和性能章节。

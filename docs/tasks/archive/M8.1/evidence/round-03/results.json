@@ -1,0 +1,22 @@
+{
+  "api": {
+    "result": "PASS",
+    "actual": "C01～C06 各 5/5 PASS，B01～B05 子场景各 3/3 PASS，isolation PASS，44 项判定器测试通过，退出码 0，run_id=m81-20270102T033627Z-efa67b",
+    "evidence": "manual/m81-api.txt"
+  },
+  "db": {
+    "result": "PASS",
+    "actual": "views_digest 稳定段一致、序列仅前进、前后计数一致（users=302、reservations=10002、violations=801、audit_logs=5、sessions=1）；独立对账与三类审计通过，清理残留 0",
+    "evidence": "manual/m81-db.txt"
+  },
+  "regression": {
+    "result": "PASS",
+    "actual": "exit=0, 281713ms",
+    "evidence": "logs/regression.txt"
+  },
+  "static": {
+    "result": "PASS",
+    "actual": "exit=0, 237ms",
+    "evidence": "logs/static.txt"
+  }
+}
